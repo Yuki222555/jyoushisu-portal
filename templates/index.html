@@ -194,6 +194,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
     <div class="ni" data-v="setuplist" onclick="go('setuplist')"><span class="ic">🗂</span>セットアップ一覧</div>
     <div class="ni" data-v="accounts" onclick="go('accounts')"><span class="ic">👤</span>アカウント管理<span style="margin-left:auto;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bd);color:var(--fm)">準備中</span></div>
     <div class="ni" data-v="vendors" onclick="go('vendors')"><span class="ic">🤝</span>ヴァレイン関連</div>
+    <div class="ni" data-v="software" onclick="go('software')"><span class="ic">📦</span>ソフトウェア一覧<span style="margin-left:auto;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bd);color:var(--fm)">準備中</span></div>
     <div class="ni" data-v="assets" onclick="go('assets')"><span class="ic">💼</span>IT資産・契約<span style="margin-left:auto;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bd);color:var(--fm)">準備中</span></div>
     <div class="snl">ナレッジ</div>
     <div class="ni" data-v="knowledge" onclick="go('knowledge')"><span class="ic">📋</span>手順書・ナレッジ</div>
@@ -234,6 +235,13 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
             <a href="https://redmine.valleyin.co.jp/issues" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">🐛 ヴァレイン Redmine <span style="color:var(--fm);font-size:11px">↗</span></a>
             <a href="https://github.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">🐱 GitHub <span style="color:var(--fm);font-size:11px">↗</span></a>
             <a href="https://la23g30103.lanscopean.com/#/list/devices" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">🔍 Lanscope <span style="color:var(--fm);font-size:11px">↗</span></a>
+            <a href="https://www.python.org/downloads/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">🐍 Python ダウンロード <span style="color:var(--fm);font-size:11px">↗</span></a>
+          </div>
+          <div id="ql-custom" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"></div>
+          <div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap">
+            <input id="ql-name" type="text" placeholder="名前" style="padding:4px 10px;border-radius:12px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12px;width:90px;outline:none">
+            <input id="ql-url" type="url" placeholder="URL (https://...)" style="padding:4px 10px;border-radius:12px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12px;width:200px;outline:none">
+            <button onclick="addQuickLink()" style="padding:4px 12px;border-radius:12px;border:none;background:var(--fl);color:#fff;font-size:12px;cursor:pointer">＋ 追加</button>
           </div>
         </div>
       </div>
@@ -273,32 +281,21 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
       </div>
       <div class="kb"><div class="kbi"><span style="color:var(--fl);font-size:16px">🔍</span><input type="text" placeholder="手順書名・キーワードで検索…"></div><button class="btn2">カテゴリ ▾</button><button class="btn2">更新順 ▾</button></div>
       <div class="kbg">
-        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">💻</div><div><div class="kbcn">PC・セットアップ</div><div class="kbcc">3件の手順書</div></div></div>
-          <div class="kbitem" onclick="go('pcsetup')"><div><div class="kbit">新入社員向けPCセットアップ手順</div><div class="kbim">更新: 2024/11/18 ｜ 田中一郎</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v2.4</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
-          <div class="kbitem"><div><div class="kbit">Windows 11 初期設定ガイド</div><div class="kbim">更新: 2024/10/05 ｜ 田中一郎</div></div><span class="vt">v1.2</span></div>
-          <div class="kbitem"><div><div class="kbit">社内ソフトウェアインストール一覧</div><div class="kbim">更新: 2024/09/20 ｜ 佐藤花子</div></div><span class="vt">v3.0</span></div>
+        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">💻</div><div><div class="kbcn">PC・セットアップ</div><div class="kbcc">1件の手順書</div></div></div>
+          <div class="kbitem" onclick="go('pcsetup')"><div><div class="kbit">新入社員向けPCセットアップ手順</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v2.4</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
         </div>
-        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--ol);color:var(--or)">👤</div><div><div class="kbcn">アカウント管理</div><div class="kbcc">3件の手順書</div></div></div>
-          <div class="kbitem"><div><div class="kbit">アカウント発行・停止手順</div><div class="kbim">更新: 2024/11/15 ｜ 鈴木次郎</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.8</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
-          <div class="kbitem"><div><div class="kbit">メールアカウント設定手順</div><div class="kbim">更新: 2024/08/12 ｜ 田中一郎</div></div><span class="vt">v2.1</span></div>
-          <div class="kbitem"><div><div class="kbit">多要素認証（MFA）設定手順</div><div class="kbim">更新: 2024/10/28 ｜ 佐藤花子</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge bl" style="font-size:11px">新規</span></div></div>
+        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--ol);color:var(--or)">👤</div><div><div class="kbcn">アカウント管理</div><div class="kbcc">手順書なし</div></div></div>
         </div>
-        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--gl);color:var(--gr)">🌐</div><div><div class="kbcn">ネットワーク</div><div class="kbcc">3件の手順書</div></div></div>
-          <div class="kbitem"><div><div class="kbit">VPN接続手順（FortiClient）</div><div class="kbim">更新: 2024/11/01 ｜ 田中一郎</div></div><span class="vt">v1.5</span></div>
-          <div class="kbitem"><div><div class="kbit">社内Wi-Fi接続設定</div><div class="kbim">更新: 2024/07/15 ｜ 鈴木次郎</div></div><span class="vt">v1.1</span></div>
-          <div class="kbitem"><div><div class="kbit">プロキシ設定手順</div><div class="kbim">更新: 2024/06/20 ｜ 田中一郎</div></div><span class="vt">v1.0</span></div>
+        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--gl);color:var(--gr)">🌐</div><div><div class="kbcn">ネットワーク</div><div class="kbcc">手順書なし</div></div></div>
         </div>
-        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--rl);color:var(--re)">🚨</div><div><div class="kbcn">障害対応</div><div class="kbcc">3件の手順書</div></div></div>
-          <div class="kbitem"><div><div class="kbit">障害時の連絡フロー</div><div class="kbim">更新: 2024/11/12 ｜ 田中一郎</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.3</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
-          <div class="kbitem"><div><div class="kbit">エスカレーション判断基準</div><div class="kbim">更新: 2024/09/05 ｜ 鈴木次郎</div></div><span class="vt">v2.0</span></div>
-          <div class="kbitem"><div><div class="kbit">インシデント報告書テンプレート</div><div class="kbim">更新: 2024/08/01 ｜ 田中一郎</div></div><span class="vt">v1.0</span></div>
+        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--rl);color:var(--re)">🚨</div><div><div class="kbcn">障害対応</div><div class="kbcc">手順書なし</div></div></div>
         </div>
         <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">📱</div><div><div class="kbcn">スマホ・端末</div><div class="kbcc">2件の手順書</div></div></div>
-          <div class="kbitem" onclick="go('phonesetup')"><div><div class="kbit">スマホ（iPhone）新規セットアップ手順</div><div class="kbim">更新: 2026/11/18 ｜ 田中一郎</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
-          <div class="kbitem" onclick="go('testflight')"><div><div class="kbit">TestFlight テストアプリのインストール手順</div><div class="kbim">更新: 2026/11/18 ｜ 田中一郎</div></div><span class="vt">v1.0</span></div>
+          <div class="kbitem" onclick="go('phonesetup')"><div><div class="kbit">スマホ（iPhone）新規セットアップ手順</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
+          <div class="kbitem" onclick="go('testflight')"><div><div class="kbit">TestFlight テストアプリのインストール手順</div></div><span class="vt">v1.0</span></div>
         </div>
         <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--ol);color:var(--or)">📋</div><div><div class="kbcn">情シス定型作業</div><div class="kbcc">1件の手順書</div></div></div>
-          <div class="kbitem" onclick="go('opsmanual')"><div><div class="kbit">情報システム課 作業別マニュアル</div><div class="kbim">更新: 2026/11/18 ｜ 田中一郎</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
+          <div class="kbitem" onclick="go('opsmanual')"><div><div class="kbit">情報システム課 作業別マニュアル</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
         </div>
       </div>
     </div>
@@ -320,7 +317,8 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
   <div class="view" id="view-meeting"><div class="page" id="meetingp"></div></div>
   <div class="view" id="view-setuplist"><div class="page" id="setuplistp"></div></div>
   <div class="view" id="view-accounts"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">アカウント管理</div><button class="fbtn" id="fb-accounts" onclick="toggleFav('accounts','アカウント管理')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">👤<br><br>このページは準備中です</div></div></div></div>
-  <div class="view" id="view-vendors"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">ヴァレイン関連</div><button class="fbtn" id="fb-vendors" onclick="toggleFav('vendors','ヴァレイン関連')">☆</button></div><div class="ps">ヴァレインとの共有ドキュメント・管理表</div></div></div><div style="display:flex;flex-direction:column;gap:1px"><a href="https://nf5100.sharepoint.com/:x:/r/sites/nf/_layouts/15/Doc.aspx?sourcedoc=%7B79AA02FD-56D1-4F26-8239-814A24CE0CDE%7D&file=AiiPo_%25u8ab2%25u984c%25u30fb%25u904b%25u7528%25u691c%25u8a0e%25u4e00%25u89a7.xlsx&action=default&mobileredirect=true" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--sf);border-radius:10px;border:1px solid var(--bd);text-decoration:none;color:inherit;transition:.15s" onmouseover="this.style.background='var(--hs)'" onmouseout="this.style.background='var(--sf)'"><span style="font-size:22px">📊</span><div style="flex:1"><div style="font-size:14px;font-weight:600">AiiPo課題・運用検討一覧</div><div style="font-size:12px;color:var(--fm);margin-top:2px">SharePoint Excel ｜ ヴァレイン共有</div></div><span style="color:var(--fl);font-size:16px">↗</span></a><a href="https://docs.google.com/spreadsheets/d/1fvgiVbzZH2AoVCstDPWvqpL7DoHs1swwFAy2r0rjza0/edit?gid=0#gid=0" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--sf);border-radius:10px;border:1px solid var(--bd);text-decoration:none;color:inherit;transition:.15s" onmouseover="this.style.background='var(--hs)'" onmouseout="this.style.background='var(--sf)'"><span style="font-size:22px">📋</span><div style="flex:1"><div style="font-size:14px;font-weight:600">2026.10以降工数管理表</div><div style="font-size:12px;color:var(--fm);margin-top:2px">Google スプレッドシート ｜ ヴァレイン共有</div></div><span style="color:var(--fl);font-size:16px">↗</span></a></div></div></div>
+  <div class="view" id="view-vendors"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">ヴァレイン関連</div><button class="fbtn" id="fb-vendors" onclick="toggleFav('vendors','ヴァレイン関連')">☆</button></div><div class="ps">ヴァレインとの共有ドキュメント・管理表</div></div></div><div class="sc"><div class="sh2"><div class="sti">🔗 クイックリンク</div></div><div style="padding:18px"><div class="qst">クイックリンク</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a href="https://nf5100.sharepoint.com/:x:/r/sites/nf/_layouts/15/Doc.aspx?sourcedoc=%7B79AA02FD-56D1-4F26-8239-814A24CE0CDE%7D&file=AiiPo_%25u8ab2%25u984c%25u30fb%25u904b%25u7528%25u691c%25u8a0e%25u4e00%25u89a7.xlsx&action=default&mobileredirect=true" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">📊 AiiPo課題・運用検討一覧 <span style="color:var(--fm);font-size:11px">↗</span></a><a href="https://docs.google.com/spreadsheets/d/1fvgiVbzZH2AoVCstDPWvqpL7DoHs1swwFAy2r0rjza0/edit?gid=0#gid=0" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">📋 2026.10以降工数管理表 <span style="color:var(--fm);font-size:11px">↗</span></a></div></div></div></div></div>
+  <div class="view" id="view-software"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">ソフトウェア一覧</div><button class="fbtn" id="fb-software" onclick="toggleFav('software','ソフトウェア一覧')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">📦<br><br>このページは準備中です</div></div></div></div>
   <div class="view" id="view-assets"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">IT資産・契約</div><button class="fbtn" id="fb-assets" onclick="toggleFav('assets','IT資産・契約')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">💼<br><br>このページは準備中です</div></div></div></div>
   <div class="view" id="view-history"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">変更履歴</div><button class="fbtn" id="fb-history" onclick="toggleFav('history','変更履歴')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">🕐<br><br>このページは準備中です</div></div></div></div>
   <div class="view" id="view-admin"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">アクセス管理</div><button class="fbtn" id="fb-admin" onclick="toggleFav('admin','アクセス管理')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">⚙<br><br>このページは準備中です</div></div></div></div>
@@ -2010,7 +2008,32 @@ function renderOpsManual(){
     listHtml+'</div>';
 }
 
-ld();lf();renderFavBtns();renderFavNav();
+function renderQuickLinks(){
+  var links=JSON.parse(localStorage.getItem('qlLinks')||'[]');
+  var c=document.getElementById('ql-custom');if(!c)return;
+  c.innerHTML=links.map(function(l,i){
+    return '<a href="'+l.url+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background=\'var(--al)\'" onmouseout="this.style.background=\'var(--sf)\'">🔗 '+l.name+' <span style="color:var(--fm);font-size:11px">↗</span><span onclick="event.preventDefault();removeQL('+i+')" style="margin-left:4px;color:var(--fm);cursor:pointer;font-size:11px">×</span></a>';
+  }).join('');
+}
+function addQuickLink(){
+  var name=document.getElementById('ql-name').value.trim();
+  var url=document.getElementById('ql-url').value.trim();
+  if(!url)return;
+  if(!name)name=url;
+  var links=JSON.parse(localStorage.getItem('qlLinks')||'[]');
+  links.push({name:name,url:url});
+  localStorage.setItem('qlLinks',JSON.stringify(links));
+  document.getElementById('ql-name').value='';
+  document.getElementById('ql-url').value='';
+  renderQuickLinks();
+}
+function removeQL(i){
+  var links=JSON.parse(localStorage.getItem('qlLinks')||'[]');
+  links.splice(i,1);
+  localStorage.setItem('qlLinks',JSON.stringify(links));
+  renderQuickLinks();
+}
+ld();lf();renderFavBtns();renderFavNav();renderQuickLinks();
 const h=location.hash.replace('#','');
 go(h&&document.getElementById('view-'+h)?h:'dashboard');
 document.getElementById('pcm').addEventListener('click',function(e){if(e.target===this)closeM()});
