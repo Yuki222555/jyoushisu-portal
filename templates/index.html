@@ -813,8 +813,8 @@ function schDefaultReqs(){return[
   {id:4,date:'2026/10/12',from:'小島',content:'モニター購入→配達待ち',response:'Wawaにて申請・Amazonにて購入',time:'10m',status:'完了',person:'花木'},
   {id:5,date:'2026/11/5',from:'横井さん',content:'書類保管に関するお知らせ作成',response:'下書き作成済み',time:'30m',status:'進行中',person:'小島'},
 ];}
-var SCH_ST=['未着手','進行中','依頼中','完了'];
-var SCH_CLS={'未着手':'','進行中':'or','依頼中':'ye','完了':'gy'};
+var SCH_ST=['未着手','進行中','依頼中','保留','完了'];
+var SCH_CLS={'未着手':'','進行中':'or','依頼中':'ye','保留':'gy','完了':'gr'};
 
 function renderSchedule(){schLoad();schDate=schToday();schRender();}
 
@@ -971,6 +971,7 @@ var boardPlanData={};
 var boardTaskData=[];
 var boardPersonIdMap={};
 var boardEditPlanId=null,boardEditTaskId=null,boardAddTask=false;
+var boardTaskStatusFilter='全て',boardTaskPriFilter='全て',boardTaskSearch='';
 var boardManagePersons=false,boardEditPersonIdx=-1;
 var boardWeekView=false,boardShowCal=false,boardCalYear=0,boardCalMonth=0;
 var boardDeadlineView=false,boardMeetingReviewOpen=true;
@@ -1363,8 +1364,14 @@ function boardCalHTML(){
 function boardTaskHTML(){
   if(boardPerson==='全体')return boardTaskAllHTML();
   var myTasks=boardTaskData.filter(function(t){return t.person===boardPerson;});
+  var filtered=myTasks.filter(function(t){
+    if(boardTaskStatusFilter!=='全て'&&t.status!==boardTaskStatusFilter)return false;
+    if(boardTaskPriFilter!=='全て'&&(t.priority||'なし')!==boardTaskPriFilter)return false;
+    if(boardTaskSearch){var q=boardTaskSearch.toLowerCase();if(!((t.name||'').toLowerCase().includes(q)||(t.note||'').toLowerCase().includes(q)))return false;}
+    return true;
+  });
   var rows='';
-  myTasks.forEach(function(t){
+  filtered.forEach(function(t){
     if(boardEditTaskId===t.id){rows+='<div style="margin-bottom:8px">'+boardTaskFormHTML(t)+'</div>';return;}
     var pct=Math.min(Math.max(t.percent||0,0),100);
     var barColor=pct>=100?'var(--gr)':pct>=50?'var(--ac)':'var(--fm)';
@@ -1387,20 +1394,38 @@ function boardTaskHTML(){
       '<div style="height:11px;border-radius:5px;background:var(--bd);overflow:hidden">'+
       '<div style="height:100%;width:'+pct+'%;background:'+barColor+';border-radius:5px;transition:width .4s"></div></div></div>';
   });
+  var stBtns=['全て','未着手','進行中','依頼中','保留','完了'].map(function(f){var a=f===boardTaskStatusFilter;return '<button onclick="boardTaskStatusFilter=\''+f+'\';boardRender()" style="padding:3px 10px;border-radius:12px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font-size:11.5px;cursor:pointer">'+f+'</button>';}).join('');
+  var prBtns=['全て','高','中','低'].map(function(f){var a=f===boardTaskPriFilter;var c=a?'var(--ac)':f==='高'?'var(--re)':f==='中'?'var(--or)':'var(--bl)';return '<button onclick="boardTaskPriFilter=\''+f+'\';boardRender()" style="padding:3px 10px;border-radius:12px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font-size:11.5px;cursor:pointer">'+f+'</button>';}).join('');
+  var filterUI='<div style="padding:8px 16px 10px;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:5px">'+
+    '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:var(--fm);min-width:44px">状態:</span>'+stBtns+'</div>'+
+    '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:var(--fm);min-width:44px">優先度:</span>'+prBtns+'</div>'+
+    '<div style="display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:5px 10px">'+
+    '<span style="font-size:13px;color:var(--fl)">🔍</span>'+
+    '<input type="text" value="'+xe(boardTaskSearch)+'" placeholder="タスク名・メモで検索…" oninput="boardTaskSearch=this.value;boardRender()" style="flex:1;font-size:12.5px;border:none;background:none;color:var(--fg);outline:none">'+
+    (boardTaskSearch?'<button onclick="boardTaskSearch=\'\';boardRender()" style="font-size:12px;color:var(--fm);border:none;background:none;cursor:pointer;padding:0 2px" title="検索クリア">✕</button>':'')+
+    '</div></div>';
+  var countLabel=filtered.length<myTasks.length?' <span style="font-size:11.5px;color:var(--fm)">('+filtered.length+'/'+myTasks.length+'件)</span>':'';
   return '<div class="sc" style="margin:0 18px 20px">'+
     '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center">'+
-    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📊</span><strong style="font-size:14px">タスク進捗</strong></div>'+
+    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📊</span><strong style="font-size:14px">タスク進捗</strong>'+countLabel+'</div>'+
     '<button onclick="boardAddTask=!boardAddTask;boardEditTaskId=null;boardRender()" class="btn" style="font-size:12px;padding:5px 10px">＋ タスク追加</button></div></div>'+
+    filterUI+
     (boardAddTask?'<div style="padding:0 8px">'+boardTaskFormHTML(null)+'</div>':'')+
     '<div style="padding:12px 16px">'+
-    (myTasks.length===0&&!boardAddTask?'<div style="text-align:center;color:var(--fm);font-size:13px;padding:10px">タスクがありません</div>':rows)+
+    (filtered.length===0&&!boardAddTask?'<div style="text-align:center;color:var(--fm);font-size:13px;padding:10px">'+(myTasks.length===0?'タスクがありません':'絞り込み結果が0件です')+'</div>':rows)+
     '</div></div>';
 }
 function boardTaskAllHTML(){
   if(boardDeadlineView)return boardTaskDeadlineHTML();
   var PCOLS=['#1878c8','#1a6e8e','#2a5aaa','#1e7a7a','#3860a0','#2066b8'];
   function pColor(p){return PCOLS[boardPersons.indexOf(p)%PCOLS.length];}
-  var all=boardTaskData;var total=all.length;
+  var all=boardTaskData.filter(function(t){
+    if(boardTaskStatusFilter!=='全て'&&t.status!==boardTaskStatusFilter)return false;
+    if(boardTaskPriFilter!=='全て'&&(t.priority||'なし')!==boardTaskPriFilter)return false;
+    if(boardTaskSearch){var q=boardTaskSearch.toLowerCase();if(!((t.name||'').toLowerCase().includes(q)||(t.note||'').toLowerCase().includes(q)))return false;}
+    return true;
+  });
+  var total=all.length;var totalAll=boardTaskData.length;
   var avgPct=total>0?Math.round(all.reduce(function(s,t){return s+(t.percent||0);},0)/total):0;
   var teamColor=avgPct>=100?'var(--gr)':avgPct>=50?'var(--ac)':'var(--fm)';
   var cols=boardPersons.map(function(p){
@@ -1440,14 +1465,26 @@ function boardTaskAllHTML(){
       '<div style="height:100%;width:'+avg+'%;background:rgba(255,255,255,.8);border-radius:2px"></div></div></div>'+
       '<div style="border:1px solid var(--bd);border-top:none;border-radius:0 0 8px 8px;padding:10px;background:var(--al)">'+cards+'</div></div>';
   }).join('');
+  var stBtnsA=['全て','未着手','進行中','依頼中','保留','完了'].map(function(f){var a=f===boardTaskStatusFilter;return '<button onclick="boardTaskStatusFilter=\''+f+'\';boardRender()" style="padding:3px 10px;border-radius:12px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font-size:11.5px;cursor:pointer">'+f+'</button>';}).join('');
+  var prBtnsA=['全て','高','中','低'].map(function(f){var a=f===boardTaskPriFilter;return '<button onclick="boardTaskPriFilter=\''+f+'\';boardRender()" style="padding:3px 10px;border-radius:12px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font-size:11.5px;cursor:pointer">'+f+'</button>';}).join('');
+  var filterUIA='<div style="padding:8px 16px 10px;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:5px">'+
+    '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:var(--fm);min-width:44px">状態:</span>'+stBtnsA+'</div>'+
+    '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:var(--fm);min-width:44px">優先度:</span>'+prBtnsA+'</div>'+
+    '<div style="display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:5px 10px">'+
+    '<span style="font-size:13px;color:var(--fl)">🔍</span>'+
+    '<input type="text" value="'+xe(boardTaskSearch)+'" placeholder="タスク名・メモで検索…" oninput="boardTaskSearch=this.value;boardRender()" style="flex:1;font-size:12.5px;border:none;background:none;color:var(--fg);outline:none">'+
+    (boardTaskSearch?'<button onclick="boardTaskSearch=\'\';boardRender()" style="font-size:12px;color:var(--fm);border:none;background:none;cursor:pointer;padding:0 2px" title="検索クリア">✕</button>':'')+
+    '</div></div>';
+  var countLabelA=total<totalAll?' <span style="font-size:11.5px;color:var(--fm)">('+total+'/'+totalAll+'件)</span>':'';
   return '<div class="sc" style="margin:0 18px 20px">'+
     '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center">'+
-    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📊</span><strong style="font-size:14px">タスク進捗（チーム全体）</strong></div>'+
+    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📊</span><strong style="font-size:14px">タスク進捗（チーム全体）</strong>'+countLabelA+'</div>'+
     '<div style="display:flex;gap:6px">'+
     '<button onclick="boardDeadlineView=false;boardRender()" class="btn" style="font-size:11px;padding:4px 10px;'+(boardDeadlineView?'':'background:var(--ac);color:#fff;border-color:var(--ac)')+'">👥 担当者別</button>'+
     '<button onclick="boardDeadlineView=true;boardRender()" class="btn" style="font-size:11px;padding:4px 10px;'+(boardDeadlineView?'background:var(--ac);color:#fff;border-color:var(--ac)':'')+'">📅 期限別</button>'+
     '<button onclick="boardAddTask=!boardAddTask;boardEditTaskId=null;boardRender()" class="btn" style="font-size:11px;padding:4px 10px">＋ 追加</button>'+
     '</div></div></div>'+
+    filterUIA+
     (boardAddTask?'<div style="padding:0 14px 10px">'+boardTaskFormHTML(null)+'</div>':boardEditTaskId?'<div style="padding:0 14px 10px">'+boardTaskFormHTML(boardTaskData.find(function(t){return t.id===boardEditTaskId;})||null)+'</div>':'')+
     '<div style="padding:6px 14px 8px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">'+
     '<span style="color:var(--fm)">チーム平均 <strong style="color:var(--fg)">'+avgPct+'%</strong>（全'+total+'件）</span></div>'+
