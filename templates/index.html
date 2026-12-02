@@ -181,6 +181,65 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 @media(max-width:1024px){.qg{grid-template-columns:repeat(2,1fr)}.lg{grid-template-columns:repeat(2,1fr)}.cg{grid-template-columns:1fr}.kbg{grid-template-columns:1fr}.fg{grid-template-columns:1fr}.fg2.s2{grid-column:1}}
 @media(max-width:768px){.sidebar{transform:translateX(-100%);transition:transform .25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.topbar{padding:0 16px}.page{padding:16px;gap:14px}.qg{grid-template-columns:1fr 1fr;gap:10px}.lg{grid-template-columns:1fr 1fr}.mt{display:flex!important}.tbadge{display:none}}
 .mt{display:none}
+/* ── プロジェクト管理 ───────────────────────────────── */
+.pj-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.pj-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);box-shadow:var(--sh);cursor:pointer;transition:box-shadow .15s,border-color .15s;overflow:hidden}
+.pj-card:hover{box-shadow:var(--shm);border-color:var(--ac)}
+.pj-cbar{height:5px}
+.pj-cbody{padding:14px 16px}
+.pj-cname{font-size:14px;font-weight:700;line-height:1.3}
+.pj-cdesc{font-size:12px;color:var(--fm);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pj-cstats{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pj-cstat{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:5px}
+.pj-kanban{display:flex;gap:14px;overflow-x:auto;padding-bottom:16px;align-items:flex-start}
+.pj-col{flex:0 0 260px;background:var(--sf2);border-radius:var(--ra);border:1px solid var(--bd);min-height:200px;display:flex;flex-direction:column}
+.pj-col-hdr{padding:12px 14px 10px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.pj-col-name{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.pj-col-cnt{font-size:11.5px;font-weight:700;color:var(--fm);background:var(--bd);padding:1px 7px;border-radius:999px}
+.pj-col-body{flex:1;padding:8px;display:flex;flex-direction:column;gap:7px}
+.pj-task{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:11px 13px;cursor:pointer;transition:box-shadow .15s,border-color .15s;box-shadow:var(--sh)}
+.pj-task:hover{box-shadow:var(--shm);border-color:var(--ac)}
+.pj-task-title{font-size:13.5px;font-weight:600;line-height:1.4}
+.pj-task-meta{display:flex;align-items:center;gap:7px;margin-top:8px;flex-wrap:wrap}
+.pj-task-assignee{font-size:11.5px;color:var(--fm);background:var(--sf2);border:1px solid var(--bd);padding:2px 7px;border-radius:999px}
+.pj-task-due{font-size:11.5px;color:var(--fm)}
+.pj-task-due.overdue{color:var(--re);font-weight:600}
+.pj-task-cmt{font-size:11.5px;color:var(--fm);margin-left:auto;display:flex;align-items:center;gap:3px}
+.pj-add-task{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:7px;border:1.5px dashed var(--bd);background:transparent;color:var(--fm);font:500 12.5px 'Noto Sans JP',sans-serif;cursor:pointer;width:100%;transition:all .15s;margin:0 8px 8px}
+.pj-add-task:hover{border-color:var(--ac);color:var(--ac);background:var(--al)}
+.pj-filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pj-search{display:flex;align-items:center;gap:7px;background:var(--sf);border:1.5px solid var(--bd);border-radius:8px;padding:7px 12px}
+.pj-search input{border:none;background:transparent;outline:none;font:inherit;color:var(--fg);font-size:13px;width:160px}
+.pj-search input::placeholder{color:var(--fl)}
+.pj-select{padding:7px 10px;border-radius:8px;border:1.5px solid var(--bd);background:var(--sf);font:inherit;font-size:13px;color:var(--fg);outline:none;cursor:pointer}
+.pj-select:focus{border-color:var(--ac)}
+/* Task detail drawer */
+.pj-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:150;display:none}
+.pj-overlay.open{display:block}
+.pj-drawer{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:95vw;background:var(--sf);border-left:1px solid var(--bd);box-shadow:-4px 0 20px rgba(0,0,0,.12);z-index:160;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease}
+.pj-drawer.open{transform:translateX(0)}
+.pj-dh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bd)}
+.pj-dc{flex:1;overflow-y:auto;padding:0}
+.pj-dsec{padding:16px 20px;border-bottom:1px solid var(--bd)}
+.pj-dsec:last-child{border-bottom:none}
+.pj-dlabel{font-size:11px;font-weight:700;color:var(--fm);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.pj-dtitle{font-size:17px;font-weight:700;line-height:1.4;border:none;background:transparent;outline:none;width:100%;color:var(--fg);font-family:inherit;resize:none}
+.pj-status-row{display:flex;gap:6px;flex-wrap:wrap}
+.pj-status-btn{padding:5px 11px;border-radius:6px;border:1.5px solid var(--bd);background:var(--sf2);font:600 12px 'Noto Sans JP',sans-serif;cursor:pointer;transition:all .15s;color:var(--fm)}
+.pj-status-btn.active{border-color:var(--ac);background:var(--al);color:var(--at)}
+.pj-dfield{width:100%;padding:8px 10px;border-radius:7px;border:1.5px solid var(--bd);background:var(--sf);font:inherit;font-size:13px;color:var(--fg);outline:none}
+.pj-dfield:focus{border-color:var(--ac)}
+.pj-dfield.ta{resize:vertical;min-height:70px}
+.pj-cmt-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.pj-cmt{background:var(--sf2);border-radius:8px;padding:10px 13px}
+.pj-cmt-author{font-size:11.5px;font-weight:700;color:var(--ac);margin-bottom:3px}
+.pj-cmt-body{font-size:13px;line-height:1.5}
+.pj-cmt-time{font-size:11px;color:var(--fl);margin-top:3px}
+.pj-cmt-input{display:flex;gap:8px;align-items:flex-end}
+.pj-cmt-input textarea{flex:1;padding:8px 10px;border-radius:7px;border:1.5px solid var(--bd);background:var(--sf);font:inherit;font-size:13px;color:var(--fg);outline:none;resize:none;min-height:60px}
+.pj-cmt-input textarea:focus{border-color:var(--ac)}
+.pj-empty{text-align:center;padding:40px 20px;color:var(--fm);font-size:13.5px}
+@media(max-width:768px){.pj-cards{grid-template-columns:1fr}.pj-col{flex:0 0 220px}}
 </style>
 
 <div class="sidebar" id="sidebar">
@@ -189,6 +248,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
     <div class="snl">メイン</div>
     <div class="ni active" data-v="dashboard" onclick="go('dashboard')"><span class="ic">⊞</span>ダッシュボード</div>
     <div class="ni" data-v="board" onclick="go('board')"><span class="ic">📋</span>チームボード</div>
+    <div class="ni" data-v="projects" onclick="go('projects')"><span class="ic">📁</span>プロジェクト管理</div>
     <div class="snl">管理</div>
     <div class="ni" data-v="pcinv" onclick="go('pcinv')"><span class="ic">💻</span>PC・機器台帳</div>
     <div class="ni" data-v="setuplist" onclick="go('setuplist')"><span class="ic">🗂</span>セットアップ一覧</div>
@@ -319,6 +379,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
   </div>
 
   <div class="view" id="view-board"><div class="page" id="boardp"></div></div>
+  <div class="view" id="view-projects"><div class="page" id="projectsp"></div></div>
   <div class="view" id="view-schedule"><div class="page" id="schp"></div></div>
   <div class="view" id="view-testflight"><div class="page" id="tfp"></div></div>
   <div class="view" id="view-phonesetup"><div class="page" id="php"></div></div>
@@ -423,6 +484,7 @@ function go(v){
   if(v==='phonesetup')renderPhoneSetup();
   if(v==='opsmanual')renderOpsManual();
   if(v==='board')renderBoard();
+  if(v==='projects')renderProjects();
   if(v==='schedule')renderSchedule();
   if(v==='inquiries')renderInquiries();
   if(v==='dashboard')updateDashInqCount();
@@ -2173,10 +2235,356 @@ function removeQL(i){
   localStorage.setItem('qlLinks',JSON.stringify(links));
   renderQuickLinks();
 }
+/* ===== プロジェクト管理 ===== */
+var pjProjects=[],pjTasks=[],pjComments=[];
+var pjView='list',pjProject=null,pjTaskId=null;
+var pjFilterPerson='',pjSearch='',pjComposingSearch=false;
+
+function xe2(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+var PJ_COLS=[
+  {key:'やること',icon:'📋',cls:'badge gy'},
+  {key:'進行中',icon:'▶',cls:'badge bl'},
+  {key:'レビュー',icon:'🔍',cls:'badge ye'},
+  {key:'完了',icon:'✅',cls:'badge gr'}
+];
+var PJ_PRI={高:'badge re',中:'badge or',低:'badge gy','':'badge gy'};
+
+async function renderProjects(){
+  try{
+    pjProjects=await api.projects.list();
+  }catch(e){pjProjects=[];}
+  pjView='list';pjProject=null;pjTaskId=null;
+  pjRenderList();
+}
+
+function pjRenderList(){
+  var el=document.getElementById('projectsp');if(!el)return;
+  var cards=pjProjects.map(function(p){
+    var bar='<div class="pj-cbar" style="background:'+xe2(p.color)+'"></div>';
+    var counts=p.taskCounts||{};
+    var total=p.taskTotal||0;
+    var doneC=counts['完了']||0;
+    var stats=PJ_COLS.map(function(c){
+      var n=counts[c.key]||0;if(!n)return '';
+      return '<span class="pj-cstat '+c.cls+'" style="font-size:11px">'+xe2(c.key)+' '+n+'</span>';
+    }).join('');
+    return '<div class="pj-card" onclick="pjOpenProject('+p.id+')">'+bar+
+      '<div class="pj-cbody">'+
+      '<div class="pj-cname">'+xe2(p.name)+'</div>'+
+      (p.description?'<div class="pj-cdesc">'+xe2(p.description)+'</div>':'')+
+      '<div class="pj-cstats">'+stats+(total?'<span style="margin-left:auto;font-size:11px;color:var(--fm)">計 '+total+' 件</span>':'')+'</div>'+
+      '</div></div>';
+  }).join('');
+  el.innerHTML=
+    '<div class="ph">'+
+      '<div><div class="ptw"><div class="pt">📁 プロジェクト管理</div></div>'+
+      '<div class="ps">プロジェクトごとのタスクをカンバンで管理</div></div>'+
+      '<button class="btn" onclick="pjNewProject()">＋ 新規プロジェクト</button>'+
+    '</div>'+
+    (pjProjects.length===0
+      ? '<div class="pj-empty">プロジェクトがありません<br><br><button class="btn" onclick="pjNewProject()" style="margin:0 auto">プロジェクトを作成</button></div>'
+      : '<div class="pj-cards">'+cards+'</div>'
+    );
+}
+
+async function pjOpenProject(id){
+  pjProject=pjProjects.find(function(p){return p.id===id;})||{id:id,name:'',color:'#1878c8'};
+  pjView='kanban';pjSearch='';pjFilterPerson='';
+  try{pjTasks=await api.projects.getTasks(id);}catch(e){pjTasks=[];}
+  pjRenderKanban();
+}
+
+function pjGetPersons(){
+  var set={};
+  pjTasks.forEach(function(t){if(t.assignee)set[t.assignee]=1;});
+  return Object.keys(set);
+}
+
+function pjRenderKanban(){
+  var el=document.getElementById('projectsp');if(!el)return;
+  var p=pjProject;
+  var persons=pjGetPersons();
+  var personOpts='<option value="">全員</option>'+persons.map(function(n){return '<option value="'+xe2(n)+'"'+(pjFilterPerson===n?' selected':'')+'>'+xe2(n)+'</option>';}).join('');
+  var filterBar=
+    '<div class="pj-filter-bar">'+
+    '<div class="pj-search"><span style="color:var(--fl)">🔍</span>'+
+    '<input id="pj-search" type="text" placeholder="タスクを検索…" value="'+xe2(pjSearch)+'" oninput="pjSearchInput(event)"></div>'+
+    '<select class="pj-select" onchange="pjFilterPerson=this.value;pjRenderKanban()">'+personOpts+'</select>'+
+    '</div>';
+
+  var cols=PJ_COLS.map(function(col){
+    var tasks=pjTasks.filter(function(t){
+      if(t.status!==col.key)return false;
+      if(pjFilterPerson&&t.assignee!==pjFilterPerson)return false;
+      if(pjSearch){var q=pjSearch.toLowerCase();if(!((t.title||'').toLowerCase().includes(q)||(t.description||'').toLowerCase().includes(q)))return false;}
+      return true;
+    });
+    var today=new Date();today.setHours(0,0,0,0);
+    var cards=tasks.map(function(t){
+      var dueStr='';
+      if(t.dueDate){
+        var d=new Date(t.dueDate);var overdue=col.key!=='完了'&&d<today;
+        dueStr='<span class="pj-task-due'+(overdue?' overdue':'')+'">📅 '+t.dueDate+'</span>';
+      }
+      var priCls=PJ_PRI[t.priority||'']||'badge gy';
+      var priStr=t.priority?'<span class="'+priCls+'" style="font-size:10.5px">'+xe2(t.priority)+'</span>':'';
+      var assigneeStr=t.assignee?'<span class="pj-task-assignee">'+xe2(t.assignee)+'</span>':'';
+      var cmtStr=t.commentCount>0?'<span class="pj-task-cmt">💬'+t.commentCount+'</span>':'';
+      return '<div class="pj-task" onclick="pjOpenTask('+t.id+')">'+
+        '<div class="pj-task-title">'+xe2(t.title)+'</div>'+
+        '<div class="pj-task-meta">'+assigneeStr+dueStr+priStr+cmtStr+'</div>'+
+        '</div>';
+    }).join('');
+    return '<div class="pj-col">'+
+      '<div class="pj-col-hdr">'+
+      '<span class="pj-col-name">'+col.icon+' '+col.key+'</span>'+
+      '<span class="pj-col-cnt">'+tasks.length+'</span>'+
+      '</div>'+
+      '<div class="pj-col-body">'+cards+'</div>'+
+      '<button class="pj-add-task" onclick="pjNewTask(\''+col.key+'\')">＋ 追加</button>'+
+      '</div>';
+  }).join('');
+
+  el.innerHTML=
+    '<div class="ph">'+
+      '<div style="display:flex;align-items:center;gap:10px">'+
+      '<button class="btn2" onclick="renderProjects()" style="font-size:12px;padding:6px 11px">← 一覧</button>'+
+      '<div>'+
+        '<div class="ptw"><div class="pj-cbar" style="display:inline-block;width:14px;height:14px;border-radius:4px;background:'+xe2(p.color)+';flex-shrink:0"></div>'+
+        '<div class="pt" style="font-size:18px">'+xe2(p.name)+'</div></div>'+
+        (p.description?'<div class="ps">'+xe2(p.description)+'</div>':'')+
+      '</div></div>'+
+      '<div style="display:flex;gap:8px;align-items:center">'+filterBar+
+      '<button class="btn" onclick="pjNewTask(\'やること\')">＋ タスク追加</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="pj-kanban">'+cols+'</div>';
+
+  var si=document.getElementById('pj-search');
+  if(si&&pjSearch){si.focus();si.setSelectionRange(pjSearch.length,pjSearch.length);}
+  pjRenderDrawer();
+}
+
+function pjSearchInput(ev){
+  if(ev.isComposing)return;
+  pjSearch=ev.target.value;
+  var cp=ev.target.selectionStart;
+  pjRenderKanban();
+  var e=document.getElementById('pj-search');
+  if(e){e.focus();e.setSelectionRange(cp,cp);}
+}
+
+async function pjOpenTask(tid){
+  pjTaskId=tid;
+  try{pjComments=await api.projects.getComments(pjProject.id,tid);}catch(e){pjComments=[];}
+  pjRenderDrawer();
+  document.getElementById('pj-overlay').classList.add('open');
+  document.getElementById('pj-drawer').classList.add('open');
+}
+
+function pjCloseDrawer(){
+  pjTaskId=null;pjComments=[];
+  document.getElementById('pj-overlay').classList.remove('open');
+  document.getElementById('pj-drawer').classList.remove('open');
+}
+
+function pjRenderDrawer(){
+  var dw=document.getElementById('pj-drawer');if(!dw)return;
+  if(!pjTaskId){dw.innerHTML='';return;}
+  var t=pjTasks.find(function(x){return x.id===pjTaskId;});
+  if(!t){dw.innerHTML='';return;}
+
+  var statusBtns=PJ_COLS.map(function(c){
+    var a=t.status===c.key;
+    return '<button class="pj-status-btn'+(a?' active':'')+'" onclick="pjUpdateStatus('+t.id+',\''+c.key+'\')">'+c.icon+' '+c.key+'</button>';
+  }).join('');
+  var priOpts=['高','中','低'].map(function(p){return '<option'+(t.priority===p?' selected':'')+'>'+p+'</option>';}).join('');
+  var cmtItems=pjComments.map(function(c){
+    return '<div class="pj-cmt">'+
+      '<div class="pj-cmt-author">'+(c.author?xe2(c.author):'匿名')+'</div>'+
+      '<div class="pj-cmt-body">'+xe2(c.content)+'</div>'+
+      '<div class="pj-cmt-time">'+xe2(c.created_at||'')+'</div>'+
+      '</div>';
+  }).join('');
+
+  dw.innerHTML=
+    '<div class="pj-dh">'+
+      '<span style="font-size:14px;font-weight:700;color:var(--fm)">タスク詳細</span>'+
+      '<button class="mc" onclick="pjCloseDrawer()">✕</button>'+
+    '</div>'+
+    '<div class="pj-dc">'+
+      '<div class="pj-dsec">'+
+        '<div class="pj-dlabel">タイトル</div>'+
+        '<textarea class="pj-dtitle" id="pj-dtitle" rows="2" onblur="pjSaveField(\'title\',this.value)">'+xe2(t.title)+'</textarea>'+
+      '</div>'+
+      '<div class="pj-dsec">'+
+        '<div class="pj-dlabel">ステータス</div>'+
+        '<div class="pj-status-row">'+statusBtns+'</div>'+
+      '</div>'+
+      '<div class="pj-dsec">'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+          '<div><div class="pj-dlabel">担当者</div>'+
+          '<input class="pj-dfield" type="text" value="'+xe2(t.assignee||'')+'" placeholder="担当者名" onblur="pjSaveField(\'assignee\',this.value)"></div>'+
+          '<div><div class="pj-dlabel">期日</div>'+
+          '<input class="pj-dfield" type="date" value="'+xe2(t.dueDate||'')+'" onchange="pjSaveField(\'due_date\',this.value)"></div>'+
+        '</div>'+
+        '<div style="margin-top:10px"><div class="pj-dlabel">優先度</div>'+
+        '<select class="pj-dfield" onchange="pjSaveField(\'priority\',this.value)">'+priOpts+'</select></div>'+
+      '</div>'+
+      '<div class="pj-dsec">'+
+        '<div class="pj-dlabel">説明</div>'+
+        '<textarea class="pj-dfield ta" placeholder="説明を入力…" onblur="pjSaveField(\'description\',this.value)">'+xe2(t.description||'')+'</textarea>'+
+      '</div>'+
+      '<div class="pj-dsec">'+
+        '<div class="pj-dlabel">コメント ('+pjComments.length+')</div>'+
+        '<div class="pj-cmt-list">'+cmtItems+'</div>'+
+        '<div class="pj-cmt-input">'+
+          '<textarea id="pj-cmt-new" placeholder="コメントを追加…"></textarea>'+
+          '<button class="btn" style="padding:8px 14px;font-size:12px;white-space:nowrap" onclick="pjAddComment()">送信</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="pj-dsec" style="display:flex;justify-content:flex-end">'+
+        '<button class="btn2 de" style="font-size:12px;padding:6px 12px;color:var(--re);border-color:var(--re)" onclick="pjDeleteTask('+t.id+')">🗑 削除</button>'+
+      '</div>'+
+    '</div>';
+}
+
+async function pjSaveField(field,value){
+  if(!pjTaskId||!pjProject)return;
+  var t=pjTasks.find(function(x){return x.id===pjTaskId;});if(!t)return;
+  try{
+    var upd={};upd[field]=value;
+    var updated=await api.projects.updateTask(pjProject.id,pjTaskId,upd);
+    var i=pjTasks.findIndex(function(x){return x.id===pjTaskId;});
+    if(i>=0)pjTasks[i]=Object.assign(pjTasks[i],updated);
+  }catch(e){console.error(e);}
+}
+
+async function pjUpdateStatus(tid,status){
+  if(!pjProject)return;
+  try{
+    var updated=await api.projects.updateTask(pjProject.id,tid,{status:status});
+    var i=pjTasks.findIndex(function(x){return x.id===tid;});
+    if(i>=0)pjTasks[i]=Object.assign(pjTasks[i],updated);
+    pjRenderKanban();
+    if(pjTaskId===tid)pjRenderDrawer();
+  }catch(e){alert('更新失敗: '+e.message);}
+}
+
+async function pjAddComment(){
+  var ta=document.getElementById('pj-cmt-new');if(!ta)return;
+  var content=ta.value.trim();if(!content)return;
+  try{
+    var c=await api.projects.addComment(pjProject.id,pjTaskId,{content:content,author:''});
+    pjComments.push(c);
+    var i=pjTasks.findIndex(function(x){return x.id===pjTaskId;});
+    if(i>=0)pjTasks[i].commentCount=(pjTasks[i].commentCount||0)+1;
+    pjRenderDrawer();
+    pjRenderKanban();
+    if(pjTaskId)document.getElementById('pj-overlay').classList.add('open'),document.getElementById('pj-drawer').classList.add('open');
+  }catch(e){alert('送信失敗: '+e.message);}
+}
+
+async function pjDeleteTask(tid){
+  if(!confirm('タスクを削除しますか？'))return;
+  try{
+    await api.projects.deleteTask(pjProject.id,tid);
+    pjTasks=pjTasks.filter(function(x){return x.id!==tid;});
+    pjCloseDrawer();
+    pjRenderKanban();
+  }catch(e){alert('削除失敗: '+e.message);}
+}
+
+/* ── 新規プロジェクト モーダル ── */
+function pjNewProject(){
+  document.getElementById('pj-mo-title').textContent='新規プロジェクト';
+  document.getElementById('pj-mo-pname').value='';
+  document.getElementById('pj-mo-pdesc').value='';
+  document.getElementById('pj-mo-pcolor').value='#1878c8';
+  document.getElementById('pj-modal').classList.add('open');
+}
+async function pjSaveProject(){
+  var name=document.getElementById('pj-mo-pname').value.trim();
+  if(!name){alert('プロジェクト名を入力してください');return;}
+  var desc=document.getElementById('pj-mo-pdesc').value.trim();
+  var color=document.getElementById('pj-mo-pcolor').value;
+  try{
+    var p=await api.projects.add({name:name,description:desc,color:color});
+    pjProjects.unshift(p);
+    document.getElementById('pj-modal').classList.remove('open');
+    pjRenderList();
+  }catch(e){alert('作成失敗: '+e.message);}
+}
+
+/* ── 新規タスク モーダル ── */
+var pjNewTaskStatus='やること';
+function pjNewTask(status){
+  pjNewTaskStatus=status||'やること';
+  document.getElementById('pj-task-mo-title').textContent='新規タスク ('+pjNewTaskStatus+')';
+  document.getElementById('pj-task-mo-name').value='';
+  document.getElementById('pj-task-mo-assignee').value='';
+  document.getElementById('pj-task-mo-due').value='';
+  document.getElementById('pj-task-mo-pri').value='中';
+  document.getElementById('pj-task-mo-desc').value='';
+  document.getElementById('pj-task-modal').classList.add('open');
+}
+async function pjSaveTask(){
+  var title=document.getElementById('pj-task-mo-name').value.trim();
+  if(!title){alert('タスク名を入力してください');return;}
+  if(!pjProject)return;
+  var assignee=document.getElementById('pj-task-mo-assignee').value.trim();
+  var due=document.getElementById('pj-task-mo-due').value;
+  var priority=document.getElementById('pj-task-mo-pri').value;
+  var description=document.getElementById('pj-task-mo-desc').value.trim();
+  try{
+    var t=await api.projects.addTask(pjProject.id,{title:title,assignee:assignee,due_date:due,priority:priority,description:description,status:pjNewTaskStatus});
+    pjTasks.push(t);
+    document.getElementById('pj-task-modal').classList.remove('open');
+    pjRenderKanban();
+  }catch(e){alert('作成失敗: '+e.message);}
+}
+
 ld();lf();renderFavBtns();renderFavNav();renderQuickLinks();updateDashInqCount();
 const h=location.hash.replace('#','');
 go(h&&document.getElementById('view-'+h)?h:'dashboard');
 document.getElementById('pcm').addEventListener('click',function(e){if(e.target===this)closeM()});
 </script>
+
+<!-- プロジェクト管理: タスクドロワー -->
+<div class="pj-overlay" id="pj-overlay" onclick="pjCloseDrawer()"></div>
+<div class="pj-drawer" id="pj-drawer"></div>
+
+<!-- プロジェクト管理: 新規プロジェクトモーダル -->
+<div class="mo" id="pj-modal">
+  <div class="mw">
+    <div class="mh"><span class="mt2" id="pj-mo-title">新規プロジェクト</span><button class="mc" onclick="document.getElementById('pj-modal').classList.remove('open')">✕</button></div>
+    <div class="mb">
+      <div class="fg">
+        <div class="fg2 s2"><label class="fl2">プロジェクト名 *</label><input class="fi2" id="pj-mo-pname" type="text" placeholder="例：社内ポータル改善"></div>
+        <div class="fg2 s2"><label class="fl2">説明</label><textarea class="fta" id="pj-mo-pdesc" placeholder="プロジェクトの説明…"></textarea></div>
+        <div class="fg2"><label class="fl2">カラー</label><input class="fi2" id="pj-mo-pcolor" type="color" value="#1878c8" style="height:40px;padding:4px"></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn2" onclick="document.getElementById('pj-modal').classList.remove('open')">キャンセル</button><button class="btn" onclick="pjSaveProject()">作成</button></div>
+  </div>
+</div>
+
+<!-- プロジェクト管理: 新規タスクモーダル -->
+<div class="mo" id="pj-task-modal">
+  <div class="mw">
+    <div class="mh"><span class="mt2" id="pj-task-mo-title">新規タスク</span><button class="mc" onclick="document.getElementById('pj-task-modal').classList.remove('open')">✕</button></div>
+    <div class="mb">
+      <div class="fg">
+        <div class="fg2 s2"><label class="fl2">タスク名 *</label><input class="fi2" id="pj-task-mo-name" type="text" placeholder="例：デザインの確認"></div>
+        <div class="fg2"><label class="fl2">担当者</label><input class="fi2" id="pj-task-mo-assignee" type="text" placeholder="担当者名"></div>
+        <div class="fg2"><label class="fl2">期日</label><input class="fi2" id="pj-task-mo-due" type="date"></div>
+        <div class="fg2"><label class="fl2">優先度</label><select class="fs" id="pj-task-mo-pri"><option>高</option><option selected>中</option><option>低</option></select></div>
+        <div class="fg2 s2"><label class="fl2">説明</label><textarea class="fta" id="pj-task-mo-desc" placeholder="タスクの詳細…"></textarea></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn2" onclick="document.getElementById('pj-task-modal').classList.remove('open')">キャンセル</button><button class="btn" onclick="pjSaveTask()">追加</button></div>
+  </div>
+</div>
 
 </body></html>

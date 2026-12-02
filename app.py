@@ -100,6 +100,35 @@ CREATE TABLE IF NOT EXISTS meeting_notes (
     created_at TEXT DEFAULT (datetime('now','localtime')),
     updated_at TEXT DEFAULT (datetime('now','localtime'))
 );
+CREATE TABLE IF NOT EXISTS projects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    color TEXT DEFAULT '#1878c8',
+    status TEXT DEFAULT '進行中',
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS project_tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    assignee TEXT DEFAULT '',
+    status TEXT DEFAULT 'やること',
+    due_date TEXT DEFAULT '',
+    priority TEXT DEFAULT '中',
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS project_task_comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL REFERENCES project_tasks(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    author TEXT DEFAULT '',
+    created_at TEXT DEFAULT (datetime('now','localtime'))
+);
 """
 
 
@@ -133,12 +162,14 @@ def create_app():
     from api.inquiries import inquiries_bp
     from api.meetings import meetings_bp
     from api.smartphones import smartphones_bp
+    from api.projects import projects_bp
 
     app.register_blueprint(board_bp,       url_prefix="/api/board")
     app.register_blueprint(devices_bp,     url_prefix="/api/devices")
     app.register_blueprint(inquiries_bp,   url_prefix="/api/inquiries")
     app.register_blueprint(meetings_bp,    url_prefix="/api/meetings")
     app.register_blueprint(smartphones_bp, url_prefix="/api/smartphones")
+    app.register_blueprint(projects_bp,    url_prefix="/api/projects")
 
     @app.errorhandler(400)
     def bad_request(e):

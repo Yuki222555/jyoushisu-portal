@@ -87,5 +87,22 @@ const api = (() => {
     remove: (id)     => del(`/api/smartphones/${id}`),
   };
 
-  return { board, devices, inquiries, meetings, smartphones };
+  // ── プロジェクト管理 ──────────────────────────────────────────────────
+  const projects = {
+    list:          ()            => get("/api/projects"),
+    add:           (data)        => post("/api/projects", data),
+    update:        (id, data)    => put(`/api/projects/${id}`, data),
+    remove:        (id)          => del(`/api/projects/${id}`),
+
+    getTasks:      (pid)         => get(`/api/projects/${pid}/tasks`),
+    addTask:       (pid, data)   => post(`/api/projects/${pid}/tasks`, data),
+    updateTask:    (pid, tid, d) => put(`/api/projects/${pid}/tasks/${tid}`, d),
+    deleteTask:    (pid, tid)    => del(`/api/projects/${pid}/tasks/${tid}`),
+
+    getComments:   (pid, tid)         => get(`/api/projects/${pid}/tasks/${tid}/comments`),
+    addComment:    (pid, tid, data)   => post(`/api/projects/${pid}/tasks/${tid}/comments`, data),
+    deleteComment: (pid, tid, cid)    => del(`/api/projects/${pid}/tasks/${tid}/comments/${cid}`),
+  };
+
+  return { board, devices, inquiries, meetings, smartphones, projects };
 })();
