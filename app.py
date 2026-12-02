@@ -1,33 +1,122 @@
 import os
 import sqlite3
 from flask import Flask, render_template, jsonify
-from sqlalchemy import event
-from sqlalchemy.engine import Engine
-from config import DevelopmentConfig, ProductionConfig
-from extensions import db
+from db import DB_PATH
+
+_DDL = """
+CREATE TABLE IF NOT EXISTS board_persons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS board_tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    person_id INTEGER NOT NULL REFERENCES board_persons(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    percent INTEGER DEFAULT 0,
+    status TEXT DEFAULT '未着手',
+    from_person TEXT DEFAULT '',
+    note TEXT DEFAULT '',
+    due_date TEXT DEFAULT '',
+    priority TEXT DEFAULT 'なし',
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS board_plans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    person_id INTEGER NOT NULL REFERENCES board_persons(id) ON DELETE CASCADE,
+    date TEXT NOT NULL,
+    task_name TEXT NOT NULL,
+    hours REAL DEFAULT 1.0,
+    done INTEGER DEFAULT 0,
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS devices (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    asset_no TEXT DEFAULT '',
+    device_type TEXT DEFAULT '',
+    maker TEXT DEFAULT '',
+    model TEXT DEFAULT '',
+    serial TEXT DEFAULT '',
+    os TEXT DEFAULT '',
+    cpu TEXT DEFAULT '',
+    ram TEXT DEFAULT '',
+    storage TEXT DEFAULT '',
+    assigned_user TEXT DEFAULT '',
+    location TEXT DEFAULT '',
+    status TEXT DEFAULT '使用中',
+    purchased_at TEXT DEFAULT '',
+    warranty_until TEXT DEFAULT '',
+    notes TEXT DEFAULT '',
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS setup_checklists (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    device_id INTEGER NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+    item TEXT NOT NULL,
+    done INTEGER DEFAULT 0,
+    done_by TEXT DEFAULT '',
+    done_at TEXT DEFAULT '',
+    sort_order INTEGER DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS smartphones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    asset_no TEXT DEFAULT '',
+    maker TEXT DEFAULT '',
+    model TEXT DEFAULT '',
+    assigned_user TEXT DEFAULT '',
+    phone_number TEXT DEFAULT '',
+    carrier TEXT DEFAULT '',
+    sim_no TEXT DEFAULT '',
+    status TEXT DEFAULT '使用中',
+    notes TEXT DEFAULT '',
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS inquiries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    content TEXT DEFAULT '',
+    requester TEXT DEFAULT '',
+    assignee TEXT DEFAULT '',
+    status TEXT DEFAULT '未対応',
+    priority TEXT DEFAULT '中',
+    notes TEXT DEFAULT '',
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime')),
+    resolved_at TEXT DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS meeting_notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    date TEXT DEFAULT '',
+    attendees TEXT DEFAULT '',
+    content TEXT DEFAULT '',
+    decisions TEXT DEFAULT '',
+    action_items TEXT DEFAULT '',
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
+"""
 
 
-# SQLiteのWALモードを有効化（複数ユーザーの同時アクセスに対応）
-@event.listens_for(Engine, "connect")
-def _set_sqlite_wal(dbapi_conn, _):
-    if isinstance(dbapi_conn, sqlite3.Connection):
-        dbapi_conn.execute("PRAGMA journal_mode=WAL")
+def _init_db():
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.commit()
+    conn.executescript(_DDL)
+    conn.close()
 
 
-def create_app(config_class=None):
-    if config_class is None:
-        config_class = (ProductionConfig if os.environ.get("FLASK_ENV") == "production"
-                        else DevelopmentConfig)
-
+def create_app():
+    _init_db()
     app = Flask(__name__)
-    app.config.from_object(config_class)
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'it-portal-dev-key')
 
-    # instance/ ディレクトリを作成（SQLiteファイル置き場）
-    os.makedirs(os.path.join(app.root_path, "instance"), exist_ok=True)
-
-    db.init_app(app)
-
-    # API Blueprint登録
     from api.board import board_bp
     from api.devices import devices_bp
     from api.inquiries import inquiries_bp
@@ -40,7 +129,6 @@ def create_app(config_class=None):
     app.register_blueprint(meetings_bp,    url_prefix="/api/meetings")
     app.register_blueprint(smartphones_bp, url_prefix="/api/smartphones")
 
-    # エラーハンドラ
     @app.errorhandler(400)
     def bad_request(e):
         return jsonify(error=str(e)), 400
@@ -49,16 +137,9 @@ def create_app(config_class=None):
     def not_found(e):
         return jsonify(error="not found"), 404
 
-    @app.errorhandler(409)
-    def conflict(e):
-        return jsonify(error=str(e)), 409
-
     @app.route("/")
     def index():
         return render_template("index.html")
-
-    with app.app_context():
-        db.create_all()
 
     return app
 

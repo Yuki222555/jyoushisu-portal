@@ -1,71 +1,69 @@
-from datetime import datetime
 from flask import Blueprint, request, jsonify
-from extensions import db
-from models.models import Smartphone
+from db import get_conn
 
 smartphones_bp = Blueprint("smartphones", __name__)
 
+_COLS = {
+    "assetNo": "asset_no", "maker": "maker", "model": "model",
+    "assignedUser": "assigned_user", "phoneNumber": "phone_number",
+    "carrier": "carrier", "simNo": "sim_no", "status": "status", "notes": "notes",
+}
 
-def phone_dict(s):
+
+def _phone(row):
+    d = dict(row)
     return {
-        "id": s.id,
-        "assetNo": s.asset_no,
-        "maker": s.maker,
-        "model": s.model,
-        "assignedUser": s.assigned_user,
-        "phoneNumber": s.phone_number,
-        "carrier": s.carrier,
-        "simNo": s.sim_no,
-        "status": s.status,
-        "notes": s.notes,
-        "createdAt": s.created_at.isoformat(),
-        "updatedAt": s.updated_at.isoformat(),
+        "id": d["id"], "assetNo": d["asset_no"], "maker": d["maker"],
+        "model": d["model"], "assignedUser": d["assigned_user"],
+        "phoneNumber": d["phone_number"], "carrier": d["carrier"],
+        "simNo": d["sim_no"], "status": d["status"], "notes": d["notes"],
+        "createdAt": d["created_at"], "updatedAt": d["updated_at"],
     }
 
 
-@smartphones_bp.route("", methods=["GET"])
+@smartphones_bp.get("")
 def get_smartphones():
-    items = Smartphone.query.order_by(Smartphone.asset_no).all()
-    return jsonify([phone_dict(s) for s in items])
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM smartphone ORDER BY asset_no, id").fetchall()
+    return jsonify([_phone(r) for r in rows])
 
 
-@smartphones_bp.route("", methods=["POST"])
+@smartphones_bp.post("")
 def add_smartphone():
-    data = request.json or {}
-    s = Smartphone(**_fields(data))
-    db.session.add(s)
-    db.session.commit()
-    return jsonify(phone_dict(s)), 201
+    data = request.get_json(force=True) or {}
+    with get_conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO smartphone (asset_no, maker, model, assigned_user, phone_number,"
+            " carrier, sim_no, status, notes) VALUES (?,?,?,?,?,?,?,?,?)",
+            (data.get("assetNo", ""), data.get("maker", ""), data.get("model", ""),
+             data.get("assignedUser", ""), data.get("phoneNumber", ""),
+             data.get("carrier", ""), data.get("simNo", ""),
+             data.get("status", "使用中"), data.get("notes", ""))
+        )
+        row = conn.execute("SELECT * FROM smartphone WHERE id=?", (cur.lastrowid,)).fetchone()
+    return jsonify(_phone(row)), 201
 
 
-@smartphones_bp.route("/<int:sid>", methods=["PUT"])
+@smartphones_bp.put("/<int:sid>")
 def update_smartphone(sid):
-    s = Smartphone.query.get_or_404(sid)
-    data = request.json or {}
-    for col, val in _fields(data).items():
-        setattr(s, col, val)
-    s.updated_at = datetime.utcnow()
-    db.session.commit()
-    return jsonify(phone_dict(s))
+    data = request.get_json(force=True) or {}
+    updates = {k: v for k, v in data.items() if k in _COLS}
+    if not updates:
+        return jsonify(error="no updatable fields"), 400
+    sets = ", ".join(f"{_COLS[k]}=?" for k in updates)
+    vals = list(updates.values()) + [sid]
+    with get_conn() as conn:
+        conn.execute(
+            f'UPDATE smartphone SET {sets}, updated_at=datetime("now","localtime") WHERE id=?', vals
+        )
+        row = conn.execute("SELECT * FROM smartphone WHERE id=?", (sid,)).fetchone()
+    if not row:
+        return jsonify(error="not found"), 404
+    return jsonify(_phone(row))
 
 
-@smartphones_bp.route("/<int:sid>", methods=["DELETE"])
+@smartphones_bp.delete("/<int:sid>")
 def delete_smartphone(sid):
-    s = Smartphone.query.get_or_404(sid)
-    db.session.delete(s)
-    db.session.commit()
+    with get_conn() as conn:
+        conn.execute("DELETE FROM smartphone WHERE id=?", (sid,))
     return "", 204
-
-
-def _fields(data):
-    return {
-        "asset_no": data.get("assetNo"),
-        "maker": data.get("maker"),
-        "model": data.get("model"),
-        "assigned_user": data.get("assignedUser"),
-        "phone_number": data.get("phoneNumber"),
-        "carrier": data.get("carrier"),
-        "sim_no": data.get("simNo"),
-        "status": data.get("status", "未着手"),
-        "notes": data.get("notes"),
-    }

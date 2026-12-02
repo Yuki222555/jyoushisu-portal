@@ -1,186 +1,208 @@
-from datetime import datetime
-from flask import Blueprint, request, jsonify, abort
-from extensions import db
-from models.models import BoardPerson, BoardTask, BoardPlan
+from flask import Blueprint, request, jsonify
+from db import get_conn
 
 board_bp = Blueprint("board", __name__)
 
-
-# ── 担当者 ────────────────────────────────────────────────────────────────
-
-@board_bp.route("/persons", methods=["GET"])
-def get_persons():
-    persons = BoardPerson.query.order_by(BoardPerson.sort_order, BoardPerson.id).all()
-    return jsonify([{"id": p.id, "name": p.name} for p in persons])
-
-
-@board_bp.route("/persons", methods=["POST"])
-def add_person():
-    data = request.json or {}
-    name = (data.get("name") or "").strip()
-    if not name:
-        abort(400, "name is required")
-    if BoardPerson.query.filter_by(name=name).first():
-        abort(409, "already exists")
-    p = BoardPerson(name=name)
-    db.session.add(p)
-    db.session.commit()
-    return jsonify({"id": p.id, "name": p.name}), 201
+_TASK_JOIN = (
+    "SELECT bt.*, bp.name AS person_name "
+    "FROM board_tasks bt JOIN board_persons bp ON bt.person_id=bp.id"
+)
+_PLAN_JOIN = (
+    "SELECT bp2.*, bp.name AS person_name "
+    "FROM board_plans bp2 JOIN board_persons bp ON bp2.person_id=bp.id"
+)
+_TASK_COLS = {
+    "name": "name", "percent": "percent", "status": "status",
+    "fromPerson": "from_person", "note": "note", "dueDate": "due_date",
+    "priority": "priority", "personId": "person_id",
+}
+_PLAN_COLS = {
+    "taskName": "task_name", "hours": "hours", "done": "done",
+    "sortOrder": "sort_order", "date": "date",
+}
 
 
-@board_bp.route("/persons/<int:pid>", methods=["PUT"])
-def update_person(pid):
-    p = BoardPerson.query.get_or_404(pid)
-    data = request.json or {}
-    new_name = (data.get("name") or "").strip()
-    if not new_name:
-        abort(400, "name is required")
-    if new_name != p.name and BoardPerson.query.filter_by(name=new_name).first():
-        abort(409, "already exists")
-    p.name = new_name
-    db.session.commit()
-    return jsonify({"id": p.id, "name": p.name})
-
-
-@board_bp.route("/persons/<int:pid>", methods=["DELETE"])
-def delete_person(pid):
-    p = BoardPerson.query.get_or_404(pid)
-    db.session.delete(p)
-    db.session.commit()
-    return "", 204
-
-
-# ── タスク ────────────────────────────────────────────────────────────────
-
-def task_dict(t):
+def _task(row):
+    d = dict(row)
     return {
-        "id": t.id,
-        "personId": t.person_id,
-        "personName": t.person_ref.name,
-        "name": t.name,
-        "percent": t.percent,
-        "status": t.status,
-        "fromPerson": t.from_person,
-        "note": t.note,
-        "dueDate": t.due_date,
-        "priority": t.priority,
-        "createdAt": t.created_at.isoformat(),
-        "updatedAt": t.updated_at.isoformat(),
+        "id": d["id"], "personId": d["person_id"],
+        "personName": d.get("person_name", ""),
+        "name": d["name"], "percent": d["percent"], "status": d["status"],
+        "fromPerson": d["from_person"], "note": d["note"],
+        "dueDate": d["due_date"], "priority": d["priority"],
     }
 
 
-@board_bp.route("/tasks", methods=["GET"])
+def _plan(row):
+    d = dict(row)
+    return {
+        "id": d["id"], "personId": d["person_id"],
+        "personName": d.get("person_name", ""),
+        "date": d["date"], "taskName": d["task_name"],
+        "hours": d["hours"], "done": bool(d["done"]), "sortOrder": d["sort_order"],
+    }
+
+
+# ── 担当者 ──────────────────────────────────────────────────────────────────
+
+@board_bp.get("/persons")
+def get_persons():
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM board_persons ORDER BY sort_order, id").fetchall()
+    return jsonify([{"id": r["id"], "name": r["name"], "sortOrder": r["sort_order"]} for r in rows])
+
+
+@board_bp.post("/persons")
+def add_person():
+    data = request.get_json(force=True) or {}
+    name = data.get("name", "").strip()
+    if not name:
+        return jsonify(error="name is required"), 400
+    try:
+        with get_conn() as conn:
+            cur = conn.execute("INSERT INTO board_persons (name) VALUES (?)", (name,))
+            row = conn.execute("SELECT * FROM board_persons WHERE id=?", (cur.lastrowid,)).fetchone()
+        return jsonify({"id": row["id"], "name": row["name"], "sortOrder": row["sort_order"]}), 201
+    except Exception as e:
+        if "UNIQUE" in str(e):
+            return jsonify(error="already exists"), 409
+        raise
+
+
+@board_bp.put("/persons/<int:pid>")
+def update_person(pid):
+    data = request.get_json(force=True) or {}
+    name = data.get("name", "").strip()
+    if not name:
+        return jsonify(error="name is required"), 400
+    with get_conn() as conn:
+        conn.execute("UPDATE board_persons SET name=? WHERE id=?", (name, pid))
+        row = conn.execute("SELECT * FROM board_persons WHERE id=?", (pid,)).fetchone()
+    if not row:
+        return jsonify(error="not found"), 404
+    return jsonify({"id": row["id"], "name": row["name"], "sortOrder": row["sort_order"]})
+
+
+@board_bp.delete("/persons/<int:pid>")
+def delete_person(pid):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM board_persons WHERE id=?", (pid,))
+    return "", 204
+
+
+# ── タスク ──────────────────────────────────────────────────────────────────
+
+@board_bp.get("/tasks")
 def get_tasks():
-    q = BoardTask.query
-    pid = request.args.get("personId")
-    if pid:
-        q = q.filter_by(person_id=int(pid))
-    tasks = q.order_by(BoardTask.created_at).all()
-    return jsonify([task_dict(t) for t in tasks])
+    pid = request.args.get("personId", type=int)
+    with get_conn() as conn:
+        if pid:
+            rows = conn.execute(_TASK_JOIN + " WHERE bt.person_id=?", (pid,)).fetchall()
+        else:
+            rows = conn.execute(_TASK_JOIN).fetchall()
+    return jsonify([_task(r) for r in rows])
 
 
-@board_bp.route("/tasks", methods=["POST"])
+@board_bp.post("/tasks")
 def add_task():
-    data = request.json or {}
-    person_id = data.get("personId")
-    if not person_id:
-        abort(400, "personId is required")
-    BoardPerson.query.get_or_404(person_id)
-    t = BoardTask(
-        person_id=person_id,
-        name=data.get("name", ""),
-        percent=data.get("percent", 0),
-        status=data.get("status", "未着手"),
-        from_person=data.get("fromPerson"),
-        note=data.get("note"),
-        due_date=data.get("dueDate"),
-        priority=data.get("priority", "なし"),
-    )
-    db.session.add(t)
-    db.session.commit()
-    return jsonify(task_dict(t)), 201
+    data = request.get_json(force=True) or {}
+    pid = data.get("personId")
+    name = data.get("name", "").strip()
+    if not pid or not name:
+        return jsonify(error="personId and name are required"), 400
+    with get_conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO board_tasks (person_id, name, percent, status, from_person, note, due_date, priority)"
+            " VALUES (?,?,?,?,?,?,?,?)",
+            (pid, name, data.get("percent", 0), data.get("status", "未着手"),
+             data.get("fromPerson", ""), data.get("note", ""),
+             data.get("dueDate", ""), data.get("priority", "なし"))
+        )
+        row = conn.execute(_TASK_JOIN + " WHERE bt.id=?", (cur.lastrowid,)).fetchone()
+    return jsonify(_task(row)), 201
 
 
-@board_bp.route("/tasks/<int:tid>", methods=["PUT"])
+@board_bp.put("/tasks/<int:tid>")
 def update_task(tid):
-    t = BoardTask.query.get_or_404(tid)
-    data = request.json or {}
-    for js_key, col in [("name","name"),("percent","percent"),("status","status"),
-                         ("fromPerson","from_person"),("note","note"),
-                         ("dueDate","due_date"),("priority","priority")]:
-        if js_key in data:
-            setattr(t, col, data[js_key])
-    t.updated_at = datetime.utcnow()
-    db.session.commit()
-    return jsonify(task_dict(t))
+    data = request.get_json(force=True) or {}
+    updates = {k: v for k, v in data.items() if k in _TASK_COLS}
+    if not updates:
+        return jsonify(error="no updatable fields"), 400
+    sets = ", ".join(f"{_TASK_COLS[k]}=?" for k in updates)
+    vals = list(updates.values()) + [tid]
+    with get_conn() as conn:
+        conn.execute(
+            f'UPDATE board_tasks SET {sets}, updated_at=datetime("now","localtime") WHERE id=?', vals
+        )
+        row = conn.execute(_TASK_JOIN + " WHERE bt.id=?", (tid,)).fetchone()
+    if not row:
+        return jsonify(error="not found"), 404
+    return jsonify(_task(row))
 
 
-@board_bp.route("/tasks/<int:tid>", methods=["DELETE"])
+@board_bp.delete("/tasks/<int:tid>")
 def delete_task(tid):
-    t = BoardTask.query.get_or_404(tid)
-    db.session.delete(t)
-    db.session.commit()
+    with get_conn() as conn:
+        conn.execute("DELETE FROM board_tasks WHERE id=?", (tid,))
     return "", 204
 
 
 # ── スケジュール（日次予定） ───────────────────────────────────────────────
 
-def plan_dict(p):
-    return {
-        "id": p.id,
-        "personId": p.person_id,
-        "date": p.date,
-        "taskName": p.task_name,
-        "hours": p.hours,
-        "done": p.done,
-        "sortOrder": p.sort_order,
-    }
-
-
-@board_bp.route("/plans", methods=["GET"])
+@board_bp.get("/plans")
 def get_plans():
-    q = BoardPlan.query
-    pid = request.args.get("personId")
+    pid = request.args.get("personId", type=int)
     date = request.args.get("date")
+    q, params, conds = _PLAN_JOIN, [], []
     if pid:
-        q = q.filter_by(person_id=int(pid))
+        conds.append("bp2.person_id=?"); params.append(pid)
     if date:
-        q = q.filter_by(date=date)
-    plans = q.order_by(BoardPlan.date, BoardPlan.sort_order).all()
-    return jsonify([plan_dict(p) for p in plans])
+        conds.append("bp2.date=?"); params.append(date)
+    if conds:
+        q += " WHERE " + " AND ".join(conds)
+    q += " ORDER BY bp2.sort_order, bp2.id"
+    with get_conn() as conn:
+        rows = conn.execute(q, params).fetchall()
+    return jsonify([_plan(r) for r in rows])
 
 
-@board_bp.route("/plans", methods=["POST"])
+@board_bp.post("/plans")
 def add_plan():
-    data = request.json or {}
-    p = BoardPlan(
-        person_id=data["personId"],
-        date=data["date"],
-        task_name=data.get("taskName", ""),
-        hours=data.get("hours", 0),
-        done=data.get("done", False),
-        sort_order=data.get("sortOrder", 0),
-    )
-    db.session.add(p)
-    db.session.commit()
-    return jsonify(plan_dict(p)), 201
+    data = request.get_json(force=True) or {}
+    pid = data.get("personId")
+    task_name = data.get("taskName", "").strip()
+    if not pid or not task_name:
+        return jsonify(error="personId and taskName are required"), 400
+    with get_conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO board_plans (person_id, date, task_name, hours, done, sort_order) VALUES (?,?,?,?,?,?)",
+            (pid, data.get("date", ""), task_name,
+             data.get("hours", 1.0), int(data.get("done", False)), data.get("sortOrder", 0))
+        )
+        row = conn.execute(_PLAN_JOIN + " WHERE bp2.id=?", (cur.lastrowid,)).fetchone()
+    return jsonify(_plan(row)), 201
 
 
-@board_bp.route("/plans/<int:pid>", methods=["PUT"])
-def update_plan(pid):
-    p = BoardPlan.query.get_or_404(pid)
-    data = request.json or {}
-    for js_key, col in [("taskName","task_name"),("hours","hours"),
-                         ("done","done"),("sortOrder","sort_order")]:
-        if js_key in data:
-            setattr(p, col, data[js_key])
-    db.session.commit()
-    return jsonify(plan_dict(p))
+@board_bp.put("/plans/<int:plan_id>")
+def update_plan(plan_id):
+    data = request.get_json(force=True) or {}
+    updates = {k: v for k, v in data.items() if k in _PLAN_COLS}
+    if not updates:
+        return jsonify(error="no updatable fields"), 400
+    if "done" in updates:
+        updates["done"] = int(updates["done"])
+    sets = ", ".join(f"{_PLAN_COLS[k]}=?" for k in updates)
+    vals = list(updates.values()) + [plan_id]
+    with get_conn() as conn:
+        conn.execute(f"UPDATE board_plans SET {sets} WHERE id=?", vals)
+        row = conn.execute(_PLAN_JOIN + " WHERE bp2.id=?", (plan_id,)).fetchone()
+    if not row:
+        return jsonify(error="not found"), 404
+    return jsonify(_plan(row))
 
 
-@board_bp.route("/plans/<int:pid>", methods=["DELETE"])
-def delete_plan(pid):
-    p = BoardPlan.query.get_or_404(pid)
-    db.session.delete(p)
-    db.session.commit()
+@board_bp.delete("/plans/<int:plan_id>")
+def delete_plan(plan_id):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM board_plans WHERE id=?", (plan_id,))
     return "", 204

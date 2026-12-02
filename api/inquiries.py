@@ -1,75 +1,81 @@
-from datetime import datetime
 from flask import Blueprint, request, jsonify
-from extensions import db
-from models.models import Inquiry
+from db import get_conn
 
 inquiries_bp = Blueprint("inquiries", __name__)
 
+_COLS = {
+    "title": "title", "content": "content", "requester": "requester",
+    "assignee": "assignee", "status": "status", "priority": "priority", "notes": "notes",
+}
 
-def inq_dict(i):
+
+def _inq(row):
+    d = dict(row)
     return {
-        "id": i.id,
-        "title": i.title,
-        "content": i.content,
-        "requester": i.requester,
-        "assignee": i.assignee,
-        "status": i.status,
-        "priority": i.priority,
-        "notes": i.notes,
-        "createdAt": i.created_at.isoformat(),
-        "updatedAt": i.updated_at.isoformat(),
-        "resolvedAt": i.resolved_at.isoformat() if i.resolved_at else None,
+        "id": d["id"], "title": d["title"], "content": d["content"],
+        "requester": d["requester"], "assignee": d["assignee"],
+        "status": d["status"], "priority": d["priority"], "notes": d["notes"],
+        "createdAt": d["created_at"], "updatedAt": d["updated_at"],
+        "resolvedAt": d["resolved_at"] or None,
     }
 
 
-@inquiries_bp.route("", methods=["GET"])
+@inquiries_bp.get("")
 def get_inquiries():
     status = request.args.get("status")
-    q = Inquiry.query
-    if status:
-        q = q.filter_by(status=status)
-    items = q.order_by(Inquiry.created_at.desc()).all()
-    return jsonify([inq_dict(i) for i in items])
+    with get_conn() as conn:
+        if status:
+            rows = conn.execute(
+                "SELECT * FROM inquiry WHERE status=? ORDER BY id DESC", (status,)
+            ).fetchall()
+        else:
+            rows = conn.execute("SELECT * FROM inquiry ORDER BY id DESC").fetchall()
+    return jsonify([_inq(r) for r in rows])
 
 
-@inquiries_bp.route("", methods=["POST"])
+@inquiries_bp.post("")
 def add_inquiry():
-    data = request.json or {}
-    i = Inquiry(
-        title=data.get("title", ""),
-        content=data.get("content"),
-        requester=data.get("requester"),
-        assignee=data.get("assignee"),
-        status=data.get("status", "未対応"),
-        priority=data.get("priority", "普通"),
-        notes=data.get("notes"),
-    )
-    db.session.add(i)
-    db.session.commit()
-    return jsonify(inq_dict(i)), 201
+    data = request.get_json(force=True) or {}
+    title = data.get("title", "").strip()
+    if not title:
+        return jsonify(error="title is required"), 400
+    with get_conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO inquiry (title, content, requester, assignee, status, priority, notes)"
+            " VALUES (?,?,?,?,?,?,?)",
+            (title, data.get("content", ""), data.get("requester", ""),
+             data.get("assignee", ""), data.get("status", "未対応"),
+             data.get("priority", "普通"), data.get("notes", ""))
+        )
+        row = conn.execute("SELECT * FROM inquiry WHERE id=?", (cur.lastrowid,)).fetchone()
+    return jsonify(_inq(row)), 201
 
 
-@inquiries_bp.route("/<int:iid>", methods=["PUT"])
+@inquiries_bp.put("/<int:iid>")
 def update_inquiry(iid):
-    i = Inquiry.query.get_or_404(iid)
-    data = request.json or {}
-    for js_key, col in [("title","title"),("content","content"),("requester","requester"),
-                         ("assignee","assignee"),("status","status"),
-                         ("priority","priority"),("notes","notes")]:
-        if js_key in data:
-            setattr(i, col, data[js_key])
-    if data.get("status") == "解決済" and not i.resolved_at:
-        i.resolved_at = datetime.utcnow()
-    elif data.get("status") and data["status"] != "解決済":
-        i.resolved_at = None
-    i.updated_at = datetime.utcnow()
-    db.session.commit()
-    return jsonify(inq_dict(i))
+    data = request.get_json(force=True) or {}
+    updates = {k: v for k, v in data.items() if k in _COLS}
+    if not updates:
+        return jsonify(error="no updatable fields"), 400
+    sets = ", ".join(f"{_COLS[k]}=?" for k in updates)
+    new_status = updates.get("status") or data.get("status")
+    if new_status == "解決済":
+        sets += ", resolved_at=COALESCE(NULLIF(resolved_at,''), datetime('now','localtime'))"
+    elif new_status and new_status != "解決済":
+        sets += ", resolved_at=''"
+    vals = list(updates.values()) + [iid]
+    with get_conn() as conn:
+        conn.execute(
+            f'UPDATE inquiry SET {sets}, updated_at=datetime("now","localtime") WHERE id=?', vals
+        )
+        row = conn.execute("SELECT * FROM inquiry WHERE id=?", (iid,)).fetchone()
+    if not row:
+        return jsonify(error="not found"), 404
+    return jsonify(_inq(row))
 
 
-@inquiries_bp.route("/<int:iid>", methods=["DELETE"])
+@inquiries_bp.delete("/<int:iid>")
 def delete_inquiry(iid):
-    i = Inquiry.query.get_or_404(iid)
-    db.session.delete(i)
-    db.session.commit()
+    with get_conn() as conn:
+        conn.execute("DELETE FROM inquiry WHERE id=?", (iid,))
     return "", 204

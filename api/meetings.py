@@ -1,64 +1,68 @@
-from datetime import datetime
 from flask import Blueprint, request, jsonify
-from extensions import db
-from models.models import MeetingNote
+from db import get_conn
 
 meetings_bp = Blueprint("meetings", __name__)
 
+_COLS = {
+    "title": "title", "date": "date", "attendees": "attendees",
+    "content": "content", "decisions": "decisions", "actionItems": "action_items",
+}
 
-def meeting_dict(m):
+
+def _meet(row):
+    d = dict(row)
     return {
-        "id": m.id,
-        "title": m.title,
-        "date": m.date,
-        "attendees": m.attendees,
-        "content": m.content,
-        "decisions": m.decisions,
-        "actionItems": m.action_items,
-        "createdAt": m.created_at.isoformat(),
-        "updatedAt": m.updated_at.isoformat(),
+        "id": d["id"], "title": d["title"], "date": d["date"],
+        "attendees": d["attendees"], "content": d["content"],
+        "decisions": d["decisions"], "actionItems": d["action_items"],
+        "createdAt": d["created_at"], "updatedAt": d["updated_at"],
     }
 
 
-@meetings_bp.route("", methods=["GET"])
+@meetings_bp.get("")
 def get_meetings():
-    items = MeetingNote.query.order_by(MeetingNote.date.desc()).all()
-    return jsonify([meeting_dict(m) for m in items])
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM meeting_note ORDER BY date DESC, id DESC").fetchall()
+    return jsonify([_meet(r) for r in rows])
 
 
-@meetings_bp.route("", methods=["POST"])
+@meetings_bp.post("")
 def add_meeting():
-    data = request.json or {}
-    m = MeetingNote(
-        title=data.get("title", ""),
-        date=data.get("date"),
-        attendees=data.get("attendees"),
-        content=data.get("content"),
-        decisions=data.get("decisions"),
-        action_items=data.get("actionItems"),
-    )
-    db.session.add(m)
-    db.session.commit()
-    return jsonify(meeting_dict(m)), 201
+    data = request.get_json(force=True) or {}
+    title = data.get("title", "").strip()
+    if not title:
+        return jsonify(error="title is required"), 400
+    with get_conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO meeting_note (title, date, attendees, content, decisions, action_items)"
+            " VALUES (?,?,?,?,?,?)",
+            (title, data.get("date", ""), data.get("attendees", ""),
+             data.get("content", ""), data.get("decisions", ""), data.get("actionItems", ""))
+        )
+        row = conn.execute("SELECT * FROM meeting_note WHERE id=?", (cur.lastrowid,)).fetchone()
+    return jsonify(_meet(row)), 201
 
 
-@meetings_bp.route("/<int:mid>", methods=["PUT"])
+@meetings_bp.put("/<int:mid>")
 def update_meeting(mid):
-    m = MeetingNote.query.get_or_404(mid)
-    data = request.json or {}
-    for js_key, col in [("title","title"),("date","date"),("attendees","attendees"),
-                         ("content","content"),("decisions","decisions"),
-                         ("actionItems","action_items")]:
-        if js_key in data:
-            setattr(m, col, data[js_key])
-    m.updated_at = datetime.utcnow()
-    db.session.commit()
-    return jsonify(meeting_dict(m))
+    data = request.get_json(force=True) or {}
+    updates = {k: v for k, v in data.items() if k in _COLS}
+    if not updates:
+        return jsonify(error="no updatable fields"), 400
+    sets = ", ".join(f"{_COLS[k]}=?" for k in updates)
+    vals = list(updates.values()) + [mid]
+    with get_conn() as conn:
+        conn.execute(
+            f'UPDATE meeting_note SET {sets}, updated_at=datetime("now","localtime") WHERE id=?', vals
+        )
+        row = conn.execute("SELECT * FROM meeting_note WHERE id=?", (mid,)).fetchone()
+    if not row:
+        return jsonify(error="not found"), 404
+    return jsonify(_meet(row))
 
 
-@meetings_bp.route("/<int:mid>", methods=["DELETE"])
+@meetings_bp.delete("/<int:mid>")
 def delete_meeting(mid):
-    m = MeetingNote.query.get_or_404(mid)
-    db.session.delete(m)
-    db.session.commit()
+    with get_conn() as conn:
+        conn.execute("DELETE FROM meeting_note WHERE id=?", (mid,))
     return "", 204
