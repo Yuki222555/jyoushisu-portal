@@ -1,0 +1,1960 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>情報システムポータル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--sb:#0d1b2a;--sbh:#162336;--sba:#1a3a5e;--sbt:#7aa8c8;--bg:#f0f7ff;--sf:#fff;--sf2:#f5f9ff;--bd:#cdddf0;--fg:#0d1f35;--fm:#4a6880;--fl:#7a9abb;--ac:#1878c8;--al:#e5f1fd;--at:#0d5a9e;--or:#c97010;--ol:#fff4e0;--gr:#1a9444;--gl:#eaf8f0;--ye:#9a7200;--yl:#fffce0;--re:#b83030;--rl:#fdecea;--pu:#2a5aaa;--pl:#e5eeff;--ra:10px;--sh:0 1px 3px rgba(0,0,0,.07);--shm:0 4px 12px rgba(0,0,0,.08);--shl:0 10px 25px rgba(0,0,0,.12)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1520;--sf:#122030;--sf2:#182c40;--bd:#1e3550;--fg:#d8eaf8;--fm:#6a96bc;--fl:#3a6080;--al:#0a2e55;--ol:#2e1800;--gl:#042818;--yl:#241a00;--rl:#320c0c;--pl:#0a2050;--sh:0 1px 3px rgba(0,0,0,.3);--shm:0 4px 12px rgba(0,0,0,.3);--shl:0 10px 25px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a1520;--sf:#122030;--sf2:#182c40;--bd:#1e3550;--fg:#d8eaf8;--fm:#6a96bc;--fl:#3a6080;--al:#0a2e55;--ol:#2e1800;--gl:#042818;--yl:#241a00;--rl:#320c0c;--pl:#0a2050;--sh:0 1px 3px rgba(0,0,0,.3);--shm:0 4px 12px rgba(0,0,0,.3);--shl:0 10px 25px rgba(0,0,0,.5);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Noto Sans JP','Inter',system-ui,sans-serif}
+body{display:flex;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.5}
+.sidebar{width:220px;min-width:220px;background:var(--sb);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto}
+.sl{display:flex;align-items:center;gap:10px;padding:20px 20px 16px;color:#fff;font-size:15px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)}
+.sli{width:32px;height:32px;border-radius:8px;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.snl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#4a6480;padding:12px 10px 4px}
+.sn{padding:8px 10px;flex:1}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--sbt);font-size:13.5px;font-weight:500;cursor:pointer;transition:background .15s,color .15s;user-select:none}
+.ni:hover{background:var(--sbh);color:#cde0f5}
+.ni.active{background:var(--sba);color:#fff}
+.ni .ic{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.nb{margin-left:auto;background:var(--re);color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;min-width:20px;text-align:center}
+.nb.or{background:var(--or)}
+.sbot{padding:10px;border-top:1px solid rgba(255,255,255,.08)}
+.fi{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;color:var(--sbt);font-size:12.5px;cursor:pointer;transition:background .15s}
+.fi:hover{background:var(--sbh)}
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column;min-height:100%}
+.topbar{background:var(--sf);border-bottom:1px solid var(--bd);padding:0 24px;height:56px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+.tbadge{display:flex;align-items:center;gap:5px;background:#e0eefa;color:#0d5a9e;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid #b8d8f0;flex-shrink:0}
+.sbox{flex:1;max-width:400px;display:flex;align-items:center;gap:8px;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:7px 12px}
+.sbox input{border:none;background:transparent;outline:none;font:inherit;color:var(--fg);font-size:13px;width:100%}
+.sbox input::placeholder{color:var(--fl)}
+.sp{flex:1}
+.ta{display:flex;align-items:center;gap:8px}
+.ib{width:36px;height:36px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--fm);font-size:16px;position:relative;transition:background .15s}
+.ib:hover{background:var(--sf2)}
+.nd{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--re);border:2px solid var(--sf)}
+.av{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#1878c8,#0d5a9e);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.view{display:none;flex:1;flex-direction:column}
+.view.active{display:flex}
+.page{padding:24px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));flex:1;display:flex;flex-direction:column;gap:20px}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ptw{display:flex;align-items:center;gap:10px}
+.pt{font-size:22px;font-weight:700;line-height:1.2}
+.ps{font-size:13px;color:var(--fm);margin-top:4px}
+.btn{display:flex;align-items:center;gap:7px;background:var(--ac);color:#fff;padding:9px 18px;border-radius:8px;font:600 13.5px 'Noto Sans JP',sans-serif;cursor:pointer;border:none;white-space:nowrap;box-shadow:0 2px 6px rgba(24,120,200,.3);transition:background .15s}
+.btn:hover{background:#1d4ed8}
+.btn2{display:flex;align-items:center;gap:7px;background:var(--sf);color:var(--fg);padding:9px 16px;border-radius:8px;font:500 13.5px 'Noto Sans JP',sans-serif;cursor:pointer;border:1px solid var(--bd);white-space:nowrap;transition:background .15s}
+.btn2:hover{background:var(--sf2)}
+.fbtn{width:34px;height:34px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--fl);transition:all .15s}
+.fbtn:hover{border-color:var(--ac);color:var(--ac)}
+.fbtn.on{background:var(--al);border-color:var(--ac);color:var(--ac)}
+.sc{background:var(--sf);border-radius:var(--ra);border:1px solid var(--bd);box-shadow:var(--sh);overflow:hidden}
+.sh2{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 12px;border-bottom:1px solid var(--bd)}
+.sti{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.sl2{font-size:12px;color:var(--ac);text-decoration:none;cursor:pointer}
+.sl2:hover{text-decoration:underline}
+.qst{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fm);padding:0 0 10px;border-bottom:1px solid var(--bd);margin-bottom:14px}
+.qg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.qi{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:box-shadow .15s,border-color .15s;box-shadow:var(--sh);text-decoration:none;color:inherit}
+.qi:hover{box-shadow:var(--shm);border-color:var(--ac)}
+.qic{width:40px;height:40px;border-radius:9px;background:var(--al);color:var(--at);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.qic.or{background:var(--ol);color:var(--or)}
+.qic.gr{background:var(--gl);color:var(--gr)}
+.qic.pu{background:var(--pl);color:var(--pu)}
+.qin{flex:1;min-width:0}
+.qn{font-size:13px;font-weight:700;color:var(--fg)}
+.qd{font-size:11.5px;color:var(--fm);margin-top:2px}
+.lg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:4px}
+.li{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:box-shadow .15s,border-color .15s;box-shadow:var(--sh);text-decoration:none;color:inherit}
+.li:hover{box-shadow:var(--shm);border-color:var(--at)}
+.lic{width:36px;height:36px;border-radius:8px;background:var(--sf2);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ln{font-size:13.5px;font-weight:700;color:var(--fg)}
+.lu{font-size:11px;color:var(--fl);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.le{color:var(--ac);font-size:13px;margin-left:auto;flex-shrink:0}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:0}
+thead th{font-size:11.5px;font-weight:600;color:var(--fm);text-transform:uppercase;letter-spacing:.05em;padding:10px 16px;background:var(--sf2);border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--bd);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--sf2)}
+tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
+.tm{color:var(--fm);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.badge.or{background:var(--ol);color:var(--or)}
+.badge.bl{background:var(--al);color:var(--at)}
+.badge.gr{background:var(--gl);color:var(--gr)}
+.badge.ye{background:var(--yl);color:var(--ye)}
+.badge.re{background:var(--rl);color:var(--re)}
+.badge.gy{background:var(--sf2);color:var(--fm);border:1px solid var(--bd)}
+.badge::before{content:"●";font-size:7px}
+.vt{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;background:var(--gl);color:var(--gr);border:1px solid #bbf7d0}
+.vi{display:flex;align-items:flex-start;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--bd);gap:12px;cursor:pointer;transition:background .1s}
+.vi:last-of-type{border-bottom:none}
+.vi:hover{background:var(--sf2)}
+.vin{font-size:13.5px;font-weight:600}
+.vim{font-size:12px;color:var(--fm);margin-top:2px}
+.sr{display:flex;align-items:center;gap:14px;padding:11px 18px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .1s}
+.sr:last-of-type{border-bottom:none}
+.sr:hover{background:var(--sf2)}
+.sd{font-size:12px;font-weight:700;color:var(--fm);min-width:36px;font-variant-numeric:tabular-nums}
+.sc2{flex:1;font-size:13px}
+.pca{display:flex;gap:8px;align-items:center}
+.sf3{display:flex;align-items:center;gap:8px;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:7px 12px}
+.sf3 input{border:none;background:transparent;outline:none;font:inherit;color:var(--fg);font-size:13px;width:180px}
+.sf3 input::placeholder{color:var(--fl)}
+.ab{padding:5px 10px;border-radius:6px;border:none;font:500 12px 'Noto Sans JP',sans-serif;cursor:pointer;transition:background .15s}
+.ab.ed{background:var(--al);color:var(--at)}
+.ab.ed:hover{background:#dbeafe}
+.ab.de{background:var(--rl);color:var(--re)}
+.ab.de:hover{background:#fee2e2}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.mo.open{display:flex}
+.mw{background:var(--sf);border-radius:14px;box-shadow:var(--shl);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;animation:mi .2s ease}
+@keyframes mi{from{opacity:0;transform:translateY(-12px) scale(.97)}}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--bd)}
+.mt2{font-size:16px;font-weight:700}
+.mc{width:32px;height:32px;border-radius:6px;border:none;background:var(--sf2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--fm)}
+.mc:hover{background:var(--bd)}
+.mb{padding:22px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg2{display:flex;flex-direction:column;gap:5px}
+.fg2.s2{grid-column:1/-1}
+.fl2{font-size:12px;font-weight:600;color:var(--fm)}
+.fi2,.fs,.fta{padding:8px 12px;border-radius:7px;border:1.5px solid var(--bd);background:var(--sf);font:inherit;font-size:13.5px;color:var(--fg);outline:none;transition:border-color .15s}
+.fi2:focus,.fs:focus,.fta:focus{border-color:var(--ac)}
+.fta{resize:vertical;min-height:70px}
+.mf{padding:16px 22px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:10px}
+.kb{background:var(--sf);border-radius:var(--ra);border:1px solid var(--bd);padding:20px;display:flex;gap:10px;box-shadow:var(--sh)}
+.kbi{flex:1;display:flex;align-items:center;gap:10px;background:var(--sf2);border:1.5px solid var(--bd);border-radius:8px;padding:10px 16px}
+.kbi input{border:none;background:transparent;outline:none;font:inherit;font-size:14px;color:var(--fg);flex:1}
+.kbg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.kbc{background:var(--sf);border-radius:var(--ra);border:1px solid var(--bd);box-shadow:var(--sh);overflow:hidden}
+.kbch{padding:14px 18px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px}
+.kbci{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.kbcn{font-size:14px;font-weight:700}
+.kbcc{font-size:11.5px;color:var(--fm);margin-top:1px}
+.kbitem{display:flex;align-items:flex-start;justify-content:space-between;padding:11px 18px;border-bottom:1px solid var(--bd);gap:10px;cursor:pointer;transition:background .1s}
+.kbitem:last-of-type{border-bottom:none}
+.kbitem:hover{background:var(--sf2)}
+.kbit{font-size:13.5px;font-weight:600}
+.kbim{font-size:11.5px;color:var(--fm);margin-top:2px}
+/* PC Setup Checklist */
+.sp-info{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--ra);padding:16px 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.sp-field{display:flex;flex-direction:column;gap:4px}
+.sp-label{font-size:11.5px;font-weight:700;color:#92400e}
+.sp-input{padding:7px 11px;border-radius:7px;border:1.5px solid #fde68a;background:#fff;font:inherit;font-size:13px;color:var(--fg);outline:none;min-width:140px}
+.sp-input:focus{border-color:var(--ac)}
+.sp-prog{background:var(--sf);border-radius:var(--ra);border:1px solid var(--bd);padding:16px 20px;box-shadow:var(--sh)}
+.sp-pbar{height:10px;background:var(--sf2);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.sp-pfill{height:100%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:999px;transition:width .4s}
+.sp-grp{background:var(--sf);border-radius:var(--ra);border:1px solid var(--bd);box-shadow:var(--sh);overflow:hidden}
+.sp-gh{padding:11px 18px;background:var(--sf2);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;user-select:none}
+.sp-step{font-size:11px;font-weight:800;padding:3px 9px;border-radius:5px;background:var(--ac);color:#fff;letter-spacing:.05em;flex-shrink:0}
+.sp-gtitle{font-size:14px;font-weight:700;flex:1}
+.sp-item{border-bottom:1px solid var(--bd)}
+.sp-item:last-child{border-bottom:none}
+.sp-ih{padding:11px 18px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .1s;user-select:none}
+.sp-ih:hover{background:var(--sf2)}
+.sp-ino{font-size:12.5px;font-weight:700;color:var(--fm);min-width:32px}
+.sp-ititle{flex:1;font-size:13.5px;font-weight:600}
+.sp-tgt{font-size:11px;padding:2px 7px;border-radius:4px;font-weight:700;flex-shrink:0}
+.sp-tgt.all{background:var(--al);color:var(--at)}
+.sp-tgt.cond{background:var(--sf2);color:var(--fm);border:1px solid var(--bd)}
+.sp-mini{font-size:11.5px;color:var(--fm);flex-shrink:0}
+.sp-tog{font-size:11px;color:var(--fl);flex-shrink:0;transition:transform .2s}
+.sp-ib{padding:4px 18px 14px 18px;border-top:1px solid var(--bd)}
+.sp-ib.hidden{display:none}
+.sub-row{display:flex;align-items:flex-start;gap:10px;padding:9px 2px;border-bottom:1px solid var(--bd)}
+.sub-row:last-child{border-bottom:none}
+.sub-row.cond{opacity:.8}
+.ck-btn{flex-shrink:0;padding:4px 8px;border-radius:5px;border:1.5px solid var(--bd);background:var(--sf);font:600 11.5px 'Noto Sans JP',sans-serif;cursor:pointer;transition:all .15s;min-width:50px;text-align:center;margin-top:2px}
+.ck-btn.done{background:var(--gl);border-color:#86efac;color:var(--gr)}
+.ck-btn.skip{background:var(--sf2);border-color:var(--bd);color:var(--fl);text-decoration:line-through}
+.sub-num{font-size:11.5px;font-weight:700;color:var(--fl);min-width:20px;padding-top:4px;flex-shrink:0}
+.sub-body{flex:1;min-width:0}
+.sub-task{font-size:13px;font-weight:500;line-height:1.5}
+.sub-det{font-size:12px;color:var(--ac);margin-top:3px;line-height:1.6;white-space:pre-line}
+.sub-note{font-size:11.5px;color:#d97706;margin-top:2px;line-height:1.5}
+.sub-cond{font-size:11px;color:var(--fm);background:var(--sf2);border:1px solid var(--bd);padding:1px 6px;border-radius:4px;margin-top:3px;display:inline-block}
+@media(max-width:1024px){.qg{grid-template-columns:repeat(2,1fr)}.lg{grid-template-columns:repeat(2,1fr)}.cg{grid-template-columns:1fr}.kbg{grid-template-columns:1fr}.fg{grid-template-columns:1fr}.fg2.s2{grid-column:1}}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);transition:transform .25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.topbar{padding:0 16px}.page{padding:16px;gap:14px}.qg{grid-template-columns:1fr 1fr;gap:10px}.lg{grid-template-columns:1fr 1fr}.mt{display:flex!important}.tbadge{display:none}}
+.mt{display:none}
+</style>
+
+<div class="sidebar" id="sidebar">
+  <div class="sl"><div class="sli">🖥</div>IT SUPPORT</div>
+  <nav class="sn">
+    <div class="snl">メイン</div>
+    <div class="ni active" data-v="dashboard" onclick="go('dashboard')"><span class="ic">⊞</span>ダッシュボード</div>
+    <div class="ni" data-v="board" onclick="go('board')"><span class="ic">📋</span>チームボード</div>
+    <div class="snl">管理</div>
+    <div class="ni" data-v="pcinv" onclick="go('pcinv')"><span class="ic">💻</span>PC・機器台帳</div>
+    <div class="ni" data-v="setuplist" onclick="go('setuplist')"><span class="ic">🗂</span>セットアップ一覧</div>
+    <div class="ni" data-v="accounts" onclick="go('accounts')"><span class="ic">👤</span>アカウント管理<span style="margin-left:auto;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bd);color:var(--fm)">準備中</span></div>
+    <div class="ni" data-v="vendors" onclick="go('vendors')"><span class="ic">🤝</span>ヴァレイン関連</div>
+    <div class="ni" data-v="assets" onclick="go('assets')"><span class="ic">💼</span>IT資産・契約<span style="margin-left:auto;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bd);color:var(--fm)">準備中</span></div>
+    <div class="snl">ナレッジ</div>
+    <div class="ni" data-v="knowledge" onclick="go('knowledge')"><span class="ic">📋</span>手順書・ナレッジ</div>
+    <div class="ni" data-v="history" onclick="go('history')"><span class="ic">🕐</span>変更履歴<span style="margin-left:auto;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bd);color:var(--fm)">準備中</span></div>
+    <div id="fsl" class="snl" style="display:none">お気に入り</div>
+    <div id="fnl"></div>
+  </nav>
+  <div class="sbot"><div class="ni" data-v="admin" onclick="go('admin')"><span class="ic">⚙</span>アクセス管理<span style="margin-left:auto;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bd);color:var(--fm)">準備中</span></div></div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <button class="ib mt" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    <div class="tbadge">🔒 情シス限定</div>
+    <div class="sbox"><span style="color:var(--fl);font-size:14px">🔍</span><input type="text" placeholder="手順書・問い合わせ・システムを検索"></div>
+    <div class="sp"></div>
+    <div class="ta"><div class="ib">🔔<div class="nd"></div></div><div class="av">田中</div></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="view active" id="view-dashboard">
+    <div class="page">
+      <div class="ph">
+        <div><div class="ptw"><div class="pt">ダッシュボード</div><button class="fbtn" id="fb-dashboard" onclick="toggleFav('dashboard','ダッシュボード')">☆</button></div><div class="ps">日々の対応も、最新の手順も、この場所で。</div></div>
+      </div>
+      <div class="sc">
+        <div class="sh2"><div class="sti">⚡ よく使うメニュー</div></div>
+        <div style="padding:18px">
+          <div class="qst">機能</div>
+          <div class="qg">
+            <div class="qi" onclick="go('pcinv')"><div class="qic">💻</div><div class="qin"><div class="qn">PC・機器台帳</div><div class="qd">PC・周辺機器の管理</div></div><span style="color:var(--fl);font-size:14px">›</span></div>
+            <div class="qi" onclick="go('accounts')"><div class="qic or">👤</div><div class="qin"><div class="qn">アカウント管理</div><div class="qd">アカウントの発行・停止</div></div><span style="color:var(--fl);font-size:14px">›</span></div>
+            <div class="qi" onclick="go('vendors')"><div class="qic gr">🤝</div><div class="qin"><div class="qn">ヴァレイン関連</div><div class="qd">ドキュメント・管理表</div></div><span style="color:var(--fl);font-size:14px">›</span></div>
+            <div class="qi" onclick="go('knowledge')"><div class="qic pu">📋</div><div class="qin"><div class="qn">手順書・ナレッジ</div><div class="qd">マニュアルの閲覧</div></div><span style="color:var(--fl);font-size:14px">›</span></div>
+          </div>
+          <div class="qst" style="margin-top:16px">クイックリンク</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <a href="https://redmine.valleyin.co.jp/issues" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">🐛 ヴァレイン Redmine <span style="color:var(--fm);font-size:11px">↗</span></a>
+            <a href="https://github.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">🐱 GitHub <span style="color:var(--fm);font-size:11px">↗</span></a>
+            <a href="https://la23g30103.lanscopean.com/#/list/devices" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">🔍 Lanscope <span style="color:var(--fm);font-size:11px">↗</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="cg">
+        <div class="sc" onclick="go('board')" style="cursor:pointer">
+          <div class="sh2"><div class="sti">📋 チームボード</div><a class="sl2" onclick="event.stopPropagation();go('board')">開く ›</a></div>
+          <div style="padding:16px 20px">
+            <div style="font-size:13px;color:var(--fm);line-height:1.8">担当者ごとの作業予定・タスク進捗<br>週次ミーティングの決定事項フォロー</div>
+            <button class="btn" style="margin-top:14px;font-size:12.5px" onclick="event.stopPropagation();go('board')">チームボードを開く →</button>
+          </div>
+        </div>
+        <div class="sc"><div class="sh2"><div class="sti">🤝 ヴァレイン関連</div><a class="sl2" onclick="go('vendors')">すべて見る ›</a></div><a href="https://nf5100.sharepoint.com/:x:/r/sites/nf/_layouts/15/Doc.aspx?sourcedoc=%7B79AA02FD-56D1-4F26-8239-814A24CE0CDE%7D&file=AiiPo_%25u8ab2%25u984c%25u30fb%25u904b%25u7528%25u691c%25u8a0e%25u4e00%25u89a7.xlsx&action=default&mobileredirect=true" target="_blank" style="text-decoration:none;color:inherit"><div class="vi"><div><div class="vin">AiiPo課題・運用検討一覧</div><div class="vim">SharePoint Excel</div></div><span style="color:var(--fl);font-size:14px">↗</span></div></a><a href="https://docs.google.com/spreadsheets/d/1fvgiVbzZH2AoVCstDPWvqpL7DoHs1swwFAy2r0rjza0/edit?gid=0#gid=0" target="_blank" style="text-decoration:none;color:inherit"><div class="vi"><div><div class="vin">2026.10以降工数管理表</div><div class="vim">Google スプレッドシート</div></div><span style="color:var(--fl);font-size:14px">↗</span></div></a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PC INVENTORY -->
+  <div class="view" id="view-pcinv">
+    <div class="page">
+      <div class="ph">
+        <div><div class="ptw"><div class="pt">PC・機器台帳</div><button class="fbtn" id="fb-pcinv" onclick="toggleFav('pcinv','PC・機器台帳')">☆</button></div><div class="ps">社内のPC・周辺機器の管理台帳</div></div>
+        <div class="pca"><div class="sf3"><span style="color:var(--fl);font-size:14px">🔍</span><input type="text" id="pcs" placeholder="機器名・使用者を検索" oninput="filterPC()"></div><button class="btn" onclick="openM()">＋ 機器を追加</button></div>
+      </div>
+      <div class="sc">
+        <div class="sh2"><div class="sti">💻 機器一覧</div><span id="pcc" style="font-size:12px;color:var(--fm)"></span></div>
+        <div class="tw"><table id="pct"><thead><tr><th>管理番号</th><th>機種名</th><th>種別</th><th>使用者</th><th>部署</th><th>設置場所</th><th>購入日</th><th>ステータス</th><th>操作</th></tr></thead><tbody id="pcb"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KNOWLEDGE -->
+  <div class="view" id="view-knowledge">
+    <div class="page">
+      <div class="ph">
+        <div><div class="ptw"><div class="pt">手順書・ナレッジ</div><button class="fbtn" id="fb-knowledge" onclick="toggleFav('knowledge','手順書・ナレッジ')">☆</button></div><div class="ps">社内ITに関するマニュアル・手順書・ナレッジを集約</div></div>
+        <button class="btn">＋ 手順書を追加</button>
+      </div>
+      <div class="kb"><div class="kbi"><span style="color:var(--fl);font-size:16px">🔍</span><input type="text" placeholder="手順書名・キーワードで検索…"></div><button class="btn2">カテゴリ ▾</button><button class="btn2">更新順 ▾</button></div>
+      <div class="kbg">
+        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">💻</div><div><div class="kbcn">PC・セットアップ</div><div class="kbcc">3件の手順書</div></div></div>
+          <div class="kbitem" onclick="go('pcsetup')"><div><div class="kbit">新入社員向けPCセットアップ手順</div><div class="kbim">更新: 2024/11/18 ｜ 田中一郎</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v2.4</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
+          <div class="kbitem"><div><div class="kbit">Windows 11 初期設定ガイド</div><div class="kbim">更新: 2024/10/05 ｜ 田中一郎</div></div><span class="vt">v1.2</span></div>
+          <div class="kbitem"><div><div class="kbit">社内ソフトウェアインストール一覧</div><div class="kbim">更新: 2024/09/20 ｜ 佐藤花子</div></div><span class="vt">v3.0</span></div>
+        </div>
+        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--ol);color:var(--or)">👤</div><div><div class="kbcn">アカウント管理</div><div class="kbcc">3件の手順書</div></div></div>
+          <div class="kbitem"><div><div class="kbit">アカウント発行・停止手順</div><div class="kbim">更新: 2024/11/15 ｜ 鈴木次郎</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.8</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
+          <div class="kbitem"><div><div class="kbit">メールアカウント設定手順</div><div class="kbim">更新: 2024/08/12 ｜ 田中一郎</div></div><span class="vt">v2.1</span></div>
+          <div class="kbitem"><div><div class="kbit">多要素認証（MFA）設定手順</div><div class="kbim">更新: 2024/10/28 ｜ 佐藤花子</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge bl" style="font-size:11px">新規</span></div></div>
+        </div>
+        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--gl);color:var(--gr)">🌐</div><div><div class="kbcn">ネットワーク</div><div class="kbcc">3件の手順書</div></div></div>
+          <div class="kbitem"><div><div class="kbit">VPN接続手順（FortiClient）</div><div class="kbim">更新: 2024/11/01 ｜ 田中一郎</div></div><span class="vt">v1.5</span></div>
+          <div class="kbitem"><div><div class="kbit">社内Wi-Fi接続設定</div><div class="kbim">更新: 2024/07/15 ｜ 鈴木次郎</div></div><span class="vt">v1.1</span></div>
+          <div class="kbitem"><div><div class="kbit">プロキシ設定手順</div><div class="kbim">更新: 2024/06/20 ｜ 田中一郎</div></div><span class="vt">v1.0</span></div>
+        </div>
+        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--rl);color:var(--re)">🚨</div><div><div class="kbcn">障害対応</div><div class="kbcc">3件の手順書</div></div></div>
+          <div class="kbitem"><div><div class="kbit">障害時の連絡フロー</div><div class="kbim">更新: 2024/11/12 ｜ 田中一郎</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.3</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
+          <div class="kbitem"><div><div class="kbit">エスカレーション判断基準</div><div class="kbim">更新: 2024/09/05 ｜ 鈴木次郎</div></div><span class="vt">v2.0</span></div>
+          <div class="kbitem"><div><div class="kbit">インシデント報告書テンプレート</div><div class="kbim">更新: 2024/08/01 ｜ 田中一郎</div></div><span class="vt">v1.0</span></div>
+        </div>
+        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">📱</div><div><div class="kbcn">スマホ・端末</div><div class="kbcc">2件の手順書</div></div></div>
+          <div class="kbitem" onclick="go('phonesetup')"><div><div class="kbit">スマホ（iPhone）新規セットアップ手順</div><div class="kbim">更新: 2026/11/18 ｜ 田中一郎</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
+          <div class="kbitem" onclick="go('testflight')"><div><div class="kbit">TestFlight テストアプリのインストール手順</div><div class="kbim">更新: 2026/11/18 ｜ 田中一郎</div></div><span class="vt">v1.0</span></div>
+        </div>
+        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--ol);color:var(--or)">📋</div><div><div class="kbcn">情シス定型作業</div><div class="kbcc">1件の手順書</div></div></div>
+          <div class="kbitem" onclick="go('opsmanual')"><div><div class="kbit">情報システム課 作業別マニュアル</div><div class="kbim">更新: 2026/11/18 ｜ 田中一郎</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PC SETUP CHECKLIST -->
+  <div class="view" id="view-pcsetup">
+    <div class="page" id="psp"></div>
+  </div>
+
+  <div class="view" id="view-board"><div class="page" id="boardp"></div></div>
+  <div class="view" id="view-schedule"><div class="page" id="schp"></div></div>
+  <div class="view" id="view-testflight"><div class="page" id="tfp"></div></div>
+  <div class="view" id="view-phonesetup"><div class="page" id="php"></div></div>
+  <div class="view" id="view-opsmanual"><div class="page" id="omp"></div></div>
+
+  <!-- PLACEHOLDER VIEWS -->
+  <div class="view" id="view-inquiries"><div class="page" id="inqp"></div></div>
+  <div class="view" id="view-meeting"><div class="page" id="meetingp"></div></div>
+  <div class="view" id="view-setuplist"><div class="page" id="setuplistp"></div></div>
+  <div class="view" id="view-accounts"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">アカウント管理</div><button class="fbtn" id="fb-accounts" onclick="toggleFav('accounts','アカウント管理')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">👤<br><br>このページは準備中です</div></div></div></div>
+  <div class="view" id="view-vendors"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">ヴァレイン関連</div><button class="fbtn" id="fb-vendors" onclick="toggleFav('vendors','ヴァレイン関連')">☆</button></div><div class="ps">ヴァレインとの共有ドキュメント・管理表</div></div></div><div style="display:flex;flex-direction:column;gap:1px"><a href="https://nf5100.sharepoint.com/:x:/r/sites/nf/_layouts/15/Doc.aspx?sourcedoc=%7B79AA02FD-56D1-4F26-8239-814A24CE0CDE%7D&file=AiiPo_%25u8ab2%25u984c%25u30fb%25u904b%25u7528%25u691c%25u8a0e%25u4e00%25u89a7.xlsx&action=default&mobileredirect=true" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--sf);border-radius:10px;border:1px solid var(--bd);text-decoration:none;color:inherit;transition:.15s" onmouseover="this.style.background='var(--hs)'" onmouseout="this.style.background='var(--sf)'"><span style="font-size:22px">📊</span><div style="flex:1"><div style="font-size:14px;font-weight:600">AiiPo課題・運用検討一覧</div><div style="font-size:12px;color:var(--fm);margin-top:2px">SharePoint Excel ｜ ヴァレイン共有</div></div><span style="color:var(--fl);font-size:16px">↗</span></a><a href="https://docs.google.com/spreadsheets/d/1fvgiVbzZH2AoVCstDPWvqpL7DoHs1swwFAy2r0rjza0/edit?gid=0#gid=0" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--sf);border-radius:10px;border:1px solid var(--bd);text-decoration:none;color:inherit;transition:.15s" onmouseover="this.style.background='var(--hs)'" onmouseout="this.style.background='var(--sf)'"><span style="font-size:22px">📋</span><div style="flex:1"><div style="font-size:14px;font-weight:600">2026.10以降工数管理表</div><div style="font-size:12px;color:var(--fm);margin-top:2px">Google スプレッドシート ｜ ヴァレイン共有</div></div><span style="color:var(--fl);font-size:16px">↗</span></a></div></div></div>
+  <div class="view" id="view-assets"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">IT資産・契約</div><button class="fbtn" id="fb-assets" onclick="toggleFav('assets','IT資産・契約')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">💼<br><br>このページは準備中です</div></div></div></div>
+  <div class="view" id="view-history"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">変更履歴</div><button class="fbtn" id="fb-history" onclick="toggleFav('history','変更履歴')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">🕐<br><br>このページは準備中です</div></div></div></div>
+  <div class="view" id="view-admin"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">アクセス管理</div><button class="fbtn" id="fb-admin" onclick="toggleFav('admin','アクセス管理')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">⚙<br><br>このページは準備中です</div></div></div></div>
+</div>
+
+<!-- Modal -->
+<div class="mo" id="pcm">
+  <div class="mw">
+    <div class="mh"><div class="mt2" id="mtitle">機器を追加</div><button class="mc" onclick="closeM()">✕</button></div>
+    <div class="mb">
+      <div class="fg">
+        <div class="fg2"><label class="fl2">管理番号</label><input class="fi2" id="fid" placeholder="PC-013"></div>
+        <div class="fg2"><label class="fl2">種別</label><select class="fs" id="ftype"><option>ノートPC</option><option>デスクトップPC</option><option>タブレット</option><option>プリンター</option><option>ネットワーク機器</option><option>その他</option></select></div>
+        <div class="fg2 s2"><label class="fl2">機種名</label><input class="fi2" id="fmodel" placeholder="MacBook Pro 14インチ"></div>
+        <div class="fg2"><label class="fl2">シリアル番号</label><input class="fi2" id="fserial" placeholder="C02XG1JXJGH8"></div>
+        <div class="fg2"><label class="fl2">ステータス</label><select class="fs" id="fstatus"><option>使用中</option><option>保管中</option><option>修理中</option><option>廃棄済</option><option>未割当</option></select></div>
+        <div class="fg2"><label class="fl2">使用者</label><input class="fi2" id="fuser" placeholder="田中 一郎"></div>
+        <div class="fg2"><label class="fl2">部署</label><input class="fi2" id="fdept" placeholder="情報システム部"></div>
+        <div class="fg2"><label class="fl2">設置場所</label><input class="fi2" id="floc" placeholder="本社3F"></div>
+        <div class="fg2"><label class="fl2">購入日</label><input class="fi2" id="fdate" type="date"></div>
+        <div class="fg2 s2"><label class="fl2">備考</label><textarea class="fta" id="fnote" placeholder="特記事項があれば入力してください"></textarea></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn2" onclick="closeM()">キャンセル</button><button class="btn" onclick="savePC()">保存する</button></div>
+  </div>
+</div>
+
+<script>
+const DK='it-pc',FK='it-fav';
+const DEF=[
+  {id:'PC-001',model:'MacBook Pro 14インチ',type:'ノートPC',serial:'C02XG1JXJGH8',user:'田中 一郎',dept:'情報システム',loc:'本社3F',date:'2023-04-01',status:'使用中',note:'管理者機'},
+  {id:'PC-002',model:'ThinkPad X1 Carbon Gen11',type:'ノートPC',serial:'PF2XK9L3',user:'佐藤 花子',dept:'営業部',loc:'本社2F',date:'2022-10-15',status:'使用中',note:''},
+  {id:'PC-003',model:'Dell XPS 15',type:'ノートPC',serial:'D3LXP582',user:'鈴木 次郎',dept:'開発部',loc:'本社4F',date:'2023-07-20',status:'使用中',note:''},
+  {id:'PC-004',model:'Surface Pro 9',type:'タブレット',serial:'SP9-KL7M2',user:'高橋 三郎',dept:'経営企画',loc:'役員室',date:'2023-09-01',status:'使用中',note:'LTEモデル'},
+  {id:'PC-005',model:'MacBook Air M2',type:'ノートPC',serial:'C02ZR4HTMD6T',user:'伊藤 四郎',dept:'営業部',loc:'本社2F',date:'2024-01-10',status:'使用中',note:''},
+  {id:'PC-006',model:'HP EliteDesk 800 G9',type:'デスクトップPC',serial:'HP8G9-R7X3',user:'渡辺 五子',dept:'経理部',loc:'本社1F',date:'2022-05-20',status:'使用中',note:''},
+  {id:'PC-007',model:'ThinkPad E14 Gen4',type:'ノートPC',serial:'TPEK-Q2N8',user:'',dept:'',loc:'情シス倉庫',date:'2023-02-28',status:'保管中',note:'次回入社者用'},
+  {id:'PC-008',model:'Canon PIXUS MG7730',type:'プリンター',serial:'CMG7730-A09',user:'',dept:'営業部共用',loc:'本社2F プリンタールーム',date:'2021-11-01',status:'使用中',note:'インク残量要確認'},
+  {id:'PC-009',model:'Dell OptiPlex 7090',type:'デスクトップPC',serial:'D7090-TZ4P',user:'中村 六夫',dept:'総務部',loc:'本社1F',date:'2021-08-15',status:'修理中',note:'電源ユニット交換中'},
+  {id:'PC-010',model:'Cisco Catalyst 2960-X',type:'ネットワーク機器',serial:'CSC2960-B77',user:'',dept:'情報システム',loc:'サーバー室',date:'2020-04-01',status:'使用中',note:'本社基幹スイッチ'},
+  {id:'PC-011',model:'MacBook Pro 16インチ',type:'ノートPC',serial:'C02YM3AFMD7P',user:'木村 七美',dept:'開発部',loc:'本社4F',date:'2024-03-15',status:'使用中',note:''},
+  {id:'PC-012',model:'iPad Pro 12.9インチ',type:'タブレット',serial:'IPPR-M2X9',user:'',dept:'',loc:'情シス倉庫',date:'2023-06-01',status:'未割当',note:'展示・デモ用途予定'},
+];
+let pcd=[],eid=null,favs={};
+function ld(){try{const s=localStorage.getItem(DK);pcd=s?JSON.parse(s):[...DEF];if(!s)sv();}catch{pcd=[...DEF]}}
+function sv(){try{localStorage.setItem(DK,JSON.stringify(pcd))}catch{}}
+function lf(){try{const s=localStorage.getItem(FK);if(s)favs=JSON.parse(s)}catch{}}
+function sf(){try{localStorage.setItem(FK,JSON.stringify(favs))}catch{}}
+function sbadge(s){const m={'使用中':'gr','保管中':'gy','修理中':'or','廃棄済':'re','未割当':'bl'};return`<span class="badge ${m[s]||'gy'}">${s}</span>`}
+function renderPC(list){
+  const b=document.getElementById('pcb'),c=document.getElementById('pcc');
+  if(!list)list=pcd;
+  c.textContent=list.length+'件';
+  if(!list.length){b.innerHTML='<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--fm)">データがありません</td></tr>';return}
+  b.innerHTML=list.map(d=>`<tr>
+    <td style="font-weight:600;color:var(--at);font-variant-numeric:tabular-nums">${d.id}</td>
+    <td>${d.model}</td><td class="tm">${d.type}</td>
+    <td>${d.user||'<span style="color:var(--fl)">―</span>'}</td>
+    <td class="tm">${d.dept||'―'}</td><td class="tm">${d.loc}</td>
+    <td class="tm" style="font-variant-numeric:tabular-nums">${d.date||'―'}</td>
+    <td>${sbadge(d.status)}</td>
+    <td><div style="display:flex;gap:6px"><button class="ab ed" onclick="openE('${d.id}')">編集</button><button class="ab de" onclick="delPC('${d.id}')">削除</button></div></td>
+  </tr>`).join('')
+}
+function filterPC(){
+  const q=document.getElementById('pcs').value.toLowerCase();
+  renderPC(q?pcd.filter(d=>[d.model,d.user,d.id,d.type,d.dept].join(' ').toLowerCase().includes(q)):pcd)
+}
+function openM(){eid=null;document.getElementById('mtitle').textContent='機器を追加';['fid','fmodel','fserial','fuser','fdept','floc','fnote'].forEach(k=>{document.getElementById(k).value=''});document.getElementById('ftype').value='ノートPC';document.getElementById('fstatus').value='使用中';document.getElementById('fdate').value='';document.getElementById('pcm').classList.add('open')}
+function openE(id){const d=pcd.find(x=>x.id===id);if(!d)return;eid=id;document.getElementById('mtitle').textContent='機器を編集';document.getElementById('fid').value=d.id;document.getElementById('fmodel').value=d.model;document.getElementById('ftype').value=d.type;document.getElementById('fserial').value=d.serial;document.getElementById('fstatus').value=d.status;document.getElementById('fuser').value=d.user;document.getElementById('fdept').value=d.dept;document.getElementById('floc').value=d.loc;document.getElementById('fdate').value=d.date;document.getElementById('fnote').value=d.note;document.getElementById('pcm').classList.add('open')}
+function closeM(){document.getElementById('pcm').classList.remove('open')}
+function savePC(){
+  const item={id:document.getElementById('fid').value.trim(),model:document.getElementById('fmodel').value.trim(),type:document.getElementById('ftype').value,serial:document.getElementById('fserial').value.trim(),status:document.getElementById('fstatus').value,user:document.getElementById('fuser').value.trim(),dept:document.getElementById('fdept').value.trim(),loc:document.getElementById('floc').value.trim(),date:document.getElementById('fdate').value,note:document.getElementById('fnote').value.trim()};
+  if(!item.id||!item.model){alert('管理番号と機種名は必須です。');return}
+  if(eid){const i=pcd.findIndex(x=>x.id===eid);if(i>=0)pcd[i]=item}
+  else{if(pcd.find(x=>x.id===item.id)){alert('その管理番号はすでに使われています。');return}pcd.push(item)}
+  sv();renderPC();closeM()
+}
+function delPC(id){if(!confirm('「'+id+'」を削除しますか？'))return;pcd=pcd.filter(x=>x.id!==id);sv();renderPC()}
+function go(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
+  const el=document.getElementById('view-'+v);if(el)el.classList.add('active');
+  document.querySelectorAll(`[data-v="${v}"]`).forEach(x=>x.classList.add('active'));
+  location.hash=v;
+  if(v==='pcinv')renderPC();
+  if(v==='pcsetup')renderSetup();
+  if(v==='testflight')renderTestFlight();
+  if(v==='phonesetup')renderPhoneSetup();
+  if(v==='opsmanual')renderOpsManual();
+  if(v==='board')renderBoard();
+  if(v==='schedule')renderSchedule();
+  if(v==='inquiries')renderInquiries();
+  if(v==='meeting')renderMeeting();
+  if(v==='setuplist')renderSetupList();
+  document.getElementById('sidebar').classList.remove('open');
+}
+function toggleFav(v,label){
+  if(favs[v])delete favs[v];else favs[v]=label;
+  sf();renderFavBtns();renderFavNav()
+}
+function renderFavBtns(){
+  document.querySelectorAll('.fbtn').forEach(b=>{
+    const id=b.id.replace('fb-','');
+    b.classList.toggle('on',!!favs[id]);b.textContent=favs[id]?'★':'☆'
+  })
+}
+function renderFavNav(){
+  const list=document.getElementById('fnl'),lbl=document.getElementById('fsl'),keys=Object.keys(favs);
+  lbl.style.display=keys.length?'':'none';
+  list.innerHTML=keys.map(k=>`<div class="fi" onclick="go('${k}')"><span>★</span>${favs[k]}</div>`).join('')
+}
+
+/* ===== PC SETUP CHECKLIST ===== */
+// Format: ['G','letter','title'] = group | [no,'title',allStaff(1=全員,0=条件付き),[[subNo,'task','detail','note',cond(1=conditional)], ...]]
+const SD=[
+['G','A','Windowsの初期設定'],
+[1,'Windowsの初期設定（セットアップ画面）',1,[
+[1,'電源を入れ、地域とキーボードを設定する','国または地域：日本 / キーボード：はい / 2つ目：スキップ',''],
+[2,'ネット接続を回避する準備をする','SHIFT+F10 → cd oobe（半角スペース） → BypassNRO.cmd → Enter → 再起動','「cd」と「oobe」の間は半角スペース / 再起動後は手順1と同じ設定'],
+[3,'インターネットに接続せずに進める','「インターネットに接続していません」→ ライセンス契約 → 同意 → 制限された設定で続行','「制限された設定で続行」が出ない場合もある'],
+[4,'デバイス（ユーザー）名を付ける','資産PC：nf〇〇 / レンタルPC：RTL〇〇（PC管理表の通し番号）','名前を間違えた場合はトラブル対応No.1へ'],
+[5,'パスワードは空欄のまま「次へ」','パスワード：空欄','初期設定がすべて終わってから設定する（工程29）'],
+[6,'デバイスのプライバシー設定','位置情報・デバイスの検索：オン / 診断データ・手書き入力・広告識別子：オフ',''],
+[7,'「デバイスを保護する…」の画面','スキップ',''],
+[8,'セットアップ後、システム名（PC名）も変更する','手順4と同じ名前（nf〇〇 / RTL〇〇）','★ PC名は「ユーザー名」と「システム名」の2か所。最終チェックでも確認する'],
+]],
+[2,'管理者アカウントの作成',1,[
+[1,'ユーザーを追加する','設定 → アカウント → 他のユーザー → その他のユーザーを追加 → このPCのユーザーを作成します',''],
+[2,'ユーザー名を入力する','ユーザー名：管理 / パスワード：入力せずに次へ','最初にパスワードを設定しないのは秘密の質問の入力を避けるため'],
+[3,'管理者に変更する','作成したアカウントを選択 → アカウントの種類の変更 → 管理者 → OK',''],
+[4,'「管理」アカウントでログインする','画面左下Windowsマーク → … → 管理でサインイン',''],
+[5,'プライバシー設定','すべてのチェックを外す → 次へ → 同意',''],
+[6,'パスワードを設定する','Ctrl+Alt+Delete → パスワードの変更 / 新しいパスワード：2!qaZxc',''],
+[7,'他のアカウントのフォルダを開けるか確認する','エクスプローラー → PC → (C:) → ユーザー → nf〇〇 → 続行 / OneDriveなどが見えればOK',''],
+[8,'「管理」からログアウトし、元のアカウントに戻る','',''],
+]],
+[3,'ゴミ箱の設定',1,[
+[1,'ゴミ箱のプロパティを開く','デスクトップの「ゴミ箱」を右クリック → プロパティ',''],
+[2,'確認メッセージをオンにする','「削除の確認メッセージを表示する」にチェック → 適用',''],
+]],
+[4,'Wi-Fiの接続',1,[
+[1,'Wi-Fiの一覧を開く','画面右下のWi-Fiマーク → 「>」',''],
+[2,'まず「-g」に接続する','SSID：aterm-722f7f-g / 自動的に接続 → 接続 / PW：47814a1f6ff22a','最終的に「-a」を使うため、先に「-g」から設定するとよい'],
+[3,'次に「-a」に接続する','SSID：aterm-722f7f-a / PW：47814a1f6ff22a',''],
+]],
+['G','B','セキュリティ・Microsoft 365・メール'],
+[5,'セキュリティソフトの設定',1,[
+[1,'マカフィー・ノートンをアンインストールする（入っている場合）','設定 → アプリ → インストールされているアプリ → … → アンインストール','入っていない場合は「対象外」に設定'],
+[2,'ソースネクストにログインする','URL：https://www.sourcenext.com/ / ID：pc@nakayamafudousan.co.jp / PASS：ko5100ss','⚠ パスワードはブラウザに保存しない'],
+[3,'ダウンロードする製品を探す','アカウント情報 → ご注文履歴 → 最新の注文番号 → シリアル番号がモバイル管理表と一致するものを「ダウンロード」','シリアル番号・注文番号はモバイル管理表「各種管理」E列'],
+[4,'インストーラーをダウンロードする','「ダウンロード＆インストール」Windows版 → シリアル番号を選ぶ → ダウンロードページへ',''],
+[5,'インストールする','エクスプローラー → ダウンロード → ファイルを開く → 解凍 → ウイルスセキュリティ → インストールする → 同意',''],
+[6,'エントリー（登録）する','メールアドレス・PW：手順2と同じ / シリアル番号：モバイル管理表「各種管理」W列 → エントリー',''],
+[7,'ウイルス検査の設定画面を開く','ウイルスセキュリティ → ホーム → ウイルス検査 → 管理 → パソコン全体の「変更」',''],
+[8,'ウイルス検査対象を設定する','☑ ログオン関わらずタスク有効 / ☑ バックグラウンドで検査 / ☑ 管理者権限なしユーザーに処理権限 / □ 管理者以外の中止を可能に（外す） / ☑ ウイルス検出時のみ表示',''],
+[9,'スケジュールを設定する','☑ スケジュール有効 / 月次 12:00 午後 / 実行：10日',''],
+]],
+[6,'Microsoft 365（Office）の設定',1,[
+[1,'Microsoft 365 管理センターにログインする（自分のPCで）','Chromeで管理センターにログイン / PW：SharePoint→PC管理→01USEN→Office365_MG通知書.pdf（最後のハイフンは2つ）','★ 認証コードが横井さん・奥村さんに届くので承認してもらう'],
+[2,'ユーザーを追加する','ユーザー → アクティブなユーザー → ユーザーの追加 / 姓・名：漢字 / ユーザー名：頭文字.名字@nf5100.onmicrosoft.com / PW：生成アプリで作成',''],
+[3,'ライセンスを割り当てる','Microsoft 365 Business Standard → 次へ → 追加の完了',''],
+[4,'管理表に記録する','★ モバイル管理表（PC管理）にメールアドレスとパスワードを記入',''],
+[5,'Edgeでサインインする','Edge → 人マーク → サインインして同期 → 手順2のアカウントでログイン → はい / パスワードを保存しない','⚠ Microsoftのアカウント情報はPCに記憶させない / 許可するのは「全てのアプリにログインしたままにする」のみ'],
+[6,'Outlook（classic）をインストールする','URLは設定値一覧参照（https://support.microsoft.com/ja-jp/outlook 等）','スタートに「Outlook (new)」がある場合はアンインストールしてclassicを入れる'],
+[7,'Teamsを確認し、タスクバーにピン留めする','','「パーソナル」しか出ない場合はトラブル対応No.5へ'],
+]],
+[7,'Outlook（メール）の設定',1,[
+[1,'Zenlogicにログインする','URL：https://my.zenlogic.jp/ / ID：new_nakayama / PW：w94eUz',''],
+[2,'メールアカウントの登録画面を開く','ホスティングプラン2のコントロールパネル → メール → メールアカウント → メールアカウント登録',''],
+[3,'登録内容を入力する','メールアカウント：頭文字.名字 / ドメイン：nakayamafudousan.co.jp / PW：生成アプリで作成 / コメント：入社日 氏名（例：260801 山田 花子）',''],
+[4,'管理表に記録する','★ モバイル管理表「メールアカウント」にアカウントとパスワードを記入',''],
+[5,'Outlookに設定するメールアドレスを確認する','① 使用者のアカウント ② ホームページ窓口（co7yvfv5typ4nk10a@nakayamafudousan.co.jp） ③ 部署ごとに必要なメール（工程28）','①使用者のアカウントから設定する'],
+[6,'Outlookを開き、メールアドレスを入力する','「詳細オプション」→「自分で自分のアカウントを手動で設定」にチェック','nakayamafudousanのメアドで設定'],
+[7,'POPで設定する','「POP」を選択 → パスワードを入力 → インターネットセキュリティ警告 → はい',''],
+[8,'メール設定画面（コントロールパネル）を開く','エクスプローラー → ↑ → コントロールパネル → 表示方法「小さいアイコン」→ Mail → 電子メールアカウント → 変更',''],
+[9,'サーバー名を確認する','受信：pop.nakayamafudousan.co.jp / 送信：mail.nakayamafudousan.co.jp','info@の送信サーバーのみ smtp.nakayamafudousan.co.jp'],
+[10,'詳細設定（ポート番号など）','詳細設定 → 詳細設定タブ / 受信：110（SSLなし） / 送信：587（暗号化なし） / タイムアウト：1分',''],
+[11,'配信の設定','☑ サーバーにコピーを置く / ☑ サーバーから削除：14日後 / □ 削除済みアイテムから削除されたらサーバーから削除（外す）',''],
+[12,'②③のアカウントも手順6〜11と同じように追加する','',''],
+]],
+[8,'SharePointの設定',1,[
+[1,'付与する権限を確認する','モバイル管理表「SharePoint権限管理」で所属部署と同じ権限',''],
+[2,'Microsoft 365 管理センターにログインする','工程6の手順1と同じ','★ 認証コードは横井さん・奥村さんに承認してもらう'],
+[3,'メンバーに追加する','チームとグループ → アクティブなチームとグループ → 部署を選択（「全員」と必要な部署のグループ）→ メンバーシップ → メンバーの追加',''],
+[4,'SharePointにログインして確認する','','閲覧できるファイルがない場合はトラブル対応No.4'],
+[5,'デスクトップにショートカットを作る','URLのカギマークをデスクトップへドラッグ / 名前：「SharePoint」',''],
+[6,'フォルダのショートカットも作る','■Ａ_共有 → 01_全体 → ■保有物件リスト','',1],
+]],
+[9,'LANSCOPEのインストール',1,[
+[1,'ウイルスセキュリティの設定画面を開く','ウイルスセキュリティ → ホーム → 設定 → ウイルス・スパイウェア対策の「設定」',''],
+[2,'検査から外すフォルダの設定を開く','「ウイルス自動検知」タブ → 全ファイル → 検査したくないファイル、フォルダを指定する',''],
+[3,'除外フォルダを1つずつ追加する（7つ）','C:\\Program Files\\MOTEX\nC:\\Program Files (x86)\\MOTEX\nC:\\Windows\\TEMP\\TEMPLSP\nC:\\Windows\\TEMP\\TEMPLSPANCLIENT\nC:\\Windows\\TEMPLSPANCLIENT\nC:\\Windows\\TEMPLSPCL\nC:\\Users\\PC名\\AppData\\Local\\Temp\\TEMPLSP','情シスUSBのセットアップフォルダをデスクトップに置くと作業しやすい。最後のパスは手順4で調べる'],
+[4,'最後のパス（Tempフォルダ）を調べる','エクスプローラー → 表示 → 表示 → 隠しファイルにチェック → PC → Windows(C:) → ユーザー → PC名 → AppData → Local → Temp → アドレスバーをコピー → 末尾に\\TEMPLSPを追加','入力欄の最初からある2つのパスは削除OK。終わったら隠しファイルのチェックを外す'],
+[5,'すべて追加できたら「Ok」','除外リストに7つのパスが並んでいることを確認',''],
+[6,'インストーラーを用意する','情シスUSB → セットアップ → Lanscope → AnClientInstallerをインストール','エラーが出る場合はトラブル対応No.3へ'],
+[7,'インストールできたか確認する','PC → C: → Program Files (x86) → MOTEX の中に「LanScope Client」「LanScopeAnClient」の2フォルダがあればOK',''],
+[8,'LANSCOPEの管理画面にログインする','ID：kikaku@nakayamafudousan.co.jp / PASS：NakayamA5100（URLは設定値一覧参照）',''],
+[9,'デバイス情報を編集する','対象ユーザーをクリック → 右上「編集」/ デバイス管理名：NF000（3桁） / 使用者名 / デバイスタイプ：ノート or デスクトップ / デバイスグループ：所属部署','使用者が変わった場合は一番下の任意項目に記録（例：250501まで●●●●）'],
+]],
+['G','C','プリンター・複合機'],
+[10,'RICOH（複合機）のドライバー',1,[
+[1,'ドライバーを3つインストールする','情シスUSB → セットアップ → RICOHプリンタードライバー → RICOH → IMC4500 / IMC4510 / IMC6000','「変更を許可しますか」→ 許可（3つ分）'],
+[2,'通常使うプリンターの自動管理をオフにする','設定 → Bluetoothとデバイス → プリンターとスキャナー → 「Windowsで通常使うプリンターを管理する」→ オフ',''],
+[3,'通常使うプリンターを設定する','座席表で使用者の席に近い複合機を「既定」に設定',''],
+]],
+[11,'スキャンのメール送信設定（RICOH）',1,[
+[1,'複合機の設定画面にログインする（自分のPCで）','ブラウザで複合機のIPアドレスを3つ開く（設定値一覧参照）/ ログインID：admin / PASS：空欄','⚠ 誰かがプリンターを使っていると設定できないので、使っていないタイミングで'],
+[2,'ユーザーを追加する','左メニュー「機器の管理」→「アドレス帳」→「ユーザー追加」→「メールあて先」にチェック → 次へ',''],
+[3,'登録内容を入力する','登録番号：PC番号 / 名前：使用者名-nf〇〇 / キー表示名：名前と同じ / 見出し1：五十音 / 常用見出し：する → 次へ / メールアドレス：使用者のメール',''],
+[4,'内容を確認して「確定」','',''],
+[5,'3台の複合機すべてに同じ設定をする','3台の複合機すべてに同じ設定をする',''],
+]],
+[12,'Brother（8Fプリンター）の設定',1,[
+[1,'ソフトウェアをダウンロードする','https://support.brother.co.jp/j/b/downloadtop.aspx?c=jp&lang=ja&prod=mfcj7500cdw',''],
+[2,'EasySetupを進める','言語：日本語 → 次へ / 使用許諾：同意 → 次へ / 製品名：MFC-J7500CDW → 次へ',''],
+[3,'製品のインストールを進める','言語：日本語 / 接続方法：無線LAN（Wi-Fi）/ 製品選択：MFC-J7500CDW / インストール方法：標準インストール（推奨）','製品が見つからない場合はトラブル対応No.6（IPアドレス：192.168.11.133）'],
+[4,'PC-Faxも同じようにインストールする','',''],
+[5,'スキャン保存用のフォルダを作る','ドキュメントにフォルダを作成（例：8F-Brother）/ デスクトップにショートカットを作成',''],
+[6,'アプリのショートカットを整理する','デスクトップのショートカットは削除し、スタートにピン留め：Brother iPrint&Scan / Brother Utilities',''],
+[7,'Brother Utilitiesでスキャナーを設定する','Brother Utilities → スキャンする → Scanner Utility → OK',''],
+[8,'iPrint&Scanに製品を登録する','Brother iPrint&Scan → ＋製品の追加 → MFC-J7500CDW → OK',''],
+[9,'スキャンの保存先を設定する','⚙ → 本体からのスキャン設定 → 編集 → ファイル → フォルダを選択 → 手順5のフォルダ → OK','「編集」ボタンが出ない場合はトラブル対応No.7へ'],
+[10,'通知をオフにする','⚙ → 一般情報：ソフトウェアアップデートの通知 → 通知しない / 通知設定 → 常駐しない',''],
+]],
+['G','D','ブラウザ・アプリ'],
+[13,'Edgeの設定',1,[
+[1,'業務で使うサイトを開く','WaWa / LINE WORKS / freee / SharePoint / aiipo（URLは設定値一覧参照）',''],
+[2,'起動時にこれらのタブが開くようにする','右上「…」→ ⚙設定 → スタート、ホーム、新しいタブページ → Edgeの起動時 → カスタムサイトを開く → 開いているすべてのタブを使用',''],
+[3,'Nodeを入れる','URLは設定値一覧参照（https://nxtechnologies.jp）','',1],
+[4,'広告ブロッカー（AdGuard）を追加する','Edgeアドオンのページ → インストール → 拡張機能の追加','⚠ 他のアプリのインストールを勧められても押さない'],
+[5,'追加できたか確認する','お気に入り（星マーク）の右のパズルマーク →「AdGuard 広告ブロッカー」があればOK',''],
+]],
+[14,'Google Chrome',1,[
+[1,'Chromeをインストールし、タスクバーにピン留めする','',''],
+[2,'Microsoftのアカウントでログインする（情シスのみ）','情シス以外は基本ログインなしでOK',''],
+[3,'広告ブロッカー（AdGuard）を追加する','Chromeウェブストア → Chromeに追加 → 拡張機能の追加','確認：パズルマークに「AdGuard 広告ブロッカー」があればOK'],
+[4,'不要なアカウントを削除する','アカウントマーク → Chromeプロファイルを管理 → 不要なアカウントの︙ → 削除','',1],
+]],
+[15,'LINE WORKS',1,[
+[1,'アプリをインストールする','URL：https://line.worksmobile.com/jp/download/',''],
+[2,'タスクバーにピン留めし、デスクトップのショートカットは削除する','',''],
+[3,'WORKSのアドレスが発行されていればログインまで行う','','ショートカットはログイン後のものを使う（そうしないと毎回ログインを求められる）'],
+]],
+[16,'Zoom',1,[
+[1,'Zoomをインストールする','URL：https://zoom.us/download',''],
+[2,'スタートとタスクバーにピン留めする','',''],
+]],
+[17,'Foxit PDF Viewer',1,[
+[1,'インストールする','情シスUSBの【foxit-reader_11.2.1.53537_jp】（SharePoint 99_情報セキュリティにも保管）',''],
+[2,'PDFを開く既定のアプリにする','PDFを右クリック → プログラムから開く → Foxit → 常に使う',''],
+]],
+[18,'7-Zip',1,[
+[1,'インストールする','情シスUSBの【7z2301-x64】（SharePoint 99_情報セキュリティにも保管）',''],
+[2,'インストールできたか確認する','ファイルを右クリック → その他のオプションを確認 → 「7-Zip」があればOK',''],
+]],
+[19,'情報セキュリティ資料の設置',0,[
+[1,'資料をデスクトップに置く','情シスUSBの中：スマホ誓約書 / 情報セキュリティ管理規定細則 業務用携帯取扱ルール','「情報セキュリティ研修資料_20240620」は配置不要。対象：社用携帯の貸与者のみ'],
+]],
+['G','E','Windowsの表示・個人設定'],
+[20,'個人用設定（テーマ・ロック画面など）',1,[
+[1,'テーマを設定する','設定 → 個人用設定 → テーマ：Windows ライト（上段左から2番目）',''],
+[2,'ロック画面を設定する','ロック画面：画像 → Windows（ブルー）/ 「ロック画面に…」のチェックを外す / 状態：なし / サインイン画面にロック画面背景：オフ',''],
+[3,'画面のタイムアウトを設定する','「画面、スリープ、休止状態のタイムアウト」：すべて30分',''],
+[4,'スクリーンセーバーを設定する','スクリーンセーバー：3D テキスト / 待ち時間：5分 / ☑ 再開時にログオン画面に戻る',''],
+]],
+[21,'デスクトップのアイコン',1,[
+[1,'アイコンを小さくする','デスクトップを右クリック → 表示 → 小アイコン',''],
+]],
+[22,'タスクバー',1,[
+[1,'タスクバーの項目を設定する','タスクバーを右クリック → タスクバーの設定 → タスクバー項目 / 検索：検索アイコンのみ / タスクビュー：オフ / ウィジェット：オフ',''],
+]],
+[23,'日付と時刻',1,[
+[1,'「時刻を自動的に設定する」をオンにする','',''],
+]],
+[24,'位置情報',1,[
+[1,'位置情報をオンにする','設定 → プライバシー → 位置情報：オン',''],
+]],
+[25,'スタートメニュー',1,[
+[1,'スタートメニューをカスタマイズする','Word・Excel・PowerPoint・Outlook・Teams・Foxit PDF Viewer・LINE WORKS・Zoomなどをピン留め',''],
+]],
+[26,'履歴の削除',1,[
+[1,'エクスプローラーの履歴設定を変更する','エクスプローラー → … → オプション → 全般タブ / 最近使ったファイルを表示する：チェックを外す / 最近使ったフォルダーを表示する：チェックを外す → OK','エクスプローラーのプライバシー項目が手順書と違う場合はトラブル対応No.8へ'],
+]],
+[27,'スタートアップアプリ',1,[
+[1,'スタートアップアプリをオフにする（4つ）','設定 → アプリ → スタートアップ / 不要なアプリをオフにする（4つ）','参考画像：図27-1'],
+]],
+['G','F','部署別設定・最終確認'],
+[28,'部署ごとの個別設定',0,[
+[1,'部署ごとの個別設定を行う','使用者の部署の手順に従って実施 / 該当しない部署の行は「対象外」に設定',''],
+]],
+[29,'最終チェック（全項目確認）',1,[
+[1,'ユーザーのパスワードを設定した','Ctrl+Alt+Delete → パスワードの変更 / PW：nakayama5100',''],
+[2,'ゴミ箱の削除確認メッセージがオンになっている','工程3',''],
+[3,'PC名を変更した（ユーザー名・システム名の2か所）','工程1',''],
+[4,'セキュリティソフトの設定ができている','工程5',''],
+[5,'タスクバーにOutlookをピン留めした','',''],
+[6,'スタートにWord・Excel・PowerPointをピン留めした','工程25',''],
+[7,'位置情報がオンになっている','工程24',''],
+[8,'RICOHのスキャン送信先にメールを設定した','工程11',''],
+[9,'通常使うプリンター（既定）を設定した','工程10',''],
+[10,'履歴の削除をした','工程26',''],
+[11,'LANSCOPEのデバイス情報を編集した','工程9',''],
+[12,'マイクとスピーカーが動くか確認した（ノートPC）','','',1],
+[13,'OneDriveとSharePointのショートカットをデスクトップに作成した','OneDrive：エクスプローラー → OneDrive（雲マーク）を右クリック → その他のオプション → 送る → デスクトップ',''],
+[14,'情報セキュリティ資料をデスクトップに置いた（社用携帯の貸与者）','工程19（研修資料_20240620は配置不要）','',1],
+[15,'Nodeを入れた（営業職）','工程13','',1],
+[16,'広告ブロッカーをEdge・Chromeの両方に入れた','工程13・14',''],
+[17,'LINE WORKSのショートカットはログイン後のものにした','工程15',''],
+[18,'タスクバーのクラウドマーク隣（上三角）の「！」を処理した','「無視」または「有効にする」など',''],
+]],
+];
+
+let setupState={},setupKey='default';
+function setupSave(){try{localStorage.setItem('it-setup-'+setupKey,JSON.stringify(setupState))}catch{}}
+function setupLoad(k){
+  setupKey=k||'default';
+  try{const s=localStorage.getItem('it-setup-'+setupKey);setupState=s?JSON.parse(s):{}}catch{setupState={}}
+}
+function ckId(sno,n){return sno+'-'+n}
+function cycleCheck(sno,n){
+  const id=ckId(sno,n),cur=setupState[id]||0;
+  setupState[id]=(cur+1)%3;
+  setupSave();
+  const btn=document.getElementById('ck-'+id);
+  if(btn)updateCkBtn(btn,setupState[id]);
+  updateProgress();
+}
+function updateCkBtn(btn,st){
+  const L=['未','済','対象外'],C=['','done','skip'];
+  btn.textContent=L[st];btn.className='ck-btn'+(C[st]?' '+C[st]:'');
+}
+function getProgress(){
+  let total=0,done=0;
+  SD.forEach(e=>{
+    if(e[0]==='G')return;
+    e[3].forEach(s=>{
+      total++;
+      const st=setupState[ckId(e[0],s[0])]||0;
+      if(st===1||st===2)done++;
+    });
+  });
+  return{total,done};
+}
+function updateProgress(){
+  const{total,done}=getProgress();
+  const pct=total>0?Math.round(done/total*100):0;
+  const bar=document.getElementById('sp-pfill'),txt=document.getElementById('sp-ptext');
+  if(bar)bar.style.width=pct+'%';
+  if(txt)txt.textContent=done+' / '+total+' 完了 ('+pct+'%)';
+}
+function toggleStep(id){
+  const body=document.getElementById('spb-'+id),tog=document.getElementById('spt-'+id);
+  if(!body)return;
+  body.classList.toggle('hidden');
+  if(tog)tog.textContent=body.classList.contains('hidden')?'▶':'▼';
+}
+function renderSetup(){
+  const p=document.getElementById('psp');
+  const pcname=setupKey==='default'?'':setupKey;
+  let html=`
+<div class="ph">
+  <div>
+    <div class="ptw">
+      <button class="btn2" onclick="go('knowledge')">← 戻る</button>
+      <div class="pt">新入社員向けPCセットアップ手順</div>
+      <button class="fbtn" id="fb-pcsetup" onclick="toggleFav('pcsetup','PCセットアップ手順')">☆</button>
+    </div>
+    <div class="ps">Excel手順書（PC設定マニュアル_初期設定）に基づくインタラクティブチェックリスト</div>
+  </div>
+  <button class="btn2" onclick="if(confirm('チェック状態をリセットしますか？')){setupState={};setupSave();renderSetup()}">リセット</button>
+</div>
+<div class="sp-info">
+  <div class="sp-field"><div class="sp-label">📋 PC管理番号</div><input class="sp-input" id="sp-pcname" placeholder="nf001" value="${pcname}" oninput="onPCKeyChange(this.value)"></div>
+  <div class="sp-field"><div class="sp-label">👤 使用者名</div><input class="sp-input" id="sp-username" placeholder="山田 花子"></div>
+  <div class="sp-field"><div class="sp-label">🏢 部署</div><input class="sp-input" id="sp-dept" placeholder="営業部"></div>
+  <div style="font-size:11.5px;color:#92400e;align-self:center">PC管理番号を入力するとチェック状態がPC別に保存されます</div>
+</div>
+<div class="sp-prog">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
+    <div style="font-size:13.5px;font-weight:700">📊 進捗状況</div>
+    <div id="sp-ptext" style="font-size:12.5px;color:var(--fm)">― / ― 完了</div>
+  </div>
+  <div class="sp-pbar"><div class="sp-pfill" id="sp-pfill" style="width:0%"></div></div>
+  <div style="font-size:11px;color:var(--fm);margin-top:4px">済・対象外 どちらも進捗としてカウントします。グレー行（条件付き）も含む。</div>
+</div>`;
+
+  let curGroup='';
+  SD.forEach((e,idx)=>{
+    if(e[0]==='G'){
+      if(curGroup)html+='</div>'; // close previous group
+      html+=`<div class="sp-grp"><div class="sp-gh"><span class="sp-step">STEP ${e[1]}</span><span class="sp-gtitle">${e[2]}</span></div>`;
+      curGroup=e[1];
+      return;
+    }
+    const[sno,title,allStaff,subs]=e;
+    const tgtLabel=allStaff?'全員':'条件付き';
+    const tgtClass=allStaff?'all':'cond';
+    // count done for this step
+    const done=subs.filter(s=>{const st=setupState[ckId(sno,s[0])]||0;return st===1||st===2}).length;
+    const stepDone=done===subs.length?'<span style="color:var(--gr);font-size:12px">✓</span>':'';
+    html+=`<div class="sp-item">
+      <div class="sp-ih" onclick="toggleStep(${sno})">
+        <span class="sp-ino">工程${sno}</span>
+        <span class="sp-ititle">${title}</span>
+        <span class="sp-tgt ${tgtClass}">${tgtLabel}</span>
+        <span class="sp-mini">${done}/${subs.length} ${stepDone}</span>
+        <span class="sp-tog" id="spt-${sno}">▼</span>
+      </div>
+      <div class="sp-ib" id="spb-${sno}">`;
+    subs.forEach(s=>{
+      const[n,task,det,note,cond]=s;
+      const st=setupState[ckId(sno,n)]||0;
+      const L=['未','済','対象外'],C=['','done','skip'];
+      const condBadge=cond?'<span class="sub-cond">条件付き</span>':'';
+      html+=`<div class="sub-row${cond?' cond':''}">
+        <button class="ck-btn${C[st]?' '+C[st]:''}" id="ck-${ckId(sno,n)}" onclick="cycleCheck(${sno},'${n}')">${L[st]}</button>
+        <span class="sub-num">${n}</span>
+        <div class="sub-body">
+          <div class="sub-task">${task}</div>
+          ${det?`<div class="sub-det">${det.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`:''}
+          ${note?`<div class="sub-note">⚠ ${note}</div>`:''}
+          ${condBadge}
+        </div>
+      </div>`;
+    });
+    html+='</div></div>';
+  });
+  if(curGroup)html+='</div>'; // close last group
+  p.innerHTML=html;
+  renderFavBtns();
+  updateProgress();
+}
+function onPCKeyChange(v){
+  setupLoad(v.trim()||'default');
+  updateProgress();
+  // refresh all check buttons
+  SD.forEach(e=>{
+    if(e[0]==='G')return;
+    e[3].forEach(s=>{
+      const id=ckId(e[0],s[0]);
+      const btn=document.getElementById('ck-'+id);
+      if(btn)updateCkBtn(btn,setupState[id]||0);
+    });
+  });
+  // update step mini counts
+  SD.forEach(e=>{
+    if(e[0]==='G')return;
+    const[sno,title,allStaff,subs]=e;
+    const done=subs.filter(s=>{const st=setupState[ckId(sno,s[0])]||0;return st===1||st===2}).length;
+    const mini=document.querySelector(`#spb-${sno}`)?.previousElementSibling?.querySelector('.sp-mini');
+    if(mini)mini.innerHTML=done+'/'+subs.length+(done===subs.length?' <span style="color:var(--gr);font-size:12px">✓</span>':'');
+  });
+}
+
+/* ===== SCHEDULE / TASK MANAGEMENT ===== */
+var schPerson='花木',schView='daily',schDate='';
+var schDailyData={},schReqData=[],schReqFilter='全て',schAddingReq=false,schEditId=null,schReqNextId=1000;
+
+function schToday(){var d=new Date();return d.getFullYear()+'/'+(('0'+(d.getMonth()+1)).slice(-2))+'/'+(('0'+d.getDate()).slice(-2));}
+function schDateShift(s,n){var d=new Date(s.replace(/\//g,'-'));d.setDate(d.getDate()+n);return d.getFullYear()+'/'+(('0'+(d.getMonth()+1)).slice(-2))+'/'+(('0'+d.getDate()).slice(-2));}
+function schWd(s){return['日','月','火','水','木','金','土'][new Date(s.replace(/\//g,'-')).getDay()];}
+function xe(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function schSave(){
+  try{localStorage.setItem('it-sch-d',JSON.stringify(schDailyData))}catch(e){}
+  try{localStorage.setItem('it-sch-r',JSON.stringify(schReqData))}catch(e){}
+}
+function schLoad(){
+  try{var d=localStorage.getItem('it-sch-d');schDailyData=d?JSON.parse(d):{}}catch(e){schDailyData={};}
+  try{var r=localStorage.getItem('it-sch-r');schReqData=r?JSON.parse(r):schDefaultReqs()}catch(e){schReqData=schDefaultReqs();}
+  if(schReqData.length>0){schReqNextId=Math.max.apply(null,schReqData.map(function(r){return r.id||0}))+1;}
+}
+function schDefaultReqs(){return[
+  {id:1,date:'2026/10/7',from:'鈴木さん',content:'セールスデベロップメントのメアド',response:'スマホ初期設定マニュアル参照',time:'20m',status:'完了',person:'小島'},
+  {id:2,date:'2026/10/8',from:'横井さん',content:'AiiPo Q&A：横幅の調整',response:'GoogleAI studioにて',time:'15m',status:'完了',person:'小島'},
+  {id:3,date:'2026/10/12',from:'横井さん',content:'AiiPoテスト一覧取計画書作成中',response:'一通り回してみた',time:'20m',status:'完了',person:'小島'},
+  {id:4,date:'2026/10/12',from:'小島',content:'モニター購入→配達待ち',response:'Wawaにて申請・Amazonにて購入',time:'10m',status:'完了',person:'花木'},
+  {id:5,date:'2026/11/5',from:'横井さん',content:'書類保管に関するお知らせ作成',response:'下書き作成済み',time:'30m',status:'進行中',person:'小島'},
+];}
+var SCH_ST=['未着手','進行中','依頼中','完了'];
+var SCH_CLS={'未着手':'','進行中':'or','依頼中':'ye','完了':'gy'};
+
+function renderSchedule(){schLoad();schDate=schToday();schRender();}
+
+function schRender(){
+  var persons=['花木','小島'];
+  var pH=persons.map(function(p){
+    var a=p===schPerson;
+    return '<button onclick="schPerson=\''+p+'\';schRender()" style="padding:7px 18px;border-radius:7px;border:1.5px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:600 13.5px sans-serif;cursor:pointer;transition:.15s">'+p+'</button>';
+  }).join('');
+  document.getElementById('schp').innerHTML=
+    '<div class="ph"><div><div class="ptw">'+
+    '<button class="btn2" onclick="go(\'dashboard\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
+    '<div class="pt" style="margin-left:8px">作業予定・記録管理</div></div>'+
+    '<div class="ps" style="margin-top:4px">デイリー予定実績（担当者別）</div></div></div>'+
+    '<div style="display:flex;gap:8px;padding:14px 18px 10px">'+pH+'</div>'+
+    schDailyHTML();
+}
+
+function schDailyHTML(){
+  var dk=schPerson+'||'+schDate;
+  var rec=schDailyData[dk]||{plan:'',actual:''};
+  var isToday=schDate===schToday();
+  var html='<div style="padding:16px 18px">'+
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">'+
+    '<button onclick="schDate=schDateShift(schDate,-1);schRender()" style="width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer;font-size:17px">‹</button>'+
+    '<div style="font-size:15px;font-weight:700">'+xe(schDate)+' ('+schWd(schDate)+')</div>'+
+    '<button onclick="schDate=schDateShift(schDate,1);schRender()" style="width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer;font-size:17px">›</button>'+
+    (isToday?'<span class="badge gr" style="font-size:11px">今日</span>':'<button onclick="schDate=schToday();schRender()" class="btn2" style="font-size:12px;padding:4px 10px">今日</button>')+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px">'+
+    '<div><div style="font-size:11.5px;font-weight:700;color:var(--fm);margin-bottom:6px">📌 予定・想定時間</div>'+
+    '<textarea id="sch-plan" placeholder="・タスクA：2時間&#10;・タスクB：1時間" style="width:100%;min-height:150px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--fg);font:14px/1.6 sans-serif;resize:vertical;box-sizing:border-box">'+xe(rec.plan)+'</textarea></div>'+
+    '<div><div style="font-size:11.5px;font-weight:700;color:var(--fm);margin-bottom:6px">✅ 実績・かかった時間</div>'+
+    '<textarea id="sch-actual" placeholder="・タスクA：1.5時間&#10;・タスクB：1時間" style="width:100%;min-height:150px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--fg);font:14px/1.6 sans-serif;resize:vertical;box-sizing:border-box">'+xe(rec.actual)+'</textarea></div>'+
+    '</div>'+
+    '<button class="btn" onclick="schSaveDailyEntry()" style="padding:8px 20px">💾 保存</button>'+
+    '<span id="sch-msg" style="margin-left:10px;font-size:12.5px;color:var(--gr)"></span>'+
+    '</div>';
+  var entries=Object.keys(schDailyData).filter(function(k){return k.indexOf(schPerson+'||')===0;})
+    .map(function(k){return{date:k.replace(schPerson+'||',''),data:schDailyData[k]};})
+    .filter(function(e){return e.date!==schDate;})
+    .sort(function(a,b){return a.date<b.date?1:-1;});
+  if(entries.length>0){
+    html+='<div class="sc" style="margin:0 18px 20px"><div class="sh2"><div class="sti">📆 過去の記録</div></div>';
+    entries.slice(0,15).forEach(function(e){
+      var id='hist'+e.date.replace(/\//g,'');
+      html+='<div style="border-bottom:1px solid var(--bd)">'+
+        '<div onclick="document.getElementById(\''+id+'\').classList.toggle(\'hidden\')" style="display:flex;justify-content:space-between;padding:10px 18px;cursor:pointer;font-size:13px;font-weight:600">'+
+        '<span>'+xe(e.date)+' ('+schWd(e.date)+')</span>'+
+        '<span style="color:var(--fm);font-size:12px">'+(e.data.plan||e.data.actual?'記録あり':'—')+'  ▼</span></div>'+
+        '<div id="'+id+'" class="hidden" style="padding:4px 18px 14px;display:grid;grid-template-columns:1fr 1fr;gap:16px">'+
+        '<div><div style="font-size:11px;color:var(--fm);margin-bottom:4px">📌 予定</div><div style="font-size:13px;white-space:pre-wrap;line-height:1.6">'+xe(e.data.plan||'—')+'</div></div>'+
+        '<div><div style="font-size:11px;color:var(--fm);margin-bottom:4px">✅ 実績</div><div style="font-size:13px;white-space:pre-wrap;line-height:1.6">'+xe(e.data.actual||'—')+'</div></div>'+
+        '</div></div>';
+    });
+    html+='</div>';
+  }
+  return html;
+}
+function schSaveDailyEntry(){
+  var p=document.getElementById('sch-plan'),a=document.getElementById('sch-actual');
+  if(!p||!a)return;
+  schDailyData[schPerson+'||'+schDate]={plan:p.value,actual:a.value};
+  schSave();
+  var m=document.getElementById('sch-msg');
+  if(m){m.textContent='✓ 保存しました';setTimeout(function(){if(m)m.textContent='';},2000);}
+}
+
+function schReqHTML(){
+  var filters=['全て','未着手','進行中','依頼中','完了'];
+  var fH=filters.map(function(f){
+    var a=f===schReqFilter;
+    return '<button onclick="schReqFilter=\''+f+'\';schRender()" style="padding:5px 12px;border-radius:20px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:13px sans-serif;cursor:pointer">'+f+'</button>';
+  }).join('');
+  var rows=schReqData.filter(function(r){
+    return r.person===schPerson&&(schReqFilter==='全て'||r.status===schReqFilter);
+  }).sort(function(a,b){return a.date<b.date?1:-1;});
+  var html='<div class="sc" style="margin:14px 18px"><div class="sh2">'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap">'+fH+'</div>'+
+    '<button class="btn" onclick="schAddingReq=!schAddingReq;schEditId=null;schRender()" style="padding:6px 12px;font-size:13px">＋ 追加</button>'+
+    '</div>';
+  if(schAddingReq){html+=schFormHTML(null);}
+  if(rows.length===0){
+    html+='<div style="padding:30px;text-align:center;color:var(--fm);font-size:13px">データがありません</div>';
+  } else {
+    html+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead>'+
+      '<tr style="background:var(--hs)">'+
+      '<th style="padding:9px 12px;text-align:left;white-space:nowrap">日付</th>'+
+      '<th style="padding:9px 12px;text-align:left;white-space:nowrap">誰から</th>'+
+      '<th style="padding:9px 12px;text-align:left">内容</th>'+
+      '<th style="padding:9px 12px;text-align:left">対応</th>'+
+      '<th style="padding:9px 12px;text-align:left;white-space:nowrap">時間</th>'+
+      '<th style="padding:9px 12px;text-align:left;white-space:nowrap">ステータス</th>'+
+      '<th style="padding:9px 12px;width:80px"></th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      if(schEditId===r.id){
+        html+='<tr><td colspan="7" style="padding:4px 8px">'+schFormHTML(r)+'</td></tr>';return;
+      }
+      html+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
+        '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.date)+'</td>'+
+        '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.from)+'</td>'+
+        '<td style="padding:9px 12px;max-width:200px">'+xe(r.content)+'</td>'+
+        '<td style="padding:9px 12px;max-width:180px;color:var(--fm)">'+xe(r.response)+'</td>'+
+        '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.time)+'</td>'+
+        '<td style="padding:9px 12px"><span class="badge '+xe(SCH_CLS[r.status]||'')+'">'+xe(r.status)+'</span></td>'+
+        '<td style="padding:9px 12px;white-space:nowrap">'+
+        '<button onclick="schEditId='+r.id+';schAddingReq=false;schRender()" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button> '+
+        '<button onclick="if(confirm(\'削除しますか？\')){schReqData=schReqData.filter(function(x){return x.id!=='+r.id+'});schSave();schRender()}" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>'+
+        '</td></tr>';
+    });
+    html+='</tbody></table></div>';
+  }
+  html+='</div>';return html;
+}
+function schFld(id,lbl,val,ph){
+  return '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">'+lbl+'</div>'+
+    '<input id="'+id+'" value="'+xe(val)+'" placeholder="'+xe(ph)+'" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px;box-sizing:border-box"></div>';
+}
+function schFormHTML(r){
+  var isNew=!r;
+  var v=r||{date:schToday(),from:'',content:'',response:'',time:'',status:'未着手'};
+  var opts=SCH_ST.map(function(s){return '<option value="'+s+'"'+(v.status===s?' selected':'')+'>'+s+'</option>';}).join('');
+  return '<div style="background:var(--al);border-radius:8px;padding:14px 16px;margin:8px 0">'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end">'+
+    schFld('scrf-date','日付',v.date,'2026/11/30')+
+    schFld('scrf-from','誰から',v.from,'山田さん')+
+    schFld('scrf-content','内容',v.content,'依頼・質問内容')+
+    schFld('scrf-response','対応内容',v.response,'対応済み')+
+    schFld('scrf-time','時間',v.time,'30m')+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">ステータス</div>'+
+    '<select id="scrf-status" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px">'+opts+'</select></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px;margin-top:10px">'+
+    '<button onclick="schSaveForm('+(isNew?'null':r.id)+')" class="btn" style="font-size:12px;padding:6px 14px">'+(isNew?'追加する':'更新する')+'</button>'+
+    '<button onclick="schAddingReq=false;schEditId=null;schRender()" class="btn2" style="font-size:12px;padding:6px 12px">キャンセル</button>'+
+    '</div></div>';
+}
+function schSaveForm(editId){
+  function gv(id){var el=document.getElementById(id);return el?el.value.trim():'';}
+  var content=gv('scrf-content');
+  if(!content){alert('内容を入力してください');return;}
+  var rec={id:editId===null?schReqNextId++:editId,date:gv('scrf-date'),from:gv('scrf-from'),
+    content:content,response:gv('scrf-response'),time:gv('scrf-time'),
+    status:gv('scrf-status')||'未着手',person:schPerson};
+  if(editId===null){schReqData.push(rec);}
+  else{schReqData=schReqData.map(function(r){return r.id===editId?rec:r;});}
+  schAddingReq=false;schEditId=null;schSave();schRender();
+}
+
+/* ===== BOARD ===== */
+var boardDate='',boardPerson='花木';
+var boardPersons=['花木','小島'];
+var boardPlanData={},boardPlanNextId=2000;
+var boardTaskData=[],boardTaskNextId=3000;
+var boardEditPlanId=null,boardEditTaskId=null,boardAddTask=false;
+var boardManagePersons=false,boardEditPersonIdx=-1;
+var boardWeekView=false,boardShowCal=false,boardCalYear=0,boardCalMonth=0;
+var boardDeadlineView=false,boardMeetingReviewOpen=true;
+var boardExportOpen=false;
+
+function boardSave(){
+  try{localStorage.setItem('it-board-plan',JSON.stringify(boardPlanData));}catch(e){}
+  try{localStorage.setItem('it-board-task',JSON.stringify(boardTaskData));}catch(e){}
+  try{localStorage.setItem('it-board-persons',JSON.stringify(boardPersons));}catch(e){}
+}
+function boardCompleteTask(id){
+  boardTaskData=boardTaskData.map(function(t){
+    if(t.id!==id)return t;
+    var isDone=t.status==='完了';
+    return Object.assign({},t,{status:isDone?'進行中':'完了',percent:isDone?50:100});
+  });
+  boardSave();boardRender();
+}
+function boardLoad(){
+  try{var d=localStorage.getItem('it-board-persons');if(d)boardPersons=JSON.parse(d);}catch(e){}
+  try{var d=localStorage.getItem('it-board-plan');if(d)boardPlanData=JSON.parse(d);}catch(e){}
+  var maxP=1999;Object.keys(boardPlanData).forEach(function(k){boardPlanData[k].forEach(function(i){if(i.id>maxP)maxP=i.id;});});boardPlanNextId=maxP+1;
+  try{var d=localStorage.getItem('it-board-task');if(d){boardTaskData=JSON.parse(d);}else{boardTaskData=boardDefaultTasks();}}catch(e){boardTaskData=boardDefaultTasks();}
+  if(boardTaskData.length>0){var mx=Math.max.apply(null,boardTaskData.map(function(t){return t.id||0;}));boardTaskNextId=mx+1;}
+}
+function boardDefaultTasks(){
+  return [
+    {id:2001,person:'花木',name:'PC棚卸し対応',percent:60,status:'進行中',from:'',note:'',dueDate:'2026/12/15',priority:'高'},
+    {id:2002,person:'花木',name:'情報セキュリティ研修準備',percent:30,status:'未着手',from:'',note:'',dueDate:'2026/12/20',priority:'中'},
+    {id:2003,person:'小島',name:'AiiPo対応',percent:80,status:'進行中',from:'横井さん',note:'改修要望対応中',dueDate:'2026/12/10',priority:'高'},
+    {id:2004,person:'小島',name:'スマホ初期設定マニュアル更新',percent:100,status:'完了',from:'',note:'',dueDate:'',priority:'なし'},
+  ];
+}
+async function boardExportCSV(year,month){
+  var dls=await window.claude.use('downloads');
+  if(!dls){alert('ダウンロード機能が利用できません');return;}
+  var ymStr=year+'-'+String(month).padStart(2,'0');
+  var daysInMonth=new Date(year,month,0).getDate();
+  for(var pi=0;pi<boardPersons.length;pi++){
+    var person=boardPersons[pi];
+    var rows=[['月次スケジュール（'+ymStr+'） — '+person]];
+    rows.push(['日付','タスク/作業名','予定時間（h）','完了']);
+    var hasSchedule=false;
+    for(var d=1;d<=daysInMonth;d++){
+      var dateStr=ymStr+'-'+String(d).padStart(2,'0');
+      var dk=person+'||'+dateStr;
+      var items=boardPlanData[dk]||[];
+      items.forEach(function(item){hasSchedule=true;rows.push([dateStr,item.task,item.hours,item.done?'完了':'未完了']);});
+    }
+    if(!hasSchedule)rows.push(['（この月のスケジュールデータなし）','','','']);
+    rows.push(['']);rows.push(['タスク進捗一覧']);
+    rows.push(['タスク名','ステータス','進捗%','優先度','期限','依頼元','メモ']);
+    var tasks=boardTaskData.filter(function(t){return t.person===person;});
+    if(tasks.length===0)rows.push(['（タスクなし）','','','','','','']);
+    tasks.forEach(function(t){rows.push([t.name,t.status,(t.percent||0)+'%',t.priority||'なし',t.dueDate||'',t.from||'',t.note||'']);});
+    var csv='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+    try{await dls.save({filename:ymStr+'_'+person+'.csv',data:csv});}
+    catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited'))break;}
+  }
+}
+function renderBoard(){
+  boardLoad();boardDate=schToday();
+  boardEditPlanId=null;boardEditTaskId=null;boardAddTask=false;boardManagePersons=false;boardRender();
+}
+function boardAddPerson(){
+  var el=document.getElementById('bmp-name');if(!el)return;
+  var name=el.value.trim();if(!name)return;
+  if(boardPersons.indexOf(name)>=0){alert('同じ名前の担当者が既に存在します');return;}
+  boardPersons.push(name);boardSave();boardRender();
+  setTimeout(function(){var e=document.getElementById('bmp-name');if(e){e.focus();e.value='';}},50);
+}
+function boardSavePerson(i){
+  var el=document.getElementById('bep-'+i);if(!el)return;
+  var newName=el.value.trim();if(!newName)return;
+  var oldName=boardPersons[i];
+  if(newName===oldName){boardEditPersonIdx=-1;boardRender();return;}
+  if(boardPersons.indexOf(newName)>=0){alert('同じ名前の担当者が既に存在します');return;}
+  boardPersons[i]=newName;
+  boardTaskData=boardTaskData.map(function(t){
+    var r=Object.assign({},t);
+    if(r.person===oldName)r.person=newName;
+    if(r.from===oldName)r.from=newName;
+    return r;
+  });
+  var newPlan={};
+  Object.keys(boardPlanData).forEach(function(k){
+    var sep=k.indexOf('||');var pName=k.slice(0,sep),date=k.slice(sep+2);
+    var newKey=(pName===oldName?newName:pName)+'||'+date;
+    newPlan[newKey]=boardPlanData[k];
+  });
+  boardPlanData=newPlan;
+  if(boardPerson===oldName)boardPerson=newName;
+  boardEditPersonIdx=-1;
+  boardSave();boardRender();
+}
+function boardRender(){
+  var allP=boardPersons.concat(['全体']);
+  var pH=allP.map(function(p){var a=p===boardPerson,isAll=p==='全体';
+    return '<button onclick="boardPerson=\''+p+'\';boardEditPlanId=null;boardEditTaskId=null;boardAddTask=false;boardRender()" style="padding:7px 18px;border-radius:7px;border:1.5px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:'+(isAll?'500':'600')+' 13.5px sans-serif;cursor:pointer;transition:.15s">'+p+'</button>';
+  }).join('');
+  var gearBtn='<button onclick="boardManagePersons=!boardManagePersons;boardEditPersonIdx=-1;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManagePersons?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="担当者管理">⚙</button>'+
+    '<button onclick="boardExportOpen=!boardExportOpen;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardExportOpen?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="CSV出力">📥</button>';
+  var managePanel='';
+  if(boardManagePersons){
+    var pRows=boardPersons.map(function(p,i){
+      if(boardEditPersonIdx===i){
+        return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--bd)">'+
+          '<input id="bep-'+i+'" class="fi2" value="'+xe(p)+'" style="flex:1;font-size:13px;padding:4px 8px" onkeydown="if(event.key===\'Enter\')boardSavePerson('+i+');else if(event.key===\'Escape\'){boardEditPersonIdx=-1;boardRender()}">'+
+          '<button onclick="boardSavePerson('+i+')" style="font-size:11px;padding:2px 8px;border-radius:4px;border:1px solid var(--ac);background:var(--al);color:var(--at);cursor:pointer">保存</button>'+
+          '<button onclick="boardEditPersonIdx=-1;boardRender()" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fm);cursor:pointer">取消</button></div>';
+      }
+      return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--bd)">'+
+        '<span style="flex:1;font-size:13px">'+xe(p)+'</span>'+
+        '<button onclick="boardEditPersonIdx='+i+';boardRender()" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fm);cursor:pointer">編集</button>'+
+        (boardPersons.length>1?'<button onclick="boardPersons.splice('+i+',1);if(boardPerson===\''+xe(p)+'\')boardPerson=boardPersons[0];boardSave();boardRender()" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>':'')+'</div>';
+    }).join('');
+    managePanel='<div style="margin:0 18px 12px;padding:12px 14px;background:var(--al);border-radius:8px">'+
+      '<div style="font-size:12px;font-weight:700;color:var(--fm);margin-bottom:8px">担当者管理</div>'+pRows+
+      '<div style="display:flex;gap:8px;margin-top:10px"><input id="bmp-name" class="fi2" placeholder="新しい担当者名" style="flex:1;font-size:13px;padding:6px 8px" onkeydown="if(event.key===\'Enter\')boardAddPerson()">'+
+      '<button onclick="boardAddPerson()" class="btn" style="font-size:12px;padding:5px 12px">追加</button></div></div>';
+  }
+  var exportPanel='';
+  if(boardExportOpen){
+    var now=new Date();var ey=now.getFullYear(),em=now.getMonth()+1;
+    var ymOpts='';for(var yy=ey;yy>=ey-1;yy--){for(var mm=12;mm>=1;mm--){if(yy===ey&&mm>em)continue;var ys=yy+'-'+String(mm).padStart(2,'0');ymOpts+='<option value="'+ys+'"'+(yy===ey&&mm===em?' selected':'')+'>'+yy+'年'+mm+'月</option>';}}
+    exportPanel='<div style="margin:0 18px 12px;padding:12px 14px;background:var(--al);border-radius:8px">'+
+      '<div style="font-size:12px;font-weight:700;color:var(--fm);margin-bottom:10px">📥 CSV出力</div>'+
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
+      '<select id="bex-ym" class="fi2" style="font-size:13px;padding:5px 8px">'+ymOpts+'</select>'+
+      '<button onclick="var v=document.getElementById(\'bex-ym\').value;boardExportCSV(v.split(\'-\')[0],parseInt(v.split(\'-\')[1]))" class="btn" style="font-size:12px;padding:5px 14px">ダウンロード</button>'+
+      '<span style="font-size:11.5px;color:var(--fm)">担当者ごとにCSVファイルが保存されます</span></div></div>';
+  }
+  document.getElementById('boardp').innerHTML=
+    '<div class="ph"><div><div class="ptw"><div class="pt">チームボード</div><button class="fbtn" id="fb-board" onclick="toggleFav(\'board\',\'チームボード\')">☆</button></div><div class="ps" style="margin-top:4px">作業予定・タスク進捗（担当者管理）</div></div></div>'+
+    '<div style="display:flex;gap:8px;padding:14px 18px 10px;align-items:center;flex-wrap:wrap">'+pH+gearBtn+'</div>'+
+    managePanel+exportPanel+boardMeetingReviewHTML()+boardDailyHTML()+boardTaskHTML();
+  renderFavBtns();
+}
+/* -- Daily schedule -- */
+function boardDayBtn(label,active,click){
+  return '<button onclick="'+click+'" style="padding:4px 10px;border-radius:5px;border:1.5px solid '+(active?'var(--ac)':'var(--bd)')+';background:'+(active?'var(--ac)':'var(--sf)')+';color:'+(active?'#fff':'var(--fg)')+';cursor:pointer;font-size:12px">'+label+'</button>';
+}
+function boardDailyHTML(){
+  if(boardPerson==='全体')return boardDailyAllHTML();
+  if(boardWeekView)return boardWeekHTML();
+  var dk=boardPerson+'||'+boardDate;
+  var items=boardPlanData[dk]||[];
+  var totalH=Math.round(items.reduce(function(s,i){return s+(parseFloat(i.hours)||0);},0)*10)/10;
+  var diff=Math.round((8-totalH)*10)/10;
+  var pct=Math.min(totalH/8,1)*100;
+  var barColor=totalH===8?'var(--gr)':totalH<8?'var(--ac)':'var(--or)';
+  var diffText=totalH===8?'<span style="color:var(--gr);font-weight:700">✓ ちょうど8h</span>':diff>0?'<span style="color:var(--ac)">残り '+diff+'h</span>':'<span style="color:var(--or)">超過 '+Math.abs(diff)+'h</span>';
+  var viewBtns='<div style="display:flex;gap:3px">'+
+    boardDayBtn('日',!boardWeekView&&!boardShowCal,'boardWeekView=false;boardShowCal=false;boardRender()')+
+    boardDayBtn('週',boardWeekView,'boardWeekView=true;boardShowCal=false;boardRender()')+
+    boardDayBtn('📅',boardShowCal,'boardShowCal=!boardShowCal;boardWeekView=false;if(boardShowCal){boardCalYear=parseInt(boardDate.split(\'/\')[0]);boardCalMonth=parseInt(boardDate.split(\'/\')[1]);}boardRender()')+
+    '</div>';
+  var dateNav='<div style="display:flex;align-items:center;gap:6px">'+
+    '<button onclick="boardDate=schDateShift(boardDate,-1);boardRender()" style="width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">‹</button>'+
+    '<span style="font-size:13.5px;font-weight:700">'+xe(boardDate)+' ('+schWd(boardDate)+')</span>'+
+    '<button onclick="boardDate=schDateShift(boardDate,1);boardRender()" style="width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">›</button>'+
+    (boardDate===schToday()?'<span class="badge gr" style="font-size:11px">今日</span>':'<button onclick="boardDate=schToday();boardRender()" class="btn2" style="font-size:11px;padding:2px 7px">今日</button>')+
+    '</div>';
+  var rows='';
+  items.forEach(function(item){
+    if(boardEditPlanId===item.id){rows+='<tr><td colspan="4" style="padding:3px 8px">'+boardPlanFormHTML(item)+'</td></tr>';return;}
+    rows+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
+      '<td style="padding:7px 10px;width:26px"><input type="checkbox" '+(item.done?'checked':'')+' onchange="boardTogglePlan('+item.id+')" style="cursor:pointer;width:15px;height:15px;accent-color:var(--ac)"></td>'+
+      '<td style="padding:7px 10px;'+(item.done?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(item.task)+'</td>'+
+      '<td style="padding:7px 10px;white-space:nowrap;text-align:right;font-weight:700;color:var(--ac)">'+xe(String(item.hours))+'h</td>'+
+      '<td style="padding:7px 10px;white-space:nowrap">'+
+      '<button onclick="boardEditPlanId='+item.id+';boardRender()" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button> '+
+      '<button onclick="boardDeletePlan('+item.id+')" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button></td></tr>';
+  });
+  var quickRow='<tr style="border-top:2px solid var(--bd)">'+
+    '<td style="padding:5px 10px"></td>'+
+    '<td style="padding:5px 10px"><input id="bpf-qtask" class="fi2" placeholder="タスクを入力…（Enter で追加）" style="width:100%;font-size:12.5px;padding:5px 7px;box-sizing:border-box" onkeydown="if(event.key===\'Enter\')boardQuickAddPlan()"></td>'+
+    '<td style="padding:5px 10px;white-space:nowrap;text-align:right"><input id="bpf-qhours" class="fi2" type="number" step="0.5" min="0.5" max="12" value="1" style="width:50px;font-size:12.5px;padding:5px 6px;text-align:right" onkeydown="if(event.key===\'Enter\')boardQuickAddPlan()">h</td>'+
+    '<td style="padding:5px 10px"><button onclick="boardQuickAddPlan()" class="btn" style="font-size:12px;padding:4px 10px">＋</button></td></tr>';
+  return '<div class="sc" style="margin:0 18px 16px">'+
+    '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'+
+    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📅</span><strong style="font-size:14px">今日のスケジュール</strong></div>'+
+    '<div style="display:flex;align-items:center;gap:8px">'+viewBtns+dateNav+'</div></div></div>'+
+    (boardShowCal?boardCalHTML():'')+
+    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>'+rows+quickRow+'</tbody></table></div>'+
+    '<div style="padding:10px 14px 4px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">'+
+    '<span style="color:var(--fm)">合計 <strong style="color:var(--fg)">'+totalH+'h</strong> / 8h</span>'+diffText+'</div>'+
+    '<div style="height:9px;border-radius:5px;background:var(--bd);overflow:hidden">'+
+    '<div style="height:100%;width:'+pct+'%;background:'+barColor+';border-radius:5px;transition:width .3s"></div></div></div></div>';
+}
+function boardDailyAllHTML(){
+  var dateNav='<div style="display:flex;align-items:center;gap:6px">'+
+    '<button onclick="boardDate=schDateShift(boardDate,-1);boardRender()" style="width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">‹</button>'+
+    '<span style="font-size:13.5px;font-weight:700">'+xe(boardDate)+' ('+schWd(boardDate)+')</span>'+
+    '<button onclick="boardDate=schDateShift(boardDate,1);boardRender()" style="width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">›</button>'+
+    (boardDate===schToday()?'<span class="badge gr" style="font-size:11px">今日</span>':'<button onclick="boardDate=schToday();boardRender()" class="btn2" style="font-size:11px;padding:2px 7px">今日</button>')+
+    '</div>';
+  var cols=boardPersons.map(function(p){
+    var dk=p+'||'+boardDate;var items=boardPlanData[dk]||[];
+    var totalH=Math.round(items.reduce(function(s,i){return s+(parseFloat(i.hours)||0);},0)*10)/10;
+    var diff=Math.round((8-totalH)*10)/10;
+    var pct=Math.min(totalH/8,1)*100;
+    var barColor=totalH===8?'var(--gr)':totalH<8?'var(--ac)':'var(--or)';
+    var diffText=totalH===8?'<span style="color:var(--gr);font-size:11px;font-weight:600">✓ 8h</span>':diff>0?'<span style="color:var(--ac);font-size:11px">残り '+diff+'h</span>':'<span style="color:var(--or);font-size:11px">超過 '+Math.abs(diff)+'h</span>';
+    var rows=items.length===0?'<div style="padding:8px 0;color:var(--fm);font-size:12px;text-align:center">なし</div>':
+      items.map(function(i){return '<div style="display:flex;align-items:center;gap:5px;padding:4px 0;border-bottom:1px solid var(--bd)">'+
+        '<input type="checkbox" disabled '+(i.done?'checked':'')+' style="width:13px;height:13px;accent-color:var(--ac)">'+
+        '<span style="flex:1;font-size:12px;'+(i.done?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(i.task)+'</span>'+
+        '<span style="font-size:12px;font-weight:700;color:var(--ac)">'+i.hours+'h</span></div>';}).join('');
+    return '<div style="flex:1;min-width:140px;padding:10px 12px;background:var(--sf);border-radius:8px;border:1px solid var(--bd)">'+
+      '<div style="font-size:13px;font-weight:700;margin-bottom:6px">'+xe(p)+'</div>'+rows+
+      '<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11px;color:var(--fm)">'+totalH+'h / 8h</span>'+diffText+'</div>'+
+      '<div style="height:7px;border-radius:4px;background:var(--bd);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+barColor+';border-radius:4px;transition:width .3s"></div></div></div></div>';
+  }).join('');
+  return '<div class="sc" style="margin:0 18px 16px">'+
+    '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'+
+    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📅</span><strong style="font-size:14px">今日のスケジュール</strong></div>'+dateNav+'</div></div>'+
+    '<div style="display:flex;gap:10px;padding:12px 14px;flex-wrap:wrap">'+cols+'</div></div>';
+}
+function boardQuickAddPlan(){
+  var taskEl=document.getElementById('bpf-qtask'),hoursEl=document.getElementById('bpf-qhours');
+  if(!taskEl)return;var task=taskEl.value.trim();if(!task)return;
+  var hours=Math.round((parseFloat(hoursEl?hoursEl.value:1)||1)*10)/10;
+  var dk=boardPerson+'||'+boardDate;
+  if(!boardPlanData[dk])boardPlanData[dk]=[];
+  boardPlanData[dk].push({id:boardPlanNextId++,task:task,hours:hours,done:false});
+  boardSave();boardRender();
+  setTimeout(function(){var el=document.getElementById('bpf-qtask');if(el)el.focus();},50);
+}
+function boardPlanFormHTML(item){
+  var v=item;
+  return '<div style="background:var(--al);border-radius:8px;padding:10px 12px;margin:4px 0">'+
+    '<div style="display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:end">'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">タスク名</div><input id="bpf-task" class="fi2" value="'+xe(v.task)+'" style="width:100%;font-size:13px;padding:5px 7px;box-sizing:border-box"></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">時間 (h)</div><input id="bpf-hours" class="fi2" type="number" step="0.5" min="0.5" max="12" value="'+xe(String(v.hours||1))+'" style="width:100%;font-size:13px;padding:5px 7px;box-sizing:border-box"></div>'+
+    '</div><div style="display:flex;gap:8px;margin-top:7px">'+
+    '<button onclick="boardSavePlan('+item.id+')" class="btn" style="font-size:12px;padding:4px 11px">更新する</button>'+
+    '<button onclick="boardEditPlanId=null;boardRender()" class="btn2" style="font-size:12px;padding:4px 9px">キャンセル</button></div></div>';
+}
+function boardSavePlan(editId){
+  var taskEl=document.getElementById('bpf-task'),hoursEl=document.getElementById('bpf-hours');
+  if(!taskEl)return;var task=taskEl.value.trim();
+  if(!task){alert('タスク名を入力してください');return;}
+  var hours=Math.round((parseFloat(hoursEl?hoursEl.value:1)||1)*10)/10;
+  var dk=boardPerson+'||'+boardDate;if(!boardPlanData[dk])boardPlanData[dk]=[];
+  boardPlanData[dk]=boardPlanData[dk].map(function(i){return i.id===editId?{id:editId,task:task,hours:hours,done:i.done}:i;});
+  boardEditPlanId=null;boardSave();boardRender();
+}
+function boardTogglePlan(id){
+  var dk=boardPerson+'||'+boardDate;if(!boardPlanData[dk])return;
+  boardPlanData[dk]=boardPlanData[dk].map(function(i){if(i.id!==id)return i;return {id:i.id,task:i.task,hours:i.hours,done:!i.done};});
+  boardSave();boardRender();
+}
+function boardDeletePlan(id){
+  var dk=boardPerson+'||'+boardDate;if(!boardPlanData[dk])return;
+  boardPlanData[dk]=boardPlanData[dk].filter(function(i){return i.id!==id;});
+  boardSave();boardRender();
+}
+function boardDateObj(s){var p=s.split('/');return new Date(+p[0],+p[1]-1,+p[2]);}
+function boardDateFmt(d){var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'/'+(m<10?'0':'')+m+'/'+(dd<10?'0':'')+dd;}
+function boardWeekHTML(){
+  var viewBtns='<div style="display:flex;gap:3px">'+
+    boardDayBtn('日',false,'boardWeekView=false;boardRender()')+
+    boardDayBtn('週',true,'boardWeekView=true;boardRender()')+
+    boardDayBtn('📅',false,'boardShowCal=true;boardWeekView=false;boardCalYear=parseInt(boardDate.split(\'/\')[0]);boardCalMonth=parseInt(boardDate.split(\'/\')[1]);boardRender()')+
+    '</div>';
+  var d=boardDateObj(boardDate);
+  var dow=d.getDay();var delta=dow===0?-6:1-dow;
+  var mon=new Date(d);mon.setDate(d.getDate()+delta);
+  var daysJP=['月','火','水','木','金','土','日'];
+  var today=schToday();
+  var cols='';
+  for(var i=0;i<7;i++){
+    var nd=new Date(mon);nd.setDate(mon.getDate()+i);
+    var ds=boardDateFmt(nd);
+    var dk=(boardPerson==='全体'?'ALL':boardPerson)+'||'+ds;
+    var items=boardPlanData[boardPerson+'||'+ds]||[];
+    var totalH=Math.round(items.reduce(function(s,it){return s+(parseFloat(it.hours)||0);},0)*10)/10;
+    var isToday=ds===today,isSel=ds===boardDate;
+    var dateColor=i===6?'var(--re)':i===5?'var(--ac)':'var(--fg)';
+    var itemsH=items.map(function(it){
+      return '<div style="font-size:11px;padding:2px 0;border-bottom:1px solid var(--bd);'+(it.done?'text-decoration:line-through;color:var(--fm)':'')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(it.task)+' <b style="color:var(--ac)">'+it.hours+'h</b></div>';
+    }).join('');
+    var bar='';if(totalH>0){var pct=Math.min(totalH/8,1)*100;var bc=totalH===8?'var(--gr)':totalH<8?'var(--ac)':'var(--or)';
+      bar='<div style="height:5px;border-radius:3px;background:var(--bd);overflow:hidden;margin-top:4px"><div style="height:100%;width:'+pct+'%;background:'+bc+'"></div></div>';}
+    cols+='<div onclick="boardDate=\''+ds+'\';boardWeekView=false;boardRender()" style="flex:1;min-width:0;cursor:pointer;padding:8px 10px;border-radius:8px;border:2px solid '+(isSel?'var(--ac)':isToday?'var(--al)':'transparent')+';background:'+(isToday?'var(--al)':'var(--sf)')+';transition:.15s" title="'+ds+'に移動">'+
+      '<div style="display:flex;align-items:center;gap:3px;margin-bottom:5px">'+
+      '<span style="font-size:12.5px;font-weight:700;color:'+dateColor+'">'+daysJP[i]+'</span>'+
+      '<span style="font-size:11px;color:var(--fm)">'+nd.getDate()+'</span>'+
+      (isToday?'<span style="font-size:9px;background:var(--ac);color:#fff;border-radius:3px;padding:0 3px">今日</span>':'')+
+      '</div>'+
+      (itemsH||'<div style="font-size:11px;color:var(--bd)">-</div>')+
+      (totalH>0?'<div style="font-size:11px;color:var(--fm);margin-top:3px">'+totalH+'h</div>'+bar:'')+
+      '</div>';
+  }
+  var prevDs=boardDateFmt(new Date(mon.getTime()-7*86400000));
+  var nextDs=boardDateFmt(new Date(mon.getTime()+7*86400000));
+  var monthLabel=(mon.getMonth()+1)+'月 / '+(new Date(mon.getTime()+6*86400000).getMonth()+1)+'月';
+  return '<div class="sc" style="margin:0 18px 16px">'+
+    '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'+
+    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📅</span><strong style="font-size:14px">今日のスケジュール</strong></div>'+
+    '<div style="display:flex;align-items:center;gap:8px">'+viewBtns+
+    '<div style="display:flex;align-items:center;gap:5px">'+
+    '<button onclick="boardDate=\''+prevDs+'\';boardRender()" style="width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">‹</button>'+
+    '<span style="font-size:12.5px;font-weight:600;min-width:60px;text-align:center">'+monthLabel+'</span>'+
+    '<button onclick="boardDate=\''+nextDs+'\';boardRender()" style="width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">›</button>'+
+    '<button onclick="boardDate=schToday();boardRender()" class="btn2" style="font-size:11px;padding:2px 7px">今週</button>'+
+    '</div></div></div></div>'+
+    '<div style="display:flex;gap:5px;padding:10px 14px;overflow-x:auto">'+cols+'</div></div>';
+}
+function boardCalHTML(){
+  var y=boardCalYear,m=boardCalMonth;
+  var first=new Date(y,m-1,1).getDay();var fo=first===0?6:first-1;
+  var dim=new Date(y,m,0).getDate();
+  var today=schToday();
+  var hd='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px">'+
+    ['月','火','水','木','金','土','日'].map(function(d,i){return '<div style="text-align:center;font-size:11px;font-weight:700;color:'+(i===6?'var(--re)':i===5?'var(--ac)':'var(--fm)')+'">'+d+'</div>';}).join('')+'</div>';
+  var cells='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px">';
+  for(var i=0;i<fo;i++){cells+='<div></div>';}
+  for(var d=1;d<=dim;d++){
+    var ds=y+'/'+(m<10?'0':'')+m+'/'+(d<10?'0':'')+d;
+    var isTd=ds===today,isSel=ds===boardDate;
+    var dow=(fo+d-1)%7;
+    var dk=boardPerson+'||'+ds;var hasTasks=(boardPlanData[dk]||[]).length>0;
+    cells+='<div onclick="boardDate=\''+ds+'\';boardShowCal=false;boardWeekView=false;boardRender()" style="cursor:pointer;text-align:center;padding:3px 1px;border-radius:5px;font-size:12px;'+(isSel?'background:var(--ac);color:#fff;':isTd?'background:var(--al);color:var(--ac);font-weight:700;border:1px solid var(--ac)':'color:'+(dow===6?'var(--re)':dow===5?'var(--ac)':'var(--fg)'))+'" title="'+ds+'">'+
+      d+(hasTasks?'<div style="width:4px;height:4px;border-radius:50%;background:'+(isSel?'rgba(255,255,255,0.7)':'var(--ac)')+';margin:0 auto -2px"></div>':'')+'</div>';
+  }
+  cells+='</div>';
+  var prevM=m===1?[y-1,12]:[y,m-1];var nextM=m===12?[y+1,1]:[y,m+1];
+  return '<div style="padding:10px 14px;border-bottom:1px solid var(--bd)">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'+
+    '<button onclick="boardCalYear='+prevM[0]+';boardCalMonth='+prevM[1]+';boardRender()" style="width:24px;height:24px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer;font-size:13px">‹</button>'+
+    '<span style="font-size:13px;font-weight:700">'+y+'年 '+m+'月</span>'+
+    '<button onclick="boardCalYear='+nextM[0]+';boardCalMonth='+nextM[1]+';boardRender()" style="width:24px;height:24px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer;font-size:13px">›</button>'+
+    '</div>'+hd+cells+'</div>';
+}
+/* -- Task progress -- */
+function boardTaskHTML(){
+  if(boardPerson==='全体')return boardTaskAllHTML();
+  var myTasks=boardTaskData.filter(function(t){return t.person===boardPerson;});
+  var rows='';
+  myTasks.forEach(function(t){
+    if(boardEditTaskId===t.id){rows+='<div style="margin-bottom:8px">'+boardTaskFormHTML(t)+'</div>';return;}
+    var pct=Math.min(Math.max(t.percent||0,0),100);
+    var barColor=pct>=100?'var(--gr)':pct>=50?'var(--ac)':'var(--fm)';
+    var stCls=SCH_CLS[t.status]||'';
+    rows+='<div style="margin-bottom:14px">'+
+      '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap">'+
+      '<button onclick="boardCompleteTask('+t.id+')" style="width:20px;height:20px;border-radius:50%;border:2px solid '+(pct>=100?'var(--gr)':'var(--bd)')+';background:'+(pct>=100?'var(--gr)':'transparent')+';color:#fff;cursor:pointer;font-size:12px;flex-shrink:0;padding:0;line-height:1;transition:.15s" title="完了/未完了">'+
+      (pct>=100?'✓':'')+
+      '</button>'+
+      '<span style="flex:1;min-width:0;font-size:13px;'+(pct>=100?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(t.name)+
+      (t.from?'<span style="font-size:11px;color:var(--fm);margin-left:6px">← '+xe(t.from)+'</span>':'')+
+      '</span>'+
+      (t.priority&&t.priority!=='なし'?'<span class="badge '+TASK_PRI_CLS[t.priority]+'" style="font-size:10px">'+xe(t.priority)+'</span>':'')+
+      (t.dueDate?'<span style="font-size:11px;color:var(--fm);white-space:nowrap">📅'+xe(t.dueDate.slice(5))+'</span>':'')+
+      '<span class="badge '+stCls+'" style="font-size:11px">'+xe(t.status)+'</span>'+
+      '<span style="font-size:13px;font-weight:700;min-width:36px;text-align:right">'+pct+'%</span>'+
+      '<button onclick="boardEditTaskId='+t.id+';boardAddTask=false;boardRender()" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button>'+
+      '<button onclick="boardTaskData=boardTaskData.filter(function(x){return x.id!=='+t.id+'});boardSave();boardRender()" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button></div>'+
+      (t.note?'<div style="font-size:11.5px;color:var(--fm);margin-bottom:3px;padding-left:2px">'+xe(t.note)+'</div>':'')+
+      '<div style="height:11px;border-radius:5px;background:var(--bd);overflow:hidden">'+
+      '<div style="height:100%;width:'+pct+'%;background:'+barColor+';border-radius:5px;transition:width .4s"></div></div></div>';
+  });
+  return '<div class="sc" style="margin:0 18px 20px">'+
+    '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center">'+
+    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📊</span><strong style="font-size:14px">タスク進捗</strong></div>'+
+    '<button onclick="boardAddTask=!boardAddTask;boardEditTaskId=null;boardRender()" class="btn" style="font-size:12px;padding:5px 10px">＋ タスク追加</button></div></div>'+
+    (boardAddTask?'<div style="padding:0 8px">'+boardTaskFormHTML(null)+'</div>':'')+
+    '<div style="padding:12px 16px">'+
+    (myTasks.length===0&&!boardAddTask?'<div style="text-align:center;color:var(--fm);font-size:13px;padding:10px">タスクがありません</div>':rows)+
+    '</div></div>';
+}
+function boardTaskAllHTML(){
+  if(boardDeadlineView)return boardTaskDeadlineHTML();
+  var PCOLS=['#1878c8','#1a6e8e','#2a5aaa','#1e7a7a','#3860a0','#2066b8'];
+  function pColor(p){return PCOLS[boardPersons.indexOf(p)%PCOLS.length];}
+  var all=boardTaskData;var total=all.length;
+  var avgPct=total>0?Math.round(all.reduce(function(s,t){return s+(t.percent||0);},0)/total):0;
+  var teamColor=avgPct>=100?'var(--gr)':avgPct>=50?'var(--ac)':'var(--fm)';
+  var cols=boardPersons.map(function(p){
+    var tasks=all.filter(function(t){return t.person===p;});
+    var n=tasks.length,avg=n>0?Math.round(tasks.reduce(function(s,t){return s+(t.percent||0);},0)/n):0;
+    var color=pColor(p);
+    var today=schToday();
+    var cards=tasks.length===0?
+      '<div style="color:var(--fm);font-size:12px;text-align:center;padding:16px">タスクなし</div>':
+      tasks.map(function(t){
+        var pct=Math.min(Math.max(t.percent||0,0),100);
+        var bc=pct>=100?'var(--gr)':pct>=50?'var(--ac)':'var(--fm)';
+        var stCls=SCH_CLS[t.status]||'';
+        var isDone=pct>=100;
+        var od=t.dueDate&&t.dueDate<today&&!isDone;
+        return '<div onclick="boardEditTaskId='+t.id+';boardAddTask=false;boardRender()" style="margin-bottom:8px;padding:10px 12px;background:var(--sf);border-radius:8px;border:1px solid '+(boardEditTaskId===t.id?'var(--ac)':od?'var(--re)':'var(--bd)')+';border-left:3px solid '+color+';cursor:pointer;transition:border-color .15s">'+
+          '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px">'+
+          '<button onclick="event.stopPropagation();boardCompleteTask('+t.id+')" style="width:16px;height:16px;border-radius:50%;border:2px solid '+(isDone?'var(--gr)':'var(--bd)')+';background:'+(isDone?'var(--gr)':'transparent')+';color:#fff;cursor:pointer;font-size:10px;flex-shrink:0;padding:0;line-height:1;margin-top:2px;transition:.15s">'+(isDone?'✓':'')+'</button>'+
+          '<div style="flex:1;min-width:0">'+
+          '<div style="font-size:12.5px;font-weight:600;'+(isDone?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(t.name)+'</div>'+
+          '<div style="display:flex;align-items:center;gap:4px;margin-top:3px;flex-wrap:wrap">'+
+          (t.priority&&t.priority!=='なし'?'<span class="badge '+TASK_PRI_CLS[t.priority]+'" style="font-size:9px">'+xe(t.priority)+'</span>':'')+
+          (t.dueDate?'<span style="font-size:10.5px;color:'+(od?'var(--re)':'var(--fm)')+'">📅'+xe(t.dueDate.slice(5))+(od?' ⚠':'')+'</span>':'')+
+          '<span class="badge '+stCls+'" style="font-size:9px">'+xe(t.status)+'</span>'+
+          '</div></div>'+
+          '<span style="font-size:12px;font-weight:700;color:'+(isDone?'var(--gr)':'var(--fg)')+'">'+pct+'%</span></div>'+
+          '<div style="height:5px;border-radius:3px;background:var(--bd);overflow:hidden">'+
+          '<div style="height:100%;width:'+pct+'%;background:'+bc+';border-radius:3px"></div></div></div>';
+      }).join('');
+    return '<div style="flex:1;min-width:200px">'+
+      '<div style="padding:9px 12px;border-radius:8px 8px 0 0;background:'+color+';color:#fff">'+
+      '<div style="display:flex;align-items:center;gap:8px">'+
+      '<span style="font-size:14px;font-weight:700">'+xe(p)+'</span>'+
+      '<span style="font-size:11.5px;opacity:.85">'+n+'件</span>'+
+      '<span style="margin-left:auto;font-size:12px;font-weight:600">平均 '+avg+'%</span></div>'+
+      '<div style="height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:6px">'+
+      '<div style="height:100%;width:'+avg+'%;background:rgba(255,255,255,.8);border-radius:2px"></div></div></div>'+
+      '<div style="border:1px solid var(--bd);border-top:none;border-radius:0 0 8px 8px;padding:10px;background:var(--al)">'+cards+'</div></div>';
+  }).join('');
+  return '<div class="sc" style="margin:0 18px 20px">'+
+    '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center">'+
+    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📊</span><strong style="font-size:14px">タスク進捗（チーム全体）</strong></div>'+
+    '<div style="display:flex;gap:6px">'+
+    '<button onclick="boardDeadlineView=false;boardRender()" class="btn" style="font-size:11px;padding:4px 10px;'+(boardDeadlineView?'':'background:var(--ac);color:#fff;border-color:var(--ac)')+'">👥 担当者別</button>'+
+    '<button onclick="boardDeadlineView=true;boardRender()" class="btn" style="font-size:11px;padding:4px 10px;'+(boardDeadlineView?'background:var(--ac);color:#fff;border-color:var(--ac)':'')+'">📅 期限別</button>'+
+    '<button onclick="boardAddTask=!boardAddTask;boardEditTaskId=null;boardRender()" class="btn" style="font-size:11px;padding:4px 10px">＋ 追加</button>'+
+    '</div></div></div>'+
+    (boardAddTask?'<div style="padding:0 14px 10px">'+boardTaskFormHTML(null)+'</div>':boardEditTaskId?'<div style="padding:0 14px 10px">'+boardTaskFormHTML(boardTaskData.find(function(t){return t.id===boardEditTaskId;})||null)+'</div>':'')+
+    '<div style="padding:6px 14px 8px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">'+
+    '<span style="color:var(--fm)">チーム平均 <strong style="color:var(--fg)">'+avgPct+'%</strong>（全'+total+'件）</span></div>'+
+    '<div style="height:7px;border-radius:4px;background:var(--bd);overflow:hidden;margin-bottom:14px">'+
+    '<div style="height:100%;width:'+avgPct+'%;background:'+teamColor+';border-radius:4px;transition:width .4s"></div></div>'+
+    '<div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">'+cols+'</div></div></div>';
+}
+function boardTaskDeadlineHTML(){
+  var PCOLS=['#1878c8','#1a6e8e','#2a5aaa','#1e7a7a','#3860a0','#2066b8'];
+  function pColor(p){return PCOLS[boardPersons.indexOf(p)%PCOLS.length];}
+  var today=schToday();
+  var d7=new Date();d7.setDate(d7.getDate()+7);var next7=d7.toISOString().slice(0,10);
+  var d14=new Date();d14.setDate(d14.getDate()+14);var next14=d14.toISOString().slice(0,10);
+  var all=boardTaskData.filter(function(t){return t.status!=='完了'&&(t.percent||0)<100;});
+  var groups=[
+    {key:'od',label:'⚠ 期限切れ',color:'#b03030',tasks:all.filter(function(t){return t.dueDate&&t.dueDate<today;})},
+    {key:'td',label:'！ 本日',color:'#c06020',tasks:all.filter(function(t){return t.dueDate===today;})},
+    {key:'wk',label:'📅 今週（7日以内）',color:'#1878c8',tasks:all.filter(function(t){return t.dueDate&&t.dueDate>today&&t.dueDate<=next7;})},
+    {key:'nw',label:'○ 来週以降',color:'#2a6090',tasks:all.filter(function(t){return t.dueDate&&t.dueDate>next7;})},
+    {key:'nd',label:'— 期限なし',color:'#5a7a96',tasks:all.filter(function(t){return !t.dueDate;})}
+  ];
+  var cols=groups.map(function(g){
+    var cards=g.tasks.length===0?
+      '<div style="color:var(--fm);font-size:11.5px;text-align:center;padding:14px 8px;opacity:.7">なし</div>':
+      g.tasks.map(function(t){
+        var pct=Math.min(Math.max(t.percent||0,0),100);
+        var bc=pct>=50?'var(--ac)':'var(--fm)';
+        var stCls=SCH_CLS[t.status]||'';
+        var pc=pColor(t.person);
+        return '<div onclick="boardEditTaskId='+t.id+';boardAddTask=false;boardRender()" style="margin-bottom:8px;padding:10px 11px;background:var(--sf);border-radius:8px;border:1px solid '+(boardEditTaskId===t.id?'var(--ac)':'var(--bd)')+';cursor:pointer;transition:border-color .15s">'+
+          '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px">'+
+          '<button onclick="event.stopPropagation();boardCompleteTask('+t.id+')" style="width:15px;height:15px;border-radius:50%;border:2px solid var(--bd);background:transparent;cursor:pointer;font-size:9px;flex-shrink:0;padding:0;line-height:1;margin-top:2px"></button>'+
+          '<div style="flex:1;min-width:0">'+
+          '<div style="font-size:12px;font-weight:600;line-height:1.3">'+xe(t.name)+'</div>'+
+          '<div style="display:flex;align-items:center;gap:4px;margin-top:4px;flex-wrap:wrap">'+
+          '<span style="font-size:10px;padding:1px 6px;border-radius:10px;background:'+pc+';color:#fff;font-weight:600">'+xe(t.person)+'</span>'+
+          (t.priority&&t.priority!=='なし'?'<span class="badge '+TASK_PRI_CLS[t.priority]+'" style="font-size:9px">'+xe(t.priority)+'</span>':'')+
+          '<span class="badge '+stCls+'" style="font-size:9px">'+xe(t.status)+'</span>'+
+          '</div></div>'+
+          '<span style="font-size:12px;font-weight:700">'+pct+'%</span></div>'+
+          (t.dueDate?'<div style="font-size:10.5px;color:var(--fm)">📅 '+xe(t.dueDate.slice(5))+'</div>':'')+
+          '<div style="height:4px;border-radius:2px;background:var(--bd);overflow:hidden;margin-top:5px">'+
+          '<div style="height:100%;width:'+pct+'%;background:'+bc+';border-radius:2px"></div></div></div>';
+      }).join('');
+    return '<div style="flex:1;min-width:180px">'+
+      '<div style="padding:7px 10px;border-radius:6px 6px 0 0;background:'+g.color+';color:#fff;display:flex;justify-content:space-between;align-items:center">'+
+      '<span style="font-size:12px;font-weight:600">'+g.label+'</span>'+
+      '<span style="font-size:11px;background:rgba(255,255,255,.25);border-radius:10px;padding:1px 7px">'+g.tasks.length+'件</span></div>'+
+      '<div style="border:1px solid var(--bd);border-top:none;border-radius:0 0 6px 6px;padding:8px;background:var(--al);min-height:60px">'+cards+'</div></div>';
+  }).join('');
+  return '<div class="sc" style="margin:0 18px 20px">'+
+    '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center">'+
+    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📅</span><strong style="font-size:14px">期限別タスクボード</strong></div>'+
+    '<div style="display:flex;gap:6px">'+
+    '<button onclick="boardDeadlineView=false;boardRender()" class="btn" style="font-size:11px;padding:4px 10px">👥 担当者別</button>'+
+    '<button onclick="boardDeadlineView=true;boardRender()" class="btn" style="font-size:11px;padding:4px 10px;background:var(--ac);color:#fff;border-color:var(--ac)">📅 期限別</button>'+
+    '<button onclick="boardAddTask=!boardAddTask;boardEditTaskId=null;boardRender()" class="btn" style="font-size:11px;padding:4px 10px">＋ 追加</button>'+
+    '</div></div></div>'+
+    (boardAddTask?'<div style="padding:0 14px 10px">'+boardTaskFormHTML(null)+'</div>':boardEditTaskId?'<div style="padding:0 14px 10px">'+boardTaskFormHTML(boardTaskData.find(function(t){return t.id===boardEditTaskId;})||null)+'</div>':'')+
+    '<div style="padding:6px 14px 10px"><div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px">'+cols+'</div></div></div>';
+}
+function boardMeetingReviewHTML(){
+  if(!boardMeetingReviewOpen)return '';
+  meetingLoad();
+  if(meetingData.length===0)return '';
+  var mtg=meetingData.reduce(function(a,b){return a.date>b.date?a:b;});
+  var decs=mtg.decisions||[];
+  if(decs.length===0)return '';
+  var rows=decs.map(function(d){
+    var isDone=d.status==='完了';var isDelay=d.status==='遅延';
+    return '<div style="display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)">'+
+      '<span style="font-size:16px;flex-shrink:0;cursor:pointer" onclick="boardUpdateMeetingDecision('+mtg.id+','+d.id+',\''+(isDone?'未着手':'完了')+'\')">'+
+      (isDone?'✅':'⬜')+'</span>'+
+      '<div style="flex:1;min-width:0">'+
+      '<div style="font-size:13px;'+(isDone?'text-decoration:line-through;color:var(--fm)':'')+'">'+(d.person?'<span style="font-weight:600;margin-right:4px">'+xe(d.person)+'</span>':'')+xe(d.text)+'</div>'+
+      '<div style="display:flex;gap:6px;margin-top:4px">'+
+      (!isDone?'<button onclick="boardUpdateMeetingDecision('+mtg.id+','+d.id+',\'完了\')" class="btn" style="font-size:10px;padding:2px 8px;background:var(--al);color:var(--at);border:1px solid var(--bd)">完了</button>':'')+
+      (!isDelay&&!isDone?'<button onclick="boardUpdateMeetingDecision('+mtg.id+','+d.id+',\'遅延\')" class="btn" style="font-size:10px;padding:2px 8px;color:var(--or);border-color:var(--or)">遅延</button>':'')+
+      (isDelay||isDone?'<span class="badge '+(isDelay?'or':'gr')+'" style="font-size:10px">'+xe(d.status)+'</span>':'')+
+      (d.status!=='未着手'&&d.status!=='完了'?'<button onclick="boardUpdateMeetingDecision('+mtg.id+','+d.id+',\'未着手\')" class="btn" style="font-size:10px;padding:2px 8px">戻す</button>':'')+
+      '</div></div></div>';
+  }).join('');
+  var doneCount=decs.filter(function(d){return d.status==='完了';}).length;
+  return '<div class="sc" style="margin:0 18px 16px">'+
+    '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center">'+
+    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">🔁</span><strong style="font-size:14px">前回決定事項の振り返り</strong></div>'+
+    '<div style="display:flex;align-items:center;gap:8px">'+
+    '<span style="font-size:12px;color:var(--fm)">'+doneCount+'/'+decs.length+' 完了</span>'+
+    '<button onclick="boardMeetingReviewOpen=false;boardRender()" style="background:none;border:none;cursor:pointer;color:var(--fm);font-size:16px;padding:2px 4px;line-height:1">×</button>'+
+    '</div></div>'+
+    '<div style="font-size:11.5px;color:var(--fm);padding:2px 0 0">'+xe(mtg.date)+' — '+xe(mtg.title||'無題')+'</div></div>'+
+    '<div style="padding:0 14px 10px">'+rows+'</div></div>';
+}
+function boardUpdateMeetingDecision(mtgId,decId,newStatus){
+  meetingLoad();
+  meetingData=meetingData.map(function(m){
+    if(m.id!==mtgId)return m;
+    return Object.assign({},m,{decisions:(m.decisions||[]).map(function(d){
+      if(d.id!==decId)return d;
+      return Object.assign({},d,{status:newStatus});
+    })});
+  });
+  meetingSave();boardRender();
+}
+var TASK_PRI=['なし','高','中','低'];
+var TASK_PRI_CLS={'高':'re','中':'or','低':'bl','なし':''};
+function boardTaskFormHTML(t){
+  var isNew=!t,v=t||{name:'',percent:0,status:'未着手',from:'',note:'',dueDate:'',priority:'なし'};
+  var stOpts=SCH_ST.map(function(s){return '<option value="'+s+'"'+(v.status===s?' selected':'')+'>'+s+'</option>';}).join('');
+  var prOpts=TASK_PRI.map(function(p){return '<option value="'+p+'"'+(v.priority===p?' selected':'')+'>'+p+'</option>';}).join('');
+  var persOpts=boardPersons.map(function(p){return '<option value="'+p+'"'+((v.person||boardPerson)===p?' selected':'')+'>'+p+'</option>';}).join('');
+  return '<div style="background:var(--al);border-radius:8px;padding:14px 16px;margin:8px 0" onkeydown="if(event.key===\'Escape\'){boardAddTask=false;boardEditTaskId=null;boardRender()}">'+
+    '<div style="font-size:11.5px;color:var(--fm);font-weight:600;margin-bottom:10px">'+(isNew?'新規タスク':'タスク編集')+'</div>'+
+    '<div style="margin-bottom:8px"><div style="font-size:11px;color:var(--fm);margin-bottom:2px">タスク名（必須）</div>'+
+    '<input id="btf-name" class="fi2" value="'+xe(v.name)+'" placeholder="タスク名を入力" style="width:100%;font-size:13px;padding:7px 9px;box-sizing:border-box"></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">担当</div><select id="btf-person" class="fi2" style="width:100%;font-size:12.5px;padding:6px 8px">'+persOpts+'</select></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">期限</div><input id="btf-due" class="fi2" type="date" value="'+xe((v.dueDate||'').replace(/\//g,'-'))+'" style="width:100%;font-size:12.5px;padding:6px 8px;box-sizing:border-box"></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">優先度</div><select id="btf-pri" class="fi2" style="width:100%;font-size:12.5px;padding:6px 8px">'+prOpts+'</select></div>'+
+    '</div><div style="margin-bottom:8px"><div style="font-size:11px;color:var(--fm);margin-bottom:2px">メモ</div>'+
+    '<textarea id="btf-note" class="fi2" placeholder="対応内容・備考など" style="width:100%;font-size:12.5px;padding:6px 9px;box-sizing:border-box;min-height:60px;resize:vertical">'+xe(v.note||'')+'</textarea></div>'+
+    (!isNew?'<div style="display:grid;grid-template-columns:100px 1fr;gap:8px;margin-bottom:10px">'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">進捗 (%)</div><input id="btf-pct" class="fi2" type="number" min="0" max="100" value="'+xe(String(v.percent||0))+'" style="width:100%;font-size:13px;padding:6px 8px;box-sizing:border-box"></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">ステータス</div><select id="btf-status" class="fi2" style="width:100%;font-size:12.5px;padding:6px 8px">'+stOpts+'</select></div></div>':'')+
+    '<div style="display:flex;gap:8px;align-items:center">'+
+    '<button onclick="boardSaveTask('+(isNew?'null':t.id)+')" class="btn" style="font-size:12px;padding:5px 14px">'+(isNew?'追加する':'更新する')+'</button>'+
+    '<button onclick="boardAddTask=false;boardEditTaskId=null;boardRender()" class="btn2" style="font-size:12px;padding:5px 10px">キャンセル</button>'+
+    '<span style="font-size:11.5px;color:var(--fm)">Escで取り消し</span></div></div>';
+}
+function boardSaveTask(editId){
+  function gv(id){var el=document.getElementById(id);return el?el.value.trim():'';}
+  var name=gv('btf-name');if(!name){alert('タスク名を入力してください');return;}
+  var pctEl=document.getElementById('btf-pct');
+  var pct=editId===null?0:Math.min(Math.max(parseInt(pctEl?pctEl.value:0)||0,0),100);
+  var stEl=document.getElementById('btf-status');
+  var status=editId===null?'未着手':(stEl?stEl.value:'未着手');
+  var person=gv('btf-person')||boardPerson;
+  var dueRaw=gv('btf-due');
+  var dueDate=dueRaw?dueRaw.replace(/-/g,'/'):'';
+  var priority=gv('btf-pri')||'なし';
+  var note=gv('btf-note');
+  var from=editId===null?'':(document.getElementById('btf-from')?gv('btf-from'):'');
+  var rec={id:editId===null?boardTaskNextId++:editId,person:person,name:name,percent:pct,status:status,from:from,note:note,dueDate:dueDate,priority:priority};
+  if(editId===null){boardTaskData.push(rec);}
+  else{boardTaskData=boardTaskData.map(function(t){return t.id===editId?rec:t;});}
+  boardAddTask=false;boardEditTaskId=null;boardSave();boardRender();
+}
+
+/* ===== MEETING ===== */
+var meetingData=[],meetingNextId=5000,meetingDecNextId=5100;
+var meetingEditId=null,meetingAddDecId=null,meetingEditDecKey=null;
+var meetingExpanded={};
+var MTG_ST=['未着手','進行中','完了','遅延','中止'];
+var MTG_CLS={'未着手':'gy','進行中':'bl','完了':'gr','遅延':'re','中止':'gy'};
+
+function meetingLoad(){
+  try{var d=localStorage.getItem('it-meeting');if(d)meetingData=JSON.parse(d);}catch(e){}
+  if(meetingData.length>0){
+    var maxM=Math.max.apply(null,meetingData.map(function(m){return m.id||0;}));meetingNextId=maxM+1;
+    var allD=[];meetingData.forEach(function(m){(m.decisions||[]).forEach(function(d){allD.push(d);});});
+    if(allD.length>0){meetingDecNextId=Math.max.apply(null,allD.map(function(d){return d.id||0;}))+1;}
+  }
+}
+function meetingSave(){try{localStorage.setItem('it-meeting',JSON.stringify(meetingData));}catch(e){}}
+function calcSetupProgress(state){
+  var total=0,done=0;
+  SD.forEach(function(e){
+    if(e[0]==='G'||!e[3])return;
+    e[3].forEach(function(s){total++;var st=state[ckId(e[0],s[0])]||0;if(st===1||st===2)done++;});
+  });
+  return{total:total,done:done,pct:total>0?Math.round(done/total*100):0};
+}
+function calcPhoneProgress(state){
+  var total=0,done=0;
+  SDP.forEach(function(e){
+    if(e[0]==='G'||!e[3])return;
+    e[3].forEach(function(s){total++;var st=state[pkId(e[0],s[0])]||0;if(st===1||st===2)done++;});
+  });
+  return{total:total,done:done,pct:total>0?Math.round(done/total*100):0};
+}
+function renderSetupList(){
+  var page=document.getElementById('setuplistp');
+  if(!page)return;
+  var pcDevices=[],phoneDevices=[];
+  for(var i=0;i<localStorage.length;i++){
+    var k=localStorage.key(i);
+    if(!k)continue;
+    if(k.indexOf('it-setup-')===0&&k!=='it-setup-default'){
+      var devKey=k.slice('it-setup-'.length);
+      try{var st=JSON.parse(localStorage.getItem(k)||'{}');pcDevices.push({key:devKey,prog:calcSetupProgress(st)});}catch(e){}
+    }else if(k.indexOf('it-phone-')===0&&k!=='it-phone-default'){
+      var devKey=k.slice('it-phone-'.length);
+      try{var st=JSON.parse(localStorage.getItem(k)||'{}');phoneDevices.push({key:devKey,prog:calcPhoneProgress(st)});}catch(e){}
+    }
+  }
+  pcDevices.sort(function(a,b){return a.key.localeCompare(b.key,undefined,{numeric:true});});
+  phoneDevices.sort(function(a,b){return a.key.localeCompare(b.key,undefined,{numeric:true});});
+  function devRow(d,onOpen){
+    var p=d.prog,bc=p.pct>=100?'var(--gr)':p.pct>=50?'var(--ac)':'var(--fm)';
+    return '<tr style="border-bottom:1px solid var(--bd)">'+
+      '<td style="padding:9px 14px;font-weight:600;font-size:13px">'+xe(d.key)+'</td>'+
+      '<td style="padding:9px 14px"><div style="display:flex;align-items:center;gap:10px">'+
+      '<div style="flex:1;min-width:80px;height:9px;border-radius:5px;background:var(--bd)"><div style="height:100%;width:'+p.pct+'%;background:'+bc+';border-radius:5px;transition:width .4s"></div></div>'+
+      '<span style="font-size:12px;color:var(--fm);white-space:nowrap">'+p.done+'/'+p.total+' ('+p.pct+'%)</span></div></td>'+
+      '<td style="padding:9px 14px;text-align:center"><button onclick="'+onOpen+'" class="btn2" style="font-size:12px;padding:4px 10px">開く</button></td></tr>';
+  }
+  function devTable(devs,onOpenFn){
+    if(devs.length===0)return '<div style="padding:20px;text-align:center;color:var(--fm);font-size:13px">まだ登録された端末がありません</div>';
+    var rows=devs.map(function(d){return devRow(d,onOpenFn(d.key));}).join('');
+    return '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="background:var(--hs);font-size:12px"><th style="padding:8px 14px;text-align:left;font-weight:600">端末番号 / 識別名</th><th style="padding:8px 14px;text-align:left;font-weight:600">進捗</th><th style="padding:8px 14px;width:70px"></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }
+  var html='<div class="ph"><div><div class="ptw"><div class="pt">セットアップ一覧</div><button class="fbtn" id="fb-setuplist" onclick="toggleFav(\'setuplist\',\'セットアップ一覧\')">☆</button></div><div class="ps">端末ごとのセットアップ進捗状況</div></div></div>';
+  html+='<div class="sc"><div class="sh2"><div style="display:flex;align-items:center;gap:8px"><span class="sti">💻 PC セットアップ</span><span style="font-size:12px;color:var(--fm);font-weight:400">'+pcDevices.length+'件</span></div><a class="sl2" onclick="go(\'pcsetup\')">新規 ›</a></div>'+devTable(pcDevices,function(k){return 'setupLoad(\''+k.replace(/'/g,'\\\'').replace(/"/g,'&quot;')+'\');go(\'pcsetup\')'})+'</div>';
+  html+='<div class="sc"><div class="sh2"><div style="display:flex;align-items:center;gap:8px"><span class="sti">📱 スマホ セットアップ</span><span style="font-size:12px;color:var(--fm);font-weight:400">'+phoneDevices.length+'件</span></div><a class="sl2" onclick="go(\'phonesetup\')">新規 ›</a></div>'+devTable(phoneDevices,function(k){return 'phoneLoad(\''+k.replace(/'/g,'\\\'').replace(/"/g,'&quot;')+'\');go(\'phonesetup\')'})+'</div>';
+  page.innerHTML=html;renderFavBtns();
+}
+function renderMeeting(){meetingLoad();meetingEditId=null;meetingAddDecId=null;meetingEditDecKey=null;meetingRender();}
+function meetingRender(){
+  var sorted=[].concat(meetingData).sort(function(a,b){return a.date>b.date?-1:1;});
+  var html='<div class="ph"><div><div class="ptw"><div class="pt">週次ミーティング</div>'+
+    '<button class="fbtn" id="fb-meeting" onclick="toggleFav(\'meeting\',\'週次ミーティング\')">☆</button></div>'+
+    '<div class="ps">週次会議の決定事項・フォローアップ管理</div></div>'+
+    '<button class="btn" onclick="meetingEditId=\'new\';meetingRender()">＋ 会議を追加</button></div>';
+  if(meetingEditId==='new'){html+=meetingFormHTML(null);}
+  if(sorted.length===0&&meetingEditId!=='new'){
+    html+='<div class="sc" style="margin:0 18px 16px"><div style="padding:40px;text-align:center;color:var(--fm)">📝<br><br>会議記録がありません。「＋ 会議を追加」から作成してください</div></div>';
+  }
+  sorted.forEach(function(m){
+    if(meetingEditId===m.id){html+=meetingFormHTML(m);return;}
+    var exp=meetingExpanded[m.id]!==false;
+    var decs=m.decisions||[];
+    var cntMap={};MTG_ST.forEach(function(s){cntMap[s]=(decs.filter(function(d){return d.status===s;})).length;});
+    var summary=MTG_ST.filter(function(s){return cntMap[s]>0;}).map(function(s){
+      return '<span class="badge '+MTG_CLS[s]+'" style="font-size:10px">'+xe(s)+' '+cntMap[s]+'</span>';}).join(' ');
+    html+='<div class="sc" style="margin:0 18px 12px">'+
+      '<div class="sh2" style="cursor:pointer" onclick="meetingExpanded['+m.id+']='+(!exp)+';meetingRender()">'+
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
+      '<span style="font-size:14px;font-weight:700">'+xe(m.date)+'</span>'+
+      (m.title?'<span style="font-size:13.5px;color:var(--fg)">'+xe(m.title)+'</span>':'')+'<span style="font-size:12px;color:var(--fm)">('+decs.length+'件)</span>'+summary+
+      '<span style="margin-left:auto;color:var(--fm);font-size:12px">'+(exp?'▾':'▸')+'</span></div></div>'+
+      '<div style="display:flex;gap:6px;padding:6px 14px;border-bottom:1px solid var(--bd)">'+
+      '<button onclick="event.stopPropagation();meetingAddDecId='+m.id+';meetingEditDecKey=null;meetingRender()" class="btn" style="font-size:11px;padding:4px 9px">＋ 決定事項</button>'+
+      '<button onclick="event.stopPropagation();meetingEditId='+m.id+';meetingRender()" style="font-size:11px;padding:4px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);cursor:pointer">編集</button>'+
+      '<button onclick="event.stopPropagation();if(confirm(\'削除しますか？\')){meetingData=meetingData.filter(function(x){return x.id!=='+m.id+'});meetingSave();meetingRender()}" style="font-size:11px;padding:4px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>'+
+      '</div>';
+    if(exp){
+      if(meetingAddDecId===m.id){html+='<div style="padding:4px 10px">'+meetingDecFormHTML(m.id,null)+'</div>';}
+      if(decs.length===0&&meetingAddDecId!==m.id){html+='<div style="padding:14px 18px;color:var(--fm);font-size:13px;text-align:center">決定事項がありません</div>';}
+      else if(decs.length>0){
+        html+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead>'+
+          '<tr style="background:var(--hs)"><th style="padding:7px 12px;text-align:left">決定事項</th><th style="padding:7px 12px;text-align:left;white-space:nowrap">担当</th>'+
+          '<th style="padding:7px 12px;text-align:left;white-space:nowrap">ステータス</th><th style="padding:7px 12px;width:80px"></th></tr></thead><tbody>';
+        decs.forEach(function(d){
+          var dk=m.id+'_'+d.id;var isCan=d.status==='中止';
+          if(meetingEditDecKey===dk){html+='<tr><td colspan="4" style="padding:4px 8px">'+meetingDecFormHTML(m.id,d)+'</td></tr>';return;}
+          html+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
+            '<td style="padding:7px 12px;'+(isCan?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(d.text)+'</td>'+
+            '<td style="padding:7px 12px;white-space:nowrap;color:var(--fm)">'+xe(d.person||'-')+'</td>'+
+            '<td style="padding:7px 12px;white-space:nowrap"><span class="badge '+MTG_CLS[d.status]+'"'+(isCan?' style="opacity:.6"':'')+'>'+xe(d.status)+'</span></td>'+
+            '<td style="padding:7px 12px;white-space:nowrap">'+
+            '<button onclick="meetingEditDecKey=\''+dk+'\';meetingAddDecId=null;meetingRender()" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);cursor:pointer">編集</button> '+
+            '<button onclick="meetingData=meetingData.map(function(mx){if(mx.id!=='+m.id+')return mx;return Object.assign({},mx,{decisions:(mx.decisions||[]).filter(function(dx){return dx.id!=='+d.id+'})})});meetingSave();meetingRender()" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>'+
+            '</td></tr>';
+        });
+        html+='</tbody></table></div>';
+      }
+    }
+    html+='</div>';
+  });
+  document.getElementById('meetingp').innerHTML=html;renderFavBtns();
+}
+function meetingFormHTML(m){
+  var isNew=!m,v=m||{date:schToday(),title:''};
+  return '<div class="sc" style="margin:0 18px 12px"><div style="padding:14px 16px;background:var(--al);border-radius:8px">'+
+    '<div style="font-size:12px;font-weight:700;color:var(--fm);margin-bottom:10px">'+(isNew?'新しい会議を追加':'会議を編集')+'</div>'+
+    '<div style="display:grid;grid-template-columns:150px 1fr;gap:8px;margin-bottom:10px">'+
+    schFld('mtgf-date','開催日',v.date,'2026/12/01')+schFld('mtgf-title','タイトル（任意）',v.title||'','週次情シス会議')+
+    '</div><div style="display:flex;gap:8px">'+
+    '<button onclick="meetingSaveForm('+(isNew?'null':m.id)+')" class="btn" style="font-size:12px;padding:5px 12px">'+(isNew?'追加する':'更新する')+'</button>'+
+    '<button onclick="meetingEditId=null;meetingRender()" class="btn2" style="font-size:12px;padding:5px 10px">キャンセル</button></div></div></div>';
+}
+function meetingSaveForm(editId){
+  var dateEl=document.getElementById('mtgf-date'),titleEl=document.getElementById('mtgf-title');
+  var date=dateEl?dateEl.value.trim():'';if(!date){alert('日付を入力してください');return;}
+  var title=titleEl?titleEl.value.trim():'';
+  if(editId===null){var newId=meetingNextId++;meetingData.push({id:newId,date:date,title:title,decisions:[]});meetingExpanded[newId]=true;}
+  else{meetingData=meetingData.map(function(m){return m.id===editId?Object.assign({},m,{date:date,title:title}):m;});}
+  meetingEditId=null;meetingSave();meetingRender();
+}
+function meetingDecFormHTML(meetingId,d){
+  var isNew=!d,v=d||{text:'',person:'',status:'未着手'};
+  var opts=MTG_ST.map(function(s){return '<option value="'+s+'"'+(v.status===s?' selected':'')+'>'+s+'</option>';}).join('');
+  return '<div style="background:var(--al);border-radius:8px;padding:12px 14px;margin:4px 0">'+
+    '<div style="display:grid;grid-template-columns:1fr 120px 100px;gap:8px;align-items:end">'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">決定事項</div><input id="decf-text" class="fi2" value="'+xe(v.text)+'" placeholder="決定内容を入力" style="width:100%;font-size:12.5px;padding:5px 7px;box-sizing:border-box"></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">担当</div><input id="decf-person" class="fi2" value="'+xe(v.person||'')+'" placeholder="担当者名" style="width:100%;font-size:12.5px;padding:5px 7px;box-sizing:border-box"></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">ステータス</div><select id="decf-status" class="fi2" style="width:100%;font-size:12px;padding:5px 7px">'+opts+'</select></div>'+
+    '</div><div style="display:flex;gap:8px;margin-top:8px">'+
+    '<button onclick="meetingSaveDec('+meetingId+','+(isNew?'null':d.id)+')" class="btn" style="font-size:12px;padding:4px 11px">'+(isNew?'追加する':'更新する')+'</button>'+
+    '<button onclick="meetingAddDecId=null;meetingEditDecKey=null;meetingRender()" class="btn2" style="font-size:12px;padding:4px 9px">キャンセル</button></div></div>';
+}
+function meetingSaveDec(meetingId,editId){
+  var textEl=document.getElementById('decf-text'),personEl=document.getElementById('decf-person'),stEl=document.getElementById('decf-status');
+  var text=textEl?textEl.value.trim():'';if(!text){alert('決定事項を入力してください');return;}
+  var rec={id:editId===null?meetingDecNextId++:editId,text:text,person:personEl?personEl.value.trim():'',status:stEl?stEl.value:'未着手'};
+  meetingData=meetingData.map(function(m){
+    if(m.id!==meetingId)return m;
+    var decs=m.decisions||[];
+    if(editId===null){decs=decs.concat([rec]);}else{decs=decs.map(function(d){return d.id===editId?rec:d;});}
+    return Object.assign({},m,{decisions:decs});
+  });
+  meetingAddDecId=null;meetingEditDecKey=null;meetingSave();meetingRender();
+}
+
+/* ===== INQUIRIES ===== */
+function renderInquiries(){
+  schLoad();schReqFilter='全て';schAddingReq=false;schEditId=null;inqRender();
+}
+function inqRender(){
+  var persons=['花木','小島'];
+  var pH=persons.map(function(p){var a=p===schPerson;return '<button onclick="schPerson=\''+p+'\';inqRender()" style="padding:7px 18px;border-radius:7px;border:1.5px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:600 13.5px sans-serif;cursor:pointer;transition:.15s">'+p+'</button>';}).join('');
+  var filters=['全て','未着手','進行中','依頼中','完了'];
+  var fH=filters.map(function(f){var a=f===schReqFilter;return '<button onclick="schReqFilter=\''+f+'\';inqRender()" style="padding:5px 12px;border-radius:20px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:13px sans-serif;cursor:pointer">'+f+'</button>';}).join('');
+  var rows=schReqData.filter(function(r){return r.person===schPerson&&(schReqFilter==='全て'||r.status===schReqFilter);}).sort(function(a,b){return a.date<b.date?1:-1;});
+  var html='<div class="ph"><div><div class="ptw"><div class="pt">問い合わせ・依頼管理</div><button class="fbtn" id="fb-inquiries" onclick="toggleFav(\'inquiries\',\'問い合わせ・依頼管理\')">☆</button></div><div class="ps" style="margin-top:4px">社内からの問い合わせ・依頼の対応状況を管理</div></div><button class="btn" onclick="schAddingReq=!schAddingReq;schEditId=null;inqRender()" style="padding:6px 12px;font-size:13px">＋ 追加</button></div>'+
+    '<div style="display:flex;gap:8px;padding:14px 18px 10px">'+pH+'</div>'+
+    '<div class="sc" style="margin:0 18px 20px"><div class="sh2"><div style="display:flex;gap:6px;flex-wrap:wrap">'+fH+'</div></div>';
+  if(schAddingReq){html+=inqFormHTML(null);}
+  if(rows.length===0){html+='<div style="padding:30px;text-align:center;color:var(--fm);font-size:13px">データがありません</div>';}
+  else{
+    html+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:var(--hs)"><th style="padding:9px 12px;text-align:left;white-space:nowrap">日付</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">誰から</th><th style="padding:9px 12px;text-align:left">内容</th><th style="padding:9px 12px;text-align:left">対応</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">時間</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">ステータス</th><th style="padding:9px 12px;width:80px"></th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      if(schEditId===r.id){html+='<tr><td colspan="7" style="padding:4px 8px">'+inqFormHTML(r)+'</td></tr>';return;}
+      html+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'"><td style="padding:9px 12px;white-space:nowrap">'+xe(r.date)+'</td><td style="padding:9px 12px;white-space:nowrap">'+xe(r.from)+'</td><td style="padding:9px 12px;max-width:200px">'+xe(r.content)+'</td><td style="padding:9px 12px;max-width:180px;color:var(--fm)">'+xe(r.response)+'</td><td style="padding:9px 12px;white-space:nowrap">'+xe(r.time)+'</td><td style="padding:9px 12px"><span class="badge '+xe(SCH_CLS[r.status]||'')+'">'+xe(r.status)+'</span></td><td style="padding:9px 12px;white-space:nowrap"><button onclick="schEditId='+r.id+';schAddingReq=false;inqRender()" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button> <button onclick="if(confirm(\'削除しますか？\')){schReqData=schReqData.filter(function(x){return x.id!=='+r.id+'});schSave();inqRender()}" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button></td></tr>';
+    });
+    html+='</tbody></table></div>';
+  }
+  html+='</div>';
+  document.getElementById('inqp').innerHTML=html;
+  renderFavBtns();
+}
+function inqFormHTML(r){
+  var isNew=!r;
+  var v=r||{date:schToday(),from:'',content:'',response:'',time:'',status:'未着手'};
+  var opts=SCH_ST.map(function(s){return '<option value="'+s+'"'+(v.status===s?' selected':'')+'>'+s+'</option>';}).join('');
+  return '<div style="background:var(--al);border-radius:8px;padding:14px 16px;margin:8px 0">'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end">'+
+    schFld('scrf-date','日付',v.date,'2026/11/30')+schFld('scrf-from','誰から',v.from,'山田さん')+schFld('scrf-content','内容',v.content,'依頼・質問内容')+schFld('scrf-response','対応内容',v.response,'対応済み')+schFld('scrf-time','時間',v.time,'30m')+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">ステータス</div><select id="scrf-status" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px">'+opts+'</select></div>'+
+    '</div><div style="display:flex;gap:8px;margin-top:10px">'+
+    '<button onclick="inqSaveForm('+(isNew?'null':r.id)+')" class="btn" style="font-size:12px;padding:6px 14px">'+(isNew?'追加する':'更新する')+'</button>'+
+    '<button onclick="schAddingReq=false;schEditId=null;inqRender()" class="btn2" style="font-size:12px;padding:6px 12px">キャンセル</button>'+
+    '</div></div>';
+}
+function inqSaveForm(editId){
+  function gv(id){var el=document.getElementById(id);return el?el.value.trim():'';}
+  var content=gv('scrf-content');
+  if(!content){alert('内容を入力してください');return;}
+  var rec={id:editId===null?schReqNextId++:editId,date:gv('scrf-date'),from:gv('scrf-from'),
+    content:content,response:gv('scrf-response'),time:gv('scrf-time'),
+    status:gv('scrf-status')||'未着手',person:schPerson};
+  if(editId===null){schReqData.push(rec);}
+  else{schReqData=schReqData.map(function(r){return r.id===editId?rec:r;});}
+  schAddingReq=false;schEditId=null;schSave();inqRender();
+}
+
+/* ===== TESTFLIGHT ===== */
+var TF_STEPS=[
+['招待メールを受け取る','開発者からTestFlightの招待メールが届きます。本文の「View in TestFlight」をタップしてください。'],
+['TestFlightをインストールする','App Storeから「TestFlight」をインストールしてください。（Appleが提供するテスト用アプリ配布ツールです）'],
+['招待メールをもう一度開く','TestFlightのインストール完了後、招待メールをもう一度開き「View in TestFlight」をタップします。'],
+['招待を受け入れる','TestFlightに表示された内容を確認し、招待を受け入れてください。コードの入力が必要な場合はメール記載のコードを入力します。'],
+['アプリをインストールする','テスト対象アプリの「インストール」ボタンをタップします。インストール完了後、ホーム画面からアプリを起動できます。'],
+['アプリを起動して利用開始','インストールしたアプリを起動して操作・検証してください。不具合・改善点は開発者までご連絡ください。'],
+];
+function renderTestFlight(){
+  document.getElementById('tfp').innerHTML=
+    '<div class="ph"><div><div class="ptw"><button class="btn2" onclick="go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
+    '<div class="pt" style="margin-left:8px">TestFlight テストアプリのインストール手順</div></div>'+
+    '<div class="ps" style="margin-top:4px">開発中のアプリをiPhone・iPadでインストール・テストする手順</div></div></div>'+
+    '<div class="sc"><div class="sh2"><div class="sti">📱 インストール手順（6ステップ）</div><span class="vt">v1.0</span></div>'+
+    TF_STEPS.map(function(s,i){return(
+      '<div style="display:flex;gap:16px;padding:16px 20px;border-bottom:1px solid var(--bd)">'+
+      '<div style="width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;margin-top:1px">'+(i+1)+'</div>'+
+      '<div><div style="font-size:13.5px;font-weight:700;margin-bottom:4px">'+s[0]+'</div>'+
+      '<div style="font-size:13px;color:var(--fm);line-height:1.6">'+s[1]+'</div></div></div>'
+    );}).join('')+
+    '<div style="padding:16px 20px;background:var(--yl);border-top:1px solid #fde68a;font-size:12.5px;color:#92400e">'+
+    '⚠ 招待メールを受け取っただけではアプリは自動インストールされません。TestFlightから「インストール」をタップしてください。新バージョンが公開されたらTestFlightからアップデートしてください。'+
+    '</div></div>';
+}
+
+/* ===== PHONE SETUP ===== */
+var phoneState={},phoneKey='default';
+function phoneSave(){try{localStorage.setItem('it-phone-'+phoneKey,JSON.stringify(phoneState))}catch(e){}}
+function phoneLoad(k){
+  phoneKey=k||'default';
+  try{var s=localStorage.getItem('it-phone-'+phoneKey);phoneState=s?JSON.parse(s):{}}catch(e){phoneState={};}
+}
+function pkId(sno,n){return sno+'-'+n;}
+var SDP=[
+['G','A','事前準備（PCで行う作業）'],
+['A1','Lanscopeライセンスの購入',0,[[1,'wawaで支払申請をする','品名：LANSCOPE クラウドライトA（年払い）/ 単価：3,600円','営業職のみ（他は対象外）']]],
+['A2','PC・モバイル管理表への登録',1,[[1,'管理表「スマホ・appleID管理」を開く','PC、モバイル管理表.xlsx',''],[2,'新規または余りスマホの情報を記入','新規：新行追加 / 余り：情報上書き＋前回使用者記入','余りスマホは先に「初期化手順」実施']]],
+['A3','Apple IDの準備',1,[[1,'Apple IDを決めて管理表に記入','nfudousan51〇〇@icloud.com（〇〇は連番）',''],[2,'パスワードを生成して管理表に記入','強力・8文字・似通った英数字除く・同じ文字2回以上使わない','']]],
+['G','B','iPhoneの初期設定（本体で行う作業）'],
+['B1','起動～初期設定',1,[[1,'言語・地域：日本語 / 日本','',''],[2,'「別のデバイスを使用せずに設定」を選択','',''],[3,'Wi-Fiにつなぐ','SSID：aterm-722f7f-a / PW：47814a1f6ff22a',''],[4,'Touch IDを設定（右手親指）','',''],[5,'パスコード：4桁「5100」','「パスコードオプション」→「4桁の数字コード」→ 5100',''],[6,'「何も転送しない」を選択','アプリとデータを転送の画面',''],[7,'Apple IDを作成する','姓：N / 名：Xテクノロジーズ / 生年月日：2006年1月1日',''],[8,'メールアドレスを設定する','「iCloudメールアドレスを入手」→ A3で決めたIDとPW',''],[9,'位置情報：オン / Pay・Siri：あとで設定','',''],[10,'「さあ、はじめよう！」→「今はしない」','','']]],
+['B2','必須アプリのインストール',1,[[1,'LINE WORKSとGoogleマップをインストール','',''],[2,'営業職のみ：Lanscopeをインストール（手順はB4）','','',1]]],
+['B3','アプリ購入時のパスワード設定',1,[[1,'設定 → アカウント名 → メディアと購入 → パスワード設定','購入時・無料DL：「パスワードを常に要求」','']]],
+['B4','Lanscopeの設定',0,[[1,'インストールガイド「3章」「4章」を実施','1・2・5・6章は無視','営業職のみ（他は対象外）',1],[2,'設定 → iPhone設定の提案 → プロファイルをインストール','「インストール」×3回 → 信頼',''],[3,'Lanscope管理画面で位置情報が確認できるか確認','モニター → スマホ一覧','']]],
+['B5','メールアドレスの設定',1,[[1,'Zenlogicでアカウント登録完了を確認してから実施','',''],[2,'設定 → アプリ → メールアカウントを追加 → その他 → POP','⚠ IMAPではない',''],[3,'受信サーバー：pop.nakayamafudousan.co.jp','ユーザ名：メールアドレス / PW：管理表記載',''],[4,'送信サーバー：mail.nakayamafudousan.co.jp','ユーザ名とPWは同じ',''],[5,'テストメールで送受信確認','',''],[6,'設定 → デフォルトアカウント → nakayamafudousan.co.jp','','']]],
+['B6','2ファクタ認証の設定',1,[[1,'設定 → アカウント名 → サインインとセキュリティ → 2ファクタ認証','',''],[2,'「信頼できる電話番号を追加」→ 村中さんの番号を入力','認証コードを村中さんに確認して入力','']]],
+['B7','スクリーンタイム（制限）の設定',1,[[1,'スクリーンタイムをロック：コード 2129','設定 → スクリーンタイム → 設定をロック',''],[2,'「パスワードを要求」→「必須ではない」に変更','コンテンツとプライバシー → アプリのインストールと購入','必須にするとLINE WORKSを各自アップデートできなくなる'],[3,'インストール等を「許可」に設定','アプリのインストール・購入・削除',''],[4,'マップ・Googleマップの位置情報を「使用中のみ」に設定','プライバシーとセキュリティ → 位置情報サービス',''],[5,'位置情報とアカウントの変更を「許可しない」','コンテンツとプライバシー → プライバシー下部','必ず実施']]],
+['B8','ホーム画面のアイコン配置',1,[[1,'画面下に：電話・Safari・メール・LINE WORKSを配置','','']]],
+['B9','SMS受信設定の確認',1,[[1,'dアカウントにログインしてSMS受信設定を確認','','']]],
+['B10','Safariの設定（wawaをホームに追加）',1,[[1,'wawaをホーム画面から開けるよう設定','https://asp35.wawa.ne.jp/nakayamafudousan/index.html','']]],
+['B11','ソフトウェアアップデート',1,[[1,'設定 → 一般 → ソフトウェアアップデート → 最新版に更新','','']]],
+['B12','マップの起動確認',1,[[1,'マップを起動して位置情報が正しく使えるか確認','','']]],
+['B13','AirDropの解除',1,[[1,'設定 → 一般 → AirDrop → 「受信しない」','','']]],
+['B14','Touch ID/Face IDの機能制限',1,[[1,'スクリーンタイム → 2129 → パスコードの変更 → 「許可しない」','','']]],
+['G','C','仕上げ'],
+['C1','保護シート（ガラスフィルム）を貼る',1,[[1,'保護シートを貼る','','必ず一番最後に行う']]],
+];
+function getPhoneProgress(){
+  var total=0,done=0;
+  SDP.forEach(function(e){if(e[0]==='G')return;e[3].forEach(function(s){total++;var st=phoneState[pkId(e[0],s[0])]||0;if(st===1||st===2)done++;});});
+  return{total:total,done:done};
+}
+function updatePhoneProgress(){
+  var p=getPhoneProgress(),pct=p.total?Math.round(p.done/p.total*100):0;
+  var fill=document.getElementById('php-pfill'),txt=document.getElementById('php-ptext');
+  if(fill)fill.style.width=pct+'%';
+  if(txt)txt.textContent=p.done+' / '+p.total+' 完了 ('+pct+'%)';
+}
+function cyclePhone(sno,n){
+  var id=pkId(sno,n),cur=phoneState[id]||0;
+  phoneState[id]=(cur+1)%3;
+  phoneSave();
+  var L=['未','済','対象外'],C=['','done','skip'];
+  var btn=document.getElementById('phck-'+id);
+  if(btn){btn.textContent=L[phoneState[id]];btn.className='ck-btn'+(C[phoneState[id]]?' '+C[phoneState[id]]:'');}
+  updatePhoneProgress();
+}
+function renderPhoneSetup(){
+  phoneLoad(document.getElementById('ph-pckey')&&document.getElementById('ph-pckey').value||phoneKey);
+  var C=['','done','skip'],L=['未','済','対象外'];
+  var groups=[],curGroup=null;
+  SDP.forEach(function(e){
+    if(e[0]==='G'){curGroup={letter:e[1],title:e[2],steps:[]};groups.push(curGroup);}
+    else if(curGroup){curGroup.steps.push(e);}
+  });
+  var prog=getPhoneProgress(),pct=prog.total?Math.round(prog.done/prog.total*100):0;
+  var html='<div class="ph"><div><div class="ptw">'+
+    '<button class="btn2" onclick="go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
+    '<div class="pt" style="margin-left:8px">スマホ（iPhone）新規セットアップ手順</div></div>'+
+    '<div class="ps" style="margin-top:4px">会社用iPhoneの初期設定チェックリスト</div></div>'+
+    '<button class="btn2" onclick="if(confirm(\'チェック状態をリセットしますか？\')){phoneState={};phoneSave();renderPhoneSetup()}">リセット</button></div>'+
+    '<div class="sp-info"><div class="sp-field"><div class="sp-label">端末管理番号（任意）</div>'+
+    '<input class="sp-input" id="ph-pckey" placeholder="SM-001" value="'+(phoneKey==='default'?'':phoneKey)+'" onchange="phoneLoad(this.value.trim()||\'default\');renderPhoneSetup()"></div>'+
+    '<div style="font-size:12px;color:#92400e">端末ごとに進捗が保存されます</div></div>'+
+    '<div class="sp-prog"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:700">進捗</span>'+
+    '<span id="php-ptext" style="font-size:13px;color:var(--fm)">'+prog.done+' / '+prog.total+' 完了 ('+pct+'%)</span></div>'+
+    '<div class="sp-pbar"><div class="sp-pfill" id="php-pfill" style="width:'+pct+'%"></div></div></div>';
+  groups.forEach(function(g){
+    html+='<div class="sp-grp"><div class="sp-gh"><span class="sp-step">STEP '+g.letter+'</span><span class="sp-gtitle">'+g.title+'</span></div>';
+    g.steps.forEach(function(e){
+      var sno=e[0],title=e[1],allStaff=e[2],subs=e[3];
+      var sdone=subs.filter(function(s){var st=phoneState[pkId(sno,s[0])]||0;return st===1||st===2;}).length;
+      html+='<div class="sp-item"><div class="sp-ih" onclick="document.getElementById(\'phb-'+sno+'\').classList.toggle(\'hidden\')">'+
+        '<span class="sp-ino">'+sno+'</span>'+
+        '<span class="sp-ititle">'+title+'</span>'+
+        '<span class="sp-tgt '+(allStaff?'all':'cond')+'">'+(allStaff?'全員':'条件付き')+'</span>'+
+        '<span class="sp-mini">'+sdone+'/'+subs.length+(sdone===subs.length?' ✓':'')+'</span>'+
+        '<span class="sp-tog">▼</span></div>'+
+        '<div class="sp-ib hidden" id="phb-'+sno+'">';
+      subs.forEach(function(s){
+        var st=phoneState[pkId(sno,s[0])]||0;
+        var isCond=s[4]===1;
+        html+='<div class="sub-row'+(isCond?' cond':'')+'">'+
+          '<button class="ck-btn'+(C[st]?' '+C[st]:'')+'" id="phck-'+pkId(sno,s[0])+'" onclick="cyclePhone(\''+sno+'\',\''+s[0]+'\')">'+L[st]+'</button>'+
+          '<span class="sub-num">'+s[0]+'</span>'+
+          '<div class="sub-body"><div class="sub-task">'+s[1]+'</div>'+
+          (s[2]?'<div class="sub-det">'+s[2]+'</div>':'')+
+          (s[3]?'<div class="sub-note">⚠ '+s[3]+'</div>':'')+
+          (isCond?'<span class="sub-cond">条件付き</span>':'')+
+          '</div></div>';
+      });
+      html+='</div></div>';
+    });
+    html+='</div>';
+  });
+  document.getElementById('php').innerHTML=html;
+}
+
+/* ===== OPS MANUAL ===== */
+var omType='入社時',omState={};
+var OM={
+'入社時':{icon:'👤',items:[
+['メールアドレス・Microsoftアカウントの作成'],
+['PCセットアップ（PCセットアップ手順参照）'],
+['WaWaの入社時稟議対応（携帯番号・PC管理番号を記入）'],
+['スマホセットアップ（スマホ手順参照）','営業職のみ',1],
+['PCへNODEインストール','営業職のみ',1],
+['スマホへNODEインストール','営業職のみ',1],
+]},
+'異動時':{icon:'🔄',items:[
+['旧部署のメールグループ削除'],['新部署のメールグループ追加'],
+['SharePoint：旧部署フォルダ権限削除'],['SharePoint：新部署フォルダ権限追加'],
+['WaWa：日報表示件数変更'],['WaWa：所属部署変更'],['WaWa：所属上司変更'],
+['AiiPo：所属部署変更'],['AiiPo：所属上司変更'],
+['WaWa承認フロー変更','承認フロー変更が必要な場合のみ',1],
+['AiiPo承認フロー変更','承認フロー変更が必要な場合のみ',1],
+]},
+'退職時':{icon:'📤',items:[
+['PCデータ退避'],['スマホデータ退避'],['必要データをハードディスクへ保存'],
+['いえらぶアカウント削除'],['AiiPoアカウント削除'],['メールアドレス削除'],
+['Office365削除','⚠ 必ずデータ移行後に実施（先に削除するとOutlookに接続不可）'],
+['PC初期化'],['スマホ初期化'],
+]},
+'役職変更時':{icon:'⬆',items:[
+['WaWa：利用者設定の役職変更'],['WaWa：承認ルート変更'],
+['管理者DB設定：プロセス追加'],['管理者DB設定：参照制限設定に追加'],
+['AiiPo：ユーザーマスタの役職変更'],
+]},
+'部署名変更時':{icon:'✏',items:[
+['WaWa：部署名が表示されているすべての箇所を変更'],
+]},
+'部署新設時':{icon:'🏢',items:[
+['WaWa：日報の部署枠追加'],['部署共有メールアドレスの作成'],
+['SharePoint：部署フォルダ作成'],['SharePoint：部署権限グループ作成'],['SharePoint：権限設定実施'],
+]},
+'PC入替時':{icon:'💻',items:[
+['新PCセットアップ（PCセットアップ手順参照）'],['必要ソフトインストール'],['メール設定'],
+['Outlookデータ移行'],['デスクトップ移行'],['ドキュメント移行'],['ブラウザお気に入り移行'],['必要データ確認'],
+['メール送受信確認'],['プリンタ接続確認'],['SharePoint同期確認'],['OneDrive同期確認'],
+]},
+};
+function omSave(){try{localStorage.setItem('it-ops',JSON.stringify({type:omType,state:omState}))}catch(e){}}
+function omLoad(){try{var s=localStorage.getItem('it-ops');if(s){var d=JSON.parse(s);omType=d.type&&OM[d.type]?d.type:omType;omState=d.state||{}}}catch(e){}}
+function renderOpsManual(){
+  omLoad();
+  var L=['未','済','対象外'],C=['','done','skip'];
+  var typeKeys=Object.keys(OM);
+  var items=OM[omType].items,icon=OM[omType].icon;
+  var tabHtml=typeKeys.map(function(t){
+    var active=t===omType;
+    return '<button onclick="omType=\''+t+'\';omSave();renderOpsManual()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:7px;border:1.5px solid '+(active?'var(--ac)':'var(--bd)')+';background:'+(active?'var(--ac)':'var(--sf)')+';color:'+(active?'#fff':'var(--fg)')+';font:600 13px sans-serif;cursor:pointer;transition:all .15s">'+OM[t].icon+' '+t+'</button>';
+  }).join('');
+  var listHtml=items.map(function(item,i){
+    var key=omType+'_'+i,st=omState[key]||0;
+    var isCond=item[2]===1;
+    return '<div class="sr">'+
+      '<button class="ck-btn'+(C[st]?' '+C[st]:'')+'" onclick="omState[\''+omType+'_'+i+'\']=((omState[\''+omType+'_'+i+'\']||0)+1)%3;omSave();renderOpsManual()">'+L[st]+'</button>'+
+      '<div class="sc2">'+item[0]+
+      (item[1]?'<div style="font-size:11.5px;color:var(--fm)">'+item[1]+'</div>':'')+
+      '</div>'+(isCond?'<span class="badge gy" style="font-size:10.5px">条件付き</span>':'')+
+      '</div>';
+  }).join('');
+  document.getElementById('omp').innerHTML=
+    '<div class="ph"><div><div class="ptw"><button class="btn2" onclick="go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
+    '<div class="pt" style="margin-left:8px">情報システム課 作業別マニュアル</div></div>'+
+    '<div class="ps" style="margin-top:4px">入社・異動・退職など、作業種別ごとのチェックリスト</div></div>'+
+    '<button class="btn2" onclick="Object.keys(omState).forEach(function(k){if(k.indexOf(omType+\'_\')===0)delete omState[k]});omSave();renderOpsManual()" style="font-size:12px;padding:5px 10px">リセット</button></div>'+
+    '<div class="sc" style="padding:14px 18px"><div style="display:flex;gap:8px;flex-wrap:wrap">'+tabHtml+'</div></div>'+
+    '<div class="sc"><div class="sh2"><div class="sti">'+icon+' '+omType+'の作業チェックリスト</div></div>'+
+    listHtml+'</div>';
+}
+
+ld();lf();renderFavBtns();renderFavNav();
+const h=location.hash.replace('#','');
+go(h&&document.getElementById('view-'+h)?h:'dashboard');
+document.getElementById('pcm').addEventListener('click',function(e){if(e.target===this)closeM()});
+</script>
+
+</body></html>
