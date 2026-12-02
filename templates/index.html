@@ -348,6 +348,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
   </div>
 </div>
 
+<script src="/static/js/api-client.js"></script>
 <script>
 const DK='it-pc',FK='it-fav';
 const DEF=[
@@ -955,41 +956,52 @@ function schSaveForm(editId){
 /* ===== BOARD ===== */
 var boardDate='',boardPerson='花木';
 var boardPersons=['花木','小島'];
-var boardPlanData={},boardPlanNextId=2000;
-var boardTaskData=[],boardTaskNextId=3000;
+var boardPlanData={};
+var boardTaskData=[];
+var boardPersonIdMap={};
 var boardEditPlanId=null,boardEditTaskId=null,boardAddTask=false;
 var boardManagePersons=false,boardEditPersonIdx=-1;
 var boardWeekView=false,boardShowCal=false,boardCalYear=0,boardCalMonth=0;
 var boardDeadlineView=false,boardMeetingReviewOpen=true;
 var boardExportOpen=false;
 
-function boardSave(){
-  try{localStorage.setItem('it-board-plan',JSON.stringify(boardPlanData));}catch(e){}
-  try{localStorage.setItem('it-board-task',JSON.stringify(boardTaskData));}catch(e){}
-  try{localStorage.setItem('it-board-persons',JSON.stringify(boardPersons));}catch(e){}
+function boardSave(){}
+function apiTaskToLocal(t){
+  return {id:t.id,person:t.personName,name:t.name,percent:t.percent,status:t.status,
+    from:t.fromPerson||'',note:t.note||'',
+    dueDate:t.dueDate?t.dueDate.replace(/-/g,'/'):'',priority:t.priority||'なし'};
 }
-function boardCompleteTask(id){
-  boardTaskData=boardTaskData.map(function(t){
-    if(t.id!==id)return t;
-    var isDone=t.status==='完了';
-    return Object.assign({},t,{status:isDone?'進行中':'完了',percent:isDone?50:100});
+async function boardCompleteTask(id){
+  var t=boardTaskData.find(function(t){return t.id===id;});if(!t)return;
+  var isDone=t.status==='完了';
+  var r=await api.board.updateTask(id,{status:isDone?'進行中':'完了',percent:isDone?50:100});
+  boardTaskData=boardTaskData.map(function(x){return x.id===id?apiTaskToLocal(r):x;});
+  boardRender();
+}
+async function boardLoad(){
+  var persons=await api.board.getPersons();
+  boardPersons=persons.map(function(p){return p.name;});
+  boardPersonIdMap={};
+  persons.forEach(function(p){boardPersonIdMap[p.name]=p.id;});
+  if(boardPersons.length===0){
+    for(var nm of ['花木','小島']){
+      var r=await api.board.addPerson(nm);
+      boardPersons.push(r.name);boardPersonIdMap[r.name]=r.id;
+    }
+  }
+  if(boardPersons.indexOf(boardPerson)<0)boardPerson=boardPersons[0];
+  var tasks=await api.board.getTasks();
+  boardTaskData=tasks.map(apiTaskToLocal);
+  var allPlans=await api.board.getPlans();
+  boardPlanData={};
+  allPlans.forEach(function(p){
+    var personName=persons.find(function(x){return x.id===p.personId;});
+    personName=personName?personName.name:'';
+    var dateStr=p.date.replace(/-/g,'/');
+    var dk=personName+'||'+dateStr;
+    if(!boardPlanData[dk])boardPlanData[dk]=[];
+    boardPlanData[dk].push({id:p.id,task:p.taskName,hours:p.hours,done:p.done});
   });
-  boardSave();boardRender();
-}
-function boardLoad(){
-  try{var d=localStorage.getItem('it-board-persons');if(d)boardPersons=JSON.parse(d);}catch(e){}
-  try{var d=localStorage.getItem('it-board-plan');if(d)boardPlanData=JSON.parse(d);}catch(e){}
-  var maxP=1999;Object.keys(boardPlanData).forEach(function(k){boardPlanData[k].forEach(function(i){if(i.id>maxP)maxP=i.id;});});boardPlanNextId=maxP+1;
-  try{var d=localStorage.getItem('it-board-task');if(d){boardTaskData=JSON.parse(d);}else{boardTaskData=boardDefaultTasks();}}catch(e){boardTaskData=boardDefaultTasks();}
-  if(boardTaskData.length>0){var mx=Math.max.apply(null,boardTaskData.map(function(t){return t.id||0;}));boardTaskNextId=mx+1;}
-}
-function boardDefaultTasks(){
-  return [
-    {id:2001,person:'花木',name:'PC棚卸し対応',percent:60,status:'進行中',from:'',note:'',dueDate:'2026/12/15',priority:'高'},
-    {id:2002,person:'花木',name:'情報セキュリティ研修準備',percent:30,status:'未着手',from:'',note:'',dueDate:'2026/12/20',priority:'中'},
-    {id:2003,person:'小島',name:'AiiPo対応',percent:80,status:'進行中',from:'横井さん',note:'改修要望対応中',dueDate:'2026/12/10',priority:'高'},
-    {id:2004,person:'小島',name:'スマホ初期設定マニュアル更新',percent:100,status:'完了',from:'',note:'',dueDate:'',priority:'なし'},
-  ];
 }
 async function boardExportCSV(year,month){
   if(!window.XLSX){
@@ -1035,23 +1047,27 @@ async function boardExportCSV(year,month){
   var a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(url);},1000);
 }
-function renderBoard(){
-  boardLoad();boardDate=schToday();
+async function renderBoard(){
+  await boardLoad();boardDate=schToday();
   boardEditPlanId=null;boardEditTaskId=null;boardAddTask=false;boardManagePersons=false;boardRender();
 }
-function boardAddPerson(){
+async function boardAddPerson(){
   var el=document.getElementById('bmp-name');if(!el)return;
   var name=el.value.trim();if(!name)return;
   if(boardPersons.indexOf(name)>=0){alert('同じ名前の担当者が既に存在します');return;}
-  boardPersons.push(name);boardSave();boardRender();
+  var r=await api.board.addPerson(name);
+  boardPersons.push(r.name);boardPersonIdMap[r.name]=r.id;boardRender();
   setTimeout(function(){var e=document.getElementById('bmp-name');if(e){e.focus();e.value='';}},50);
 }
-function boardSavePerson(i){
+async function boardSavePerson(i){
   var el=document.getElementById('bep-'+i);if(!el)return;
   var newName=el.value.trim();if(!newName)return;
   var oldName=boardPersons[i];
   if(newName===oldName){boardEditPersonIdx=-1;boardRender();return;}
   if(boardPersons.indexOf(newName)>=0){alert('同じ名前の担当者が既に存在します');return;}
+  var pid=boardPersonIdMap[oldName];
+  await api.board.updatePerson(pid,newName);
+  boardPersonIdMap[newName]=pid;delete boardPersonIdMap[oldName];
   boardPersons[i]=newName;
   boardTaskData=boardTaskData.map(function(t){
     var r=Object.assign({},t);
@@ -1067,8 +1083,16 @@ function boardSavePerson(i){
   });
   boardPlanData=newPlan;
   if(boardPerson===oldName)boardPerson=newName;
-  boardEditPersonIdx=-1;
-  boardSave();boardRender();
+  boardEditPersonIdx=-1;boardRender();
+}
+async function boardDeletePerson(i,name){
+  if(boardPersons.length<=1){alert('担当者は最低1人必要です');return;}
+  if(!confirm(name+'を削除してもよいですか？担当タスク・予定も削除されます。'))return;
+  var pid=boardPersonIdMap[name];
+  await api.board.deletePerson(pid);
+  boardPersons.splice(i,1);delete boardPersonIdMap[name];
+  if(boardPerson===name)boardPerson=boardPersons[0];
+  boardRender();
 }
 function boardRender(){
   var allP=boardPersons.concat(['全体']);
@@ -1089,7 +1113,7 @@ function boardRender(){
       return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--bd)">'+
         '<span style="flex:1;font-size:13px">'+xe(p)+'</span>'+
         '<button onclick="boardEditPersonIdx='+i+';boardRender()" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fm);cursor:pointer">編集</button>'+
-        (boardPersons.length>1?'<button onclick="boardPersons.splice('+i+',1);if(boardPerson===\''+xe(p)+'\')boardPerson=boardPersons[0];boardSave();boardRender()" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>':'')+'</div>';
+        (boardPersons.length>1?'<button onclick="boardDeletePerson('+i+',\''+xe(p)+'\')" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>':'')+'</div>';
     }).join('');
     managePanel='<div style="margin:0 18px 12px;padding:12px 14px;background:var(--al);border-radius:8px">'+
       '<div style="font-size:12px;font-weight:700;color:var(--fm);margin-bottom:8px">担当者管理</div>'+pRows+
@@ -1194,15 +1218,18 @@ function boardDailyAllHTML(){
     '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📅</span><strong style="font-size:14px">今日のスケジュール</strong></div>'+dateNav+'</div></div>'+
     '<div style="display:flex;gap:10px;padding:12px 14px;flex-wrap:wrap">'+cols+'</div></div>';
 }
-function boardQuickAddPlan(){
+async function boardQuickAddPlan(){
   var taskEl=document.getElementById('bpf-qtask'),hoursEl=document.getElementById('bpf-qhours');
   if(!taskEl)return;var task=taskEl.value.trim();if(!task)return;
   var hours=Math.round((parseFloat(hoursEl?hoursEl.value:1)||1)*10)/10;
+  var pid=boardPersonIdMap[boardPerson];
+  var apiDate=boardDate.replace(/\//g,'-');
+  var r=await api.board.addPlan({personId:pid,date:apiDate,taskName:task,hours:hours,done:false,sortOrder:0});
   var dk=boardPerson+'||'+boardDate;
   if(!boardPlanData[dk])boardPlanData[dk]=[];
-  boardPlanData[dk].push({id:boardPlanNextId++,task:task,hours:hours,done:false});
-  boardSave();boardRender();
-  setTimeout(function(){var el=document.getElementById('bpf-qtask');if(el)el.focus();},50);
+  boardPlanData[dk].push({id:r.id,task:task,hours:hours,done:false});
+  boardRender();
+  setTimeout(function(){var el=document.getElementById('bpf-qtask');if(el){el.focus();el.value='';}},50);
 }
 function boardPlanFormHTML(item){
   var v=item;
@@ -1214,24 +1241,28 @@ function boardPlanFormHTML(item){
     '<button onclick="boardSavePlan('+item.id+')" class="btn" style="font-size:12px;padding:4px 11px">更新する</button>'+
     '<button onclick="boardEditPlanId=null;boardRender()" class="btn2" style="font-size:12px;padding:4px 9px">キャンセル</button></div></div>';
 }
-function boardSavePlan(editId){
+async function boardSavePlan(editId){
   var taskEl=document.getElementById('bpf-task'),hoursEl=document.getElementById('bpf-hours');
   if(!taskEl)return;var task=taskEl.value.trim();
   if(!task){alert('タスク名を入力してください');return;}
   var hours=Math.round((parseFloat(hoursEl?hoursEl.value:1)||1)*10)/10;
+  await api.board.updatePlan(editId,{taskName:task,hours:hours});
   var dk=boardPerson+'||'+boardDate;if(!boardPlanData[dk])boardPlanData[dk]=[];
   boardPlanData[dk]=boardPlanData[dk].map(function(i){return i.id===editId?{id:editId,task:task,hours:hours,done:i.done}:i;});
-  boardEditPlanId=null;boardSave();boardRender();
+  boardEditPlanId=null;boardRender();
 }
-function boardTogglePlan(id){
+async function boardTogglePlan(id){
   var dk=boardPerson+'||'+boardDate;if(!boardPlanData[dk])return;
-  boardPlanData[dk]=boardPlanData[dk].map(function(i){if(i.id!==id)return i;return {id:i.id,task:i.task,hours:i.hours,done:!i.done};});
-  boardSave();boardRender();
+  var item=boardPlanData[dk].find(function(i){return i.id===id;});if(!item)return;
+  await api.board.updatePlan(id,{done:!item.done});
+  boardPlanData[dk]=boardPlanData[dk].map(function(i){return i.id!==id?i:{id:i.id,task:i.task,hours:i.hours,done:!i.done};});
+  boardRender();
 }
-function boardDeletePlan(id){
+async function boardDeletePlan(id){
+  await api.board.deletePlan(id);
   var dk=boardPerson+'||'+boardDate;if(!boardPlanData[dk])return;
   boardPlanData[dk]=boardPlanData[dk].filter(function(i){return i.id!==id;});
-  boardSave();boardRender();
+  boardRender();
 }
 function boardDateObj(s){var p=s.split('/');return new Date(+p[0],+p[1]-1,+p[2]);}
 function boardDateFmt(d){var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'/'+(m<10?'0':'')+m+'/'+(dd<10?'0':'')+dd;}
@@ -1334,7 +1365,7 @@ function boardTaskHTML(){
       '<span class="badge '+stCls+'" style="font-size:11px">'+xe(t.status)+'</span>'+
       '<span style="font-size:13px;font-weight:700;min-width:36px;text-align:right">'+pct+'%</span>'+
       '<button onclick="boardEditTaskId='+t.id+';boardAddTask=false;boardRender()" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button>'+
-      '<button onclick="boardTaskData=boardTaskData.filter(function(x){return x.id!=='+t.id+'});boardSave();boardRender()" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button></div>'+
+      '<button onclick="boardDeleteTask('+t.id+')" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button></div>'+
       (t.note?'<div style="font-size:11.5px;color:var(--fm);margin-bottom:3px;padding-left:2px">'+xe(t.note)+'</div>':'')+
       '<div style="height:11px;border-radius:5px;background:var(--bd);overflow:hidden">'+
       '<div style="height:100%;width:'+pct+'%;background:'+barColor+';border-radius:5px;transition:width .4s"></div></div></div>';
@@ -1529,7 +1560,7 @@ function boardTaskFormHTML(t){
     '<button onclick="boardAddTask=false;boardEditTaskId=null;boardRender()" class="btn2" style="font-size:12px;padding:5px 10px">キャンセル</button>'+
     '<span style="font-size:11.5px;color:var(--fm)">Escで取り消し</span></div></div>';
 }
-function boardSaveTask(editId){
+async function boardSaveTask(editId){
   function gv(id){var el=document.getElementById(id);return el?el.value.trim():'';}
   var name=gv('btf-name');if(!name){alert('タスク名を入力してください');return;}
   var pctEl=document.getElementById('btf-pct');
@@ -1538,14 +1569,25 @@ function boardSaveTask(editId){
   var status=editId===null?'未着手':(stEl?stEl.value:'未着手');
   var person=gv('btf-person')||boardPerson;
   var dueRaw=gv('btf-due');
-  var dueDate=dueRaw?dueRaw.replace(/-/g,'/'):'';
   var priority=gv('btf-pri')||'なし';
   var note=gv('btf-note');
   var from=editId===null?'':(document.getElementById('btf-from')?gv('btf-from'):'');
-  var rec={id:editId===null?boardTaskNextId++:editId,person:person,name:name,percent:pct,status:status,from:from,note:note,dueDate:dueDate,priority:priority};
-  if(editId===null){boardTaskData.push(rec);}
-  else{boardTaskData=boardTaskData.map(function(t){return t.id===editId?rec:t;});}
-  boardAddTask=false;boardEditTaskId=null;boardSave();boardRender();
+  var pid=boardPersonIdMap[person];
+  var payload={personId:pid,name:name,percent:pct,status:status,fromPerson:from,note:note,
+    dueDate:dueRaw||null,priority:priority};
+  if(editId===null){
+    var r=await api.board.addTask(payload);
+    boardTaskData.push(apiTaskToLocal(r));
+  }else{
+    var r=await api.board.updateTask(editId,payload);
+    boardTaskData=boardTaskData.map(function(t){return t.id===editId?apiTaskToLocal(r):t;});
+  }
+  boardAddTask=false;boardEditTaskId=null;boardRender();
+}
+async function boardDeleteTask(id){
+  await api.board.deleteTask(id);
+  boardTaskData=boardTaskData.filter(function(x){return x.id!==id;});
+  boardRender();
 }
 
 /* ===== MEETING ===== */
