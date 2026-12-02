@@ -16,5 +16,5 @@ jobs:
           key: ${{ secrets.DEPLOY_KEY }}
           script: |
             cd /opt/it-portal
-            git pull origin main
+            git pull origin master
             sudo systemctl restart it-portal

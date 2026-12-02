@@ -109,6 +109,17 @@ def _init_db():
     conn.execute("PRAGMA journal_mode=WAL")
     conn.commit()
     conn.executescript(_DDL)
+    for sql in [
+        "ALTER TABLE inquiries ADD COLUMN category TEXT DEFAULT '依頼系'",
+        "ALTER TABLE inquiries ADD COLUMN subcategory TEXT DEFAULT 'その他依頼'",
+        "ALTER TABLE inquiries ADD COLUMN solution TEXT DEFAULT ''",
+        "ALTER TABLE inquiries ADD COLUMN faq INTEGER DEFAULT 0",
+    ]:
+        try:
+            conn.execute(sql)
+        except Exception:
+            pass
+    conn.commit()
     conn.close()
 
 

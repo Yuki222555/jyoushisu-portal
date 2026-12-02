@@ -1761,55 +1761,116 @@ function meetingSaveDec(meetingId,editId){
 }
 
 /* ===== INQUIRIES ===== */
-function renderInquiries(){
-  schLoad();schReqFilter='全て';schAddingReq=false;schEditId=null;inqRender();
+var inqData=[],inqFilter='全て',inqAdding=false,inqEditId=null,inqTab='list';
+var INQ_CATS={'依頼系':['アカウント発行・変更','PC・機器の設定','ソフトウェアインストール','その他依頼'],'トラブル系':['PC・ハード障害','メール・Teams','Officeアプリ','ネットワーク・VPN','その他トラブル']};
+var INQ_ST_CLS={'未対応':'re','対応中':'or','解決済':'gr'};
+async function renderInquiries(){
+  var rows=await api.inquiries.list();
+  inqData=rows;inqFilter='全て';inqAdding=false;inqEditId=null;inqTab='list';inqRender();
 }
 function inqRender(){
-  var persons=['花木','小島'];
-  var pH=persons.map(function(p){var a=p===schPerson;return '<button onclick="schPerson=\''+p+'\';inqRender()" style="padding:7px 18px;border-radius:7px;border:1.5px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:600 13.5px sans-serif;cursor:pointer;transition:.15s">'+p+'</button>';}).join('');
-  var filters=['全て','未着手','進行中','依頼中','完了'];
-  var fH=filters.map(function(f){var a=f===schReqFilter;return '<button onclick="schReqFilter=\''+f+'\';inqRender()" style="padding:5px 12px;border-radius:20px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:13px sans-serif;cursor:pointer">'+f+'</button>';}).join('');
-  var rows=schReqData.filter(function(r){return r.person===schPerson&&(schReqFilter==='全て'||r.status===schReqFilter);}).sort(function(a,b){return a.date<b.date?1:-1;});
-  var html='<div class="ph"><div><div class="ptw"><div class="pt">問い合わせ・依頼管理</div><button class="fbtn" id="fb-inquiries" onclick="toggleFav(\'inquiries\',\'問い合わせ・依頼管理\')">☆</button></div><div class="ps" style="margin-top:4px">社内からの問い合わせ・依頼の対応状況を管理</div></div><button class="btn" onclick="schAddingReq=!schAddingReq;schEditId=null;inqRender()" style="padding:6px 12px;font-size:13px">＋ 追加</button></div>'+
-    '<div style="display:flex;gap:8px;padding:14px 18px 10px">'+pH+'</div>'+
-    '<div class="sc" style="margin:0 18px 20px"><div class="sh2"><div style="display:flex;gap:6px;flex-wrap:wrap">'+fH+'</div></div>';
-  if(schAddingReq){html+=inqFormHTML(null);}
-  if(rows.length===0){html+='<div style="padding:30px;text-align:center;color:var(--fm);font-size:13px">データがありません</div>';}
+  var filters=['全て','未対応','対応中','解決済'];
+  var fH=filters.map(function(f){var a=f===inqFilter;return '<button onclick="inqFilter=\''+f+'\';inqRender()" style="padding:5px 12px;border-radius:20px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:13px sans-serif;cursor:pointer">'+f+'</button>';}).join('');
+  var tabH=['list','faq'].map(function(t){var label=t==='list'?'📋 一覧':'❓ FAQ';var a=t===inqTab;return '<button onclick="inqTab=\''+t+'\';inqRender()" style="padding:7px 16px;border-bottom:2px solid '+(a?'var(--ac)':'transparent')+';background:none;border-top:none;border-left:none;border-right:none;color:'+(a?'var(--ac)':'var(--fm)')+';font:'+(a?'600':'400')+' 13.5px sans-serif;cursor:pointer">'+label+'</button>';}).join('');
+  var html='<div class="ph"><div><div class="ptw"><div class="pt">問い合わせ・依頼管理</div><button class="fbtn" id="fb-inquiries" onclick="toggleFav(\'inquiries\',\'問い合わせ・依頼管理\')">☆</button></div><div class="ps" style="margin-top:4px">社内からの問い合わせ・依頼の対応状況を管理</div></div>'+(inqTab==='list'?'<button class="btn" onclick="inqAdding=!inqAdding;inqEditId=null;inqRender()" style="padding:6px 12px;font-size:13px">＋ 追加</button>':'')+'</div>';
+  html+='<div style="border-bottom:1px solid var(--bd);padding:0 18px;display:flex;gap:4px">'+tabH+'</div>';
+  if(inqTab==='faq'){html+=inqFaqHTML();}
   else{
-    html+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:var(--hs)"><th style="padding:9px 12px;text-align:left;white-space:nowrap">日付</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">誰から</th><th style="padding:9px 12px;text-align:left">内容</th><th style="padding:9px 12px;text-align:left">対応</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">時間</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">ステータス</th><th style="padding:9px 12px;width:80px"></th></tr></thead><tbody>';
-    rows.forEach(function(r){
-      if(schEditId===r.id){html+='<tr><td colspan="7" style="padding:4px 8px">'+inqFormHTML(r)+'</td></tr>';return;}
-      html+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'"><td style="padding:9px 12px;white-space:nowrap">'+xe(r.date)+'</td><td style="padding:9px 12px;white-space:nowrap">'+xe(r.from)+'</td><td style="padding:9px 12px;max-width:200px">'+xe(r.content)+'</td><td style="padding:9px 12px;max-width:180px;color:var(--fm)">'+xe(r.response)+'</td><td style="padding:9px 12px;white-space:nowrap">'+xe(r.time)+'</td><td style="padding:9px 12px"><span class="badge '+xe(SCH_CLS[r.status]||'')+'">'+xe(r.status)+'</span></td><td style="padding:9px 12px;white-space:nowrap"><button onclick="schEditId='+r.id+';schAddingReq=false;inqRender()" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button> <button onclick="if(confirm(\'削除しますか？\')){schReqData=schReqData.filter(function(x){return x.id!=='+r.id+'});schSave();inqRender()}" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button></td></tr>';
-    });
-    html+='</tbody></table></div>';
+    var shown=inqData.filter(function(r){return inqFilter==='全て'||r.status===inqFilter;}).sort(function(a,b){return a.id<b.id?1:-1;});
+    html+='<div class="sc" style="margin:14px 18px"><div style="display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 8px">'+fH+'</div>';
+    if(inqAdding){html+=inqFormHTML(null);}
+    if(shown.length===0){html+='<div style="padding:30px;text-align:center;color:var(--fm);font-size:13px">データがありません</div>';}
+    else{
+      html+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:var(--hs)"><th style="padding:9px 12px;text-align:left;white-space:nowrap">カテゴリ</th><th style="padding:9px 12px;text-align:left">件名</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">依頼者</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">担当</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">優先度</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">ステータス</th><th style="padding:9px 12px;width:90px"></th></tr></thead><tbody>';
+      shown.forEach(function(r){
+        if(inqEditId===r.id){html+='<tr><td colspan="7" style="padding:4px 8px">'+inqFormHTML(r)+'</td></tr>';return;}
+        var catLabel=xe(r.category||'')+(r.subcategory?'<br><span style="font-size:10.5px;color:var(--fm)">'+xe(r.subcategory)+'</span>':'');
+        var faqBadge=(r.faq&&r.category==='トラブル系')?'<span style="margin-left:4px;font-size:10px;padding:1px 5px;border-radius:3px;background:#fef3c7;color:#92400e">FAQ</span>':'';
+        html+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
+          '<td style="padding:9px 12px;white-space:nowrap;font-size:11.5px">'+catLabel+'</td>'+
+          '<td style="padding:9px 12px;max-width:220px"><span style="font-weight:600">'+xe(r.title)+'</span>'+faqBadge+(r.content?'<br><span style="font-size:11.5px;color:var(--fm)">'+xe(r.content.slice(0,60))+(r.content.length>60?'…':'')+'</span>':'')+'</td>'+
+          '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.requester||'')+'</td>'+
+          '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.assignee||'')+'</td>'+
+          '<td style="padding:9px 12px"><span class="badge '+(r.priority==='高'?'re':r.priority==='低'?'gy':'bl')+'">'+xe(r.priority||'普通')+'</span></td>'+
+          '<td style="padding:9px 12px"><span class="badge '+(INQ_ST_CLS[r.status]||'gy')+'">'+xe(r.status)+'</span></td>'+
+          '<td style="padding:9px 12px;white-space:nowrap"><button onclick="inqEditId='+r.id+';inqAdding=false;inqRender()" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button> '+
+          '<button onclick="inqDelete('+r.id+')" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>'+
+          '</td></tr>';
+      });
+      html+='</tbody></table></div>';
+    }
+    html+='</div>';
   }
-  html+='</div>';
   document.getElementById('inqp').innerHTML=html;
   renderFavBtns();
 }
+function inqFaqHTML(){
+  var faqs=inqData.filter(function(r){return r.faq&&r.status==='解決済'&&r.category==='トラブル系';});
+  if(faqs.length===0){return '<div class="sc" style="margin:14px 18px"><div style="padding:40px;text-align:center;color:var(--fm)">❓<br><br>FAQ候補がまだありません。<br>トラブル対応を「解決済」にしてFAQ候補にチェックを入れると自動で掲載されます。</div></div>';}
+  var groups={};
+  faqs.forEach(function(r){var key=r.subcategory||'その他';if(!groups[key])groups[key]=[];groups[key].push(r);});
+  var html='<div style="padding:14px 18px">';
+  Object.keys(groups).forEach(function(sub){
+    html+='<div class="sc" style="margin-bottom:12px"><div class="sh2"><div class="sti">'+xe(sub)+'</div></div>';
+    groups[sub].forEach(function(r){
+      html+='<div style="padding:14px 18px;border-bottom:1px solid var(--bd)"><div style="font-size:13.5px;font-weight:600;margin-bottom:6px">Q. '+xe(r.title)+'</div>'+(r.content?'<div style="font-size:12.5px;color:var(--fm);margin-bottom:8px">'+xe(r.content)+'</div>':'')+(r.solution?'<div style="background:var(--al);border-radius:6px;padding:10px 14px;font-size:12.5px"><span style="font-weight:600;color:var(--at)">A. </span>'+xe(r.solution)+'</div>':'<div style="font-size:12px;color:var(--fm)">（解決方法未記入）</div>')+'</div>';
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  return html;
+}
 function inqFormHTML(r){
   var isNew=!r;
-  var v=r||{date:schToday(),from:'',content:'',response:'',time:'',status:'未着手'};
-  var opts=SCH_ST.map(function(s){return '<option value="'+s+'"'+(v.status===s?' selected':'')+'>'+s+'</option>';}).join('');
-  return '<div style="background:var(--al);border-radius:8px;padding:14px 16px;margin:8px 0">'+
-    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end">'+
-    schFld('scrf-date','日付',v.date,'2026/11/30')+schFld('scrf-from','誰から',v.from,'山田さん')+schFld('scrf-content','内容',v.content,'依頼・質問内容')+schFld('scrf-response','対応内容',v.response,'対応済み')+schFld('scrf-time','時間',v.time,'30m')+
-    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">ステータス</div><select id="scrf-status" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px">'+opts+'</select></div>'+
-    '</div><div style="display:flex;gap:8px;margin-top:10px">'+
+  var v=r||{title:'',content:'',requester:'',assignee:'',status:'未対応',priority:'普通',notes:'',category:'依頼系',subcategory:'その他依頼',solution:'',faq:false};
+  var catOpts=Object.keys(INQ_CATS).map(function(c){return '<option value="'+c+'"'+(v.category===c?' selected':'')+'>'+c+'</option>';}).join('');
+  var subOpts=(INQ_CATS[v.category||'依頼系']||[]).map(function(s){return '<option value="'+s+'"'+(v.subcategory===s?' selected':'')+'>'+s+'</option>';}).join('');
+  var stOpts=['未対応','対応中','解決済'].map(function(s){return '<option value="'+s+'"'+(v.status===s?' selected':'')+'>'+s+'</option>';}).join('');
+  var prOpts=['低','普通','高'].map(function(p){return '<option value="'+p+'"'+(v.priority===p?' selected':'')+'>'+p+'</option>';}).join('');
+  var isTrouble=v.category==='トラブル系';
+  return '<div style="background:var(--al);border-radius:8px;padding:14px 16px;margin:8px 12px">'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end">'+
+    '<div style="grid-column:1/-1"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">件名<span style="color:var(--re)">*</span></div><input id="inqf-title" class="fi2" value="'+xe(v.title)+'" placeholder="Excelが開けない" style="width:100%;font-size:12.5px;padding:7px 8px;box-sizing:border-box"></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">カテゴリ</div><select id="inqf-cat" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px" onchange="inqUpdateSubcat(this.value)">'+catOpts+'</select></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">サブカテゴリ</div><select id="inqf-sub" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px">'+subOpts+'</select></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">依頼者</div><input id="inqf-req" class="fi2" value="'+xe(v.requester)+'" placeholder="山田さん" style="width:100%;font-size:12.5px;padding:7px 8px;box-sizing:border-box"></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">担当</div><input id="inqf-asgn" class="fi2" value="'+xe(v.assignee)+'" placeholder="花木" style="width:100%;font-size:12.5px;padding:7px 8px;box-sizing:border-box"></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">優先度</div><select id="inqf-pri" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px">'+prOpts+'</select></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">ステータス</div><select id="inqf-st" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px">'+stOpts+'</select></div>'+
+    '</div>'+
+    '<div style="margin-top:8px"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">内容（詳細）</div><textarea id="inqf-cont" class="fi2" placeholder="詳細内容" style="width:100%;font-size:12.5px;padding:7px 8px;min-height:60px;resize:vertical;box-sizing:border-box">'+xe(v.content)+'</textarea></div>'+
+    '<div id="inqf-sol-wrap" style="margin-top:8px'+(isTrouble?'':';display:none')+'"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">解決方法</div><textarea id="inqf-sol" class="fi2" placeholder="どのように解決したか記載してください" style="width:100%;font-size:12.5px;padding:7px 8px;min-height:60px;resize:vertical;box-sizing:border-box">'+xe(v.solution||'')+'</textarea></div>'+
+    '<div style="display:flex;align-items:center;gap:16px;margin-top:10px">'+
     '<button onclick="inqSaveForm('+(isNew?'null':r.id)+')" class="btn" style="font-size:12px;padding:6px 14px">'+(isNew?'追加する':'更新する')+'</button>'+
-    '<button onclick="schAddingReq=false;schEditId=null;inqRender()" class="btn2" style="font-size:12px;padding:6px 12px">キャンセル</button>'+
+    '<button onclick="inqAdding=false;inqEditId=null;inqRender()" class="btn2" style="font-size:12px;padding:6px 12px">キャンセル</button>'+
+    '<div id="inqf-faq-wrap" style="display:'+(isTrouble?'flex':'none')+';align-items:center;gap:5px;font-size:12.5px"><input type="checkbox" id="inqf-faq"'+(v.faq?' checked':'')+' style="cursor:pointer"><label for="inqf-faq" style="cursor:pointer">FAQ候補にする</label></div>'+
     '</div></div>';
 }
-function inqSaveForm(editId){
+function inqUpdateSubcat(cat){
+  var sub=document.getElementById('inqf-sub');
+  var solWrap=document.getElementById('inqf-sol-wrap');
+  var faqWrap=document.getElementById('inqf-faq-wrap');
+  if(sub){sub.innerHTML=(INQ_CATS[cat]||[]).map(function(s){return '<option>'+s+'</option>';}).join('');}
+  var isTrouble=cat==='トラブル系';
+  if(solWrap)solWrap.style.display=isTrouble?'':'none';
+  if(faqWrap)faqWrap.style.display=isTrouble?'flex':'none';
+}
+async function inqSaveForm(editId){
   function gv(id){var el=document.getElementById(id);return el?el.value.trim():'';}
-  var content=gv('scrf-content');
-  if(!content){alert('内容を入力してください');return;}
-  var rec={id:editId===null?schReqNextId++:editId,date:gv('scrf-date'),from:gv('scrf-from'),
-    content:content,response:gv('scrf-response'),time:gv('scrf-time'),
-    status:gv('scrf-status')||'未着手',person:schPerson};
-  if(editId===null){schReqData.push(rec);}
-  else{schReqData=schReqData.map(function(r){return r.id===editId?rec:r;});}
-  schAddingReq=false;schEditId=null;schSave();inqRender();
+  var title=gv('inqf-title');
+  if(!title){alert('件名を入力してください');return;}
+  var faqEl=document.getElementById('inqf-faq');
+  var data={title:title,content:gv('inqf-cont'),requester:gv('inqf-req'),assignee:gv('inqf-asgn'),status:gv('inqf-st')||'未対応',priority:gv('inqf-pri')||'普通',category:gv('inqf-cat')||'依頼系',subcategory:gv('inqf-sub'),solution:gv('inqf-sol'),faq:(faqEl&&faqEl.checked)?1:0,notes:''};
+  try{
+    if(editId===null){var r=await api.inquiries.add(data);inqData.unshift(r);}
+    else{var r=await api.inquiries.update(editId,data);inqData=inqData.map(function(x){return x.id===editId?r:x;});}
+    inqAdding=false;inqEditId=null;inqRender();
+  }catch(e){alert('保存に失敗しました: '+e.message);}
+}
+async function inqDelete(id){
+  if(!confirm('削除しますか？'))return;
+  try{await api.inquiries.remove(id);inqData=inqData.filter(function(x){return x.id!==id;});inqRender();}
+  catch(e){alert('削除に失敗しました');}
 }
 
 /* ===== TESTFLIGHT ===== */

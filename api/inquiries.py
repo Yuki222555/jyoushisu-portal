@@ -5,7 +5,9 @@ inquiries_bp = Blueprint("inquiries", __name__)
 
 _COLS = {
     "title": "title", "content": "content", "requester": "requester",
-    "assignee": "assignee", "status": "status", "priority": "priority", "notes": "notes",
+    "assignee": "assignee", "status": "status", "priority": "priority",
+    "notes": "notes", "category": "category", "subcategory": "subcategory",
+    "solution": "solution", "faq": "faq",
 }
 
 
@@ -15,6 +17,10 @@ def _inq(row):
         "id": d["id"], "title": d["title"], "content": d["content"],
         "requester": d["requester"], "assignee": d["assignee"],
         "status": d["status"], "priority": d["priority"], "notes": d["notes"],
+        "category": d.get("category", "依頼系"),
+        "subcategory": d.get("subcategory", ""),
+        "solution": d.get("solution", ""),
+        "faq": bool(d.get("faq", 0)),
         "createdAt": d["created_at"], "updatedAt": d["updated_at"],
         "resolvedAt": d["resolved_at"] or None,
     }
@@ -26,10 +32,10 @@ def get_inquiries():
     with get_conn() as conn:
         if status:
             rows = conn.execute(
-                "SELECT * FROM inquiry WHERE status=? ORDER BY id DESC", (status,)
+                "SELECT * FROM inquiries WHERE status=? ORDER BY id DESC", (status,)
             ).fetchall()
         else:
-            rows = conn.execute("SELECT * FROM inquiry ORDER BY id DESC").fetchall()
+            rows = conn.execute("SELECT * FROM inquiries ORDER BY id DESC").fetchall()
     return jsonify([_inq(r) for r in rows])
 
 
@@ -41,13 +47,16 @@ def add_inquiry():
         return jsonify(error="title is required"), 400
     with get_conn() as conn:
         cur = conn.execute(
-            "INSERT INTO inquiry (title, content, requester, assignee, status, priority, notes)"
-            " VALUES (?,?,?,?,?,?,?)",
+            "INSERT INTO inquiries (title, content, requester, assignee, status, priority,"
+            " notes, category, subcategory, solution, faq)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (title, data.get("content", ""), data.get("requester", ""),
              data.get("assignee", ""), data.get("status", "未対応"),
-             data.get("priority", "普通"), data.get("notes", ""))
+             data.get("priority", "普通"), data.get("notes", ""),
+             data.get("category", "依頼系"), data.get("subcategory", "その他依頼"),
+             data.get("solution", ""), int(data.get("faq", 0)))
         )
-        row = conn.execute("SELECT * FROM inquiry WHERE id=?", (cur.lastrowid,)).fetchone()
+        row = conn.execute("SELECT * FROM inquiries WHERE id=?", (cur.lastrowid,)).fetchone()
     return jsonify(_inq(row)), 201
 
 
@@ -57,6 +66,8 @@ def update_inquiry(iid):
     updates = {k: v for k, v in data.items() if k in _COLS}
     if not updates:
         return jsonify(error="no updatable fields"), 400
+    if "faq" in updates:
+        updates["faq"] = int(updates["faq"])
     sets = ", ".join(f"{_COLS[k]}=?" for k in updates)
     new_status = updates.get("status") or data.get("status")
     if new_status == "解決済":
@@ -66,9 +77,9 @@ def update_inquiry(iid):
     vals = list(updates.values()) + [iid]
     with get_conn() as conn:
         conn.execute(
-            f'UPDATE inquiry SET {sets}, updated_at=datetime("now","localtime") WHERE id=?', vals
+            f'UPDATE inquiries SET {sets}, updated_at=datetime("now","localtime") WHERE id=?', vals
         )
-        row = conn.execute("SELECT * FROM inquiry WHERE id=?", (iid,)).fetchone()
+        row = conn.execute("SELECT * FROM inquiries WHERE id=?", (iid,)).fetchone()
     if not row:
         return jsonify(error="not found"), 404
     return jsonify(_inq(row))
@@ -77,5 +88,5 @@ def update_inquiry(iid):
 @inquiries_bp.delete("/<int:iid>")
 def delete_inquiry(iid):
     with get_conn() as conn:
-        conn.execute("DELETE FROM inquiry WHERE id=?", (iid,))
+        conn.execute("DELETE FROM inquiries WHERE id=?", (iid,))
     return "", 204
