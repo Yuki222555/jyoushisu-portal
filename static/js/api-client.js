@@ -1,0 +1,90 @@
+/**
+ * IT Portal API クライアント
+ * localStorage → サーバーAPI 移行用ヘルパー
+ *
+ * 使い方:
+ *   const tasks = await api.board.getTasks();
+ *   const task  = await api.board.addTask({personId:1, name:"〇〇対応", status:"未着手"});
+ *   await api.board.updateTask(task.id, {percent:50});
+ *   await api.board.deleteTask(task.id);
+ */
+
+const api = (() => {
+  async function request(method, path, body) {
+    const opts = {
+      method,
+      headers: { "Content-Type": "application/json" },
+    };
+    if (body !== undefined) opts.body = JSON.stringify(body);
+    const res = await fetch(path, opts);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: res.statusText }));
+      throw Object.assign(new Error(err.error || res.statusText), { status: res.status });
+    }
+    if (res.status === 204) return null;
+    return res.json();
+  }
+
+  const get  = (path)        => request("GET",    path);
+  const post = (path, body)  => request("POST",   path, body);
+  const put  = (path, body)  => request("PUT",    path, body);
+  const del  = (path)        => request("DELETE", path);
+
+  // ── チームボード ──────────────────────────────────────────────────────
+  const board = {
+    getPersons:   ()            => get("/api/board/persons"),
+    addPerson:    (name)        => post("/api/board/persons", { name }),
+    updatePerson: (id, name)    => put(`/api/board/persons/${id}`, { name }),
+    deletePerson: (id)          => del(`/api/board/persons/${id}`),
+
+    getTasks:     (personId)    => get(`/api/board/tasks${personId ? "?personId="+personId : ""}`),
+    addTask:      (data)        => post("/api/board/tasks", data),
+    updateTask:   (id, data)    => put(`/api/board/tasks/${id}`, data),
+    deleteTask:   (id)          => del(`/api/board/tasks/${id}`),
+
+    getPlans:     (personId, date) => get(
+      `/api/board/plans?${personId?"personId="+personId:""}${date?"&date="+date:""}`
+    ),
+    addPlan:      (data)        => post("/api/board/plans", data),
+    updatePlan:   (id, data)    => put(`/api/board/plans/${id}`, data),
+    deletePlan:   (id)          => del(`/api/board/plans/${id}`),
+  };
+
+  // ── PC機器台帳 ────────────────────────────────────────────────────────
+  const devices = {
+    list:          ()            => get("/api/devices"),
+    get:           (id)          => get(`/api/devices/${id}`),
+    add:           (data)        => post("/api/devices", data),
+    update:        (id, data)    => put(`/api/devices/${id}`, data),
+    remove:        (id)          => del(`/api/devices/${id}`),
+    addCheck:      (did, data)   => post(`/api/devices/${did}/checklist`, data),
+    updateCheck:   (did, cid, d) => put(`/api/devices/${did}/checklist/${cid}`, d),
+    deleteCheck:   (did, cid)    => del(`/api/devices/${did}/checklist/${cid}`),
+  };
+
+  // ── 問い合わせ ────────────────────────────────────────────────────────
+  const inquiries = {
+    list:   (status) => get(`/api/inquiries${status?"?status="+status:""}`),
+    add:    (data)   => post("/api/inquiries", data),
+    update: (id, d)  => put(`/api/inquiries/${id}`, d),
+    remove: (id)     => del(`/api/inquiries/${id}`),
+  };
+
+  // ── 議事録 ────────────────────────────────────────────────────────────
+  const meetings = {
+    list:   ()       => get("/api/meetings"),
+    add:    (data)   => post("/api/meetings", data),
+    update: (id, d)  => put(`/api/meetings/${id}`, d),
+    remove: (id)     => del(`/api/meetings/${id}`),
+  };
+
+  // ── スマホ管理 ────────────────────────────────────────────────────────
+  const smartphones = {
+    list:   ()       => get("/api/smartphones"),
+    add:    (data)   => post("/api/smartphones", data),
+    update: (id, d)  => put(`/api/smartphones/${id}`, d),
+    remove: (id)     => del(`/api/smartphones/${id}`),
+  };
+
+  return { board, devices, inquiries, meetings, smartphones };
+})();
