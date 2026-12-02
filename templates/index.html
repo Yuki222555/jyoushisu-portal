@@ -971,7 +971,7 @@ var boardPlanData={};
 var boardTaskData=[];
 var boardPersonIdMap={};
 var boardEditPlanId=null,boardEditTaskId=null,boardAddTask=false;
-var boardTaskStatusFilter='全て',boardTaskPriFilter='全て',boardTaskSearch='';
+var boardTaskStatusFilter='全て',boardTaskPriFilter='全て',boardTaskSearch='',boardSearchComposing=false;
 var boardManagePersons=false,boardEditPersonIdx=-1;
 var boardWeekView=false,boardShowCal=false,boardCalYear=0,boardCalMonth=0;
 var boardDeadlineView=false,boardMeetingReviewOpen=true;
@@ -1111,6 +1111,7 @@ async function boardDeletePerson(i,name){
   boardRender();
 }
 function boardTaskSearchInput(el){
+  if(boardSearchComposing)return;
   boardTaskSearch=el.value;
   var cp=el.selectionStart;
   boardRender();
@@ -1410,7 +1411,7 @@ function boardTaskHTML(){
     '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:var(--fm);min-width:44px">優先度:</span>'+prBtns+'</div>'+
     '<div style="display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:5px 10px">'+
     '<span style="font-size:13px;color:var(--fl)">🔍</span>'+
-    '<input id="bts-input" type="text" value="'+xe(boardTaskSearch)+'" placeholder="タスク名・メモで検索…" oninput="boardTaskSearchInput(this)" style="flex:1;font-size:12.5px;border:none;background:none;color:var(--fg);outline:none">'+
+    '<input id="bts-input" type="text" value="'+xe(boardTaskSearch)+'" placeholder="タスク名・メモで検索…" oninput="boardTaskSearchInput(this)" oncompositionstart="boardSearchComposing=true" oncompositionend="boardSearchComposing=false;boardTaskSearch=this.value;boardRender();var e=document.getElementById(\'bts-input\');if(e)e.focus()" style="flex:1;font-size:12.5px;border:none;background:none;color:var(--fg);outline:none">'+
     (boardTaskSearch?'<button type="button" onclick="boardTaskSearch=\'\';boardRender()" style="font-size:12px;color:var(--fm);border:none;background:none;cursor:pointer;padding:0 2px" title="検索クリア">✕</button>':'')+
     '</div></div>';
   var countLabel=filtered.length<myTasks.length?' <span style="font-size:11.5px;color:var(--fm)">('+filtered.length+'/'+myTasks.length+'件)</span>':'';
@@ -1481,7 +1482,7 @@ function boardTaskAllHTML(){
     '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:var(--fm);min-width:44px">優先度:</span>'+prBtnsA+'</div>'+
     '<div style="display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:5px 10px">'+
     '<span style="font-size:13px;color:var(--fl)">🔍</span>'+
-    '<input id="bts-input" type="text" value="'+xe(boardTaskSearch)+'" placeholder="タスク名・メモで検索…" oninput="boardTaskSearchInput(this)" style="flex:1;font-size:12.5px;border:none;background:none;color:var(--fg);outline:none">'+
+    '<input id="bts-input" type="text" value="'+xe(boardTaskSearch)+'" placeholder="タスク名・メモで検索…" oninput="boardTaskSearchInput(this)" oncompositionstart="boardSearchComposing=true" oncompositionend="boardSearchComposing=false;boardTaskSearch=this.value;boardRender();var e=document.getElementById(\'bts-input\');if(e)e.focus()" style="flex:1;font-size:12.5px;border:none;background:none;color:var(--fg);outline:none">'+
     (boardTaskSearch?'<button type="button" onclick="boardTaskSearch=\'\';boardRender()" style="font-size:12px;color:var(--fm);border:none;background:none;cursor:pointer;padding:0 2px" title="検索クリア">✕</button>':'')+
     '</div></div>';
   var countLabelA=total<totalAll?' <span style="font-size:11.5px;color:var(--fm)">('+total+'/'+totalAll+'件)</span>':'';
