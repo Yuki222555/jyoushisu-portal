@@ -35,6 +35,7 @@ const api = (() => {
     getPersons:   ()            => get("/api/board/persons"),
     addPerson:    (name)        => post("/api/board/persons", { name }),
     updatePerson: (id, name)    => put(`/api/board/persons/${id}`, { name }),
+    updatePersonOrder: (id, sortOrder) => put(`/api/board/persons/${id}`, { sortOrder }),
     deletePerson: (id)          => del(`/api/board/persons/${id}`),
 
     getTasks:     (personId)    => get(`/api/board/tasks${personId ? "?personId="+personId : ""}`),

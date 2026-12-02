@@ -73,10 +73,14 @@ def add_person():
 def update_person(pid):
     data = request.get_json(force=True) or {}
     name = data.get("name", "").strip()
-    if not name:
-        return jsonify(error="name is required"), 400
+    sort_order = data.get("sortOrder")
+    if not name and sort_order is None:
+        return jsonify(error="name or sortOrder is required"), 400
     with get_conn() as conn:
-        conn.execute("UPDATE board_persons SET name=? WHERE id=?", (name, pid))
+        if name:
+            conn.execute("UPDATE board_persons SET name=? WHERE id=?", (name, pid))
+        if sort_order is not None:
+            conn.execute("UPDATE board_persons SET sort_order=? WHERE id=?", (sort_order, pid))
         row = conn.execute("SELECT * FROM board_persons WHERE id=?", (pid,)).fetchone()
     if not row:
         return jsonify(error="not found"), 404

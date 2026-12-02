@@ -1010,8 +1010,6 @@ async function boardExportCSV(year,month){
       document.head.appendChild(s);
     });
   }
-  var dls=await window.claude.use('downloads');
-  if(!dls){alert('ダウンロード機能が利用できません');return;}
   var ymStr=year+'-'+String(month).padStart(2,'0');
   var daysInMonth=new Date(year,month,0).getDate();
   var wb=XLSX.utils.book_new();
@@ -1037,10 +1035,6 @@ async function boardExportCSV(year,month){
   var wbout=XLSX.write(wb,{bookType:'xlsx',type:'array'});
   var blob=new Blob([wbout],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   var filename=ymStr+'_チームボード.xlsx';
-  if(window.claude&&window.claude.use){
-    var dls=await window.claude.use('downloads');
-    if(dls){try{await dls.save({filename:filename,data:blob});}catch(e){if(e&&e.code!=='declined')console.error('download error:',e);}return;}
-  }
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(url);},1000);
@@ -1083,6 +1077,16 @@ async function boardSavePerson(i){
   if(boardPerson===oldName)boardPerson=newName;
   boardEditPersonIdx=-1;boardRender();
 }
+async function boardMovePerson(i,dir){
+  var j=i+dir;
+  if(j<0||j>=boardPersons.length)return;
+  var tmp=boardPersons[i];boardPersons[i]=boardPersons[j];boardPersons[j]=tmp;
+  var updates=boardPersons.map(function(name,idx){
+    return api.board.updatePersonOrder(boardPersonIdMap[name],idx*10);
+  });
+  await Promise.all(updates);
+  boardRender();
+}
 async function boardDeletePerson(i,name){
   if(boardPersons.length<=1){alert('担当者は最低1人必要です');return;}
   if(!confirm(name+'を削除してもよいですか？担当タスク・予定も削除されます。'))return;
@@ -1110,6 +1114,8 @@ function boardRender(){
       }
       return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--bd)">'+
         '<span style="flex:1;font-size:13px">'+xe(p)+'</span>'+
+        (i>0?'<button onclick="boardMovePerson('+i+',-1)" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fm);cursor:pointer" title="上へ">↑</button>':'')+
+        (i<boardPersons.length-1?'<button onclick="boardMovePerson('+i+',1)" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fm);cursor:pointer" title="下へ">↓</button>':'')+
         '<button onclick="boardEditPersonIdx='+i+';boardRender()" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fm);cursor:pointer">編集</button>'+
         (boardPersons.length>1?'<button onclick="boardDeletePerson('+i+',\''+xe(p)+'\')" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>':'')+'</div>';
     }).join('');
