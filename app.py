@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sqlite3
 from flask import Flask, render_template, jsonify
 from db import DB_PATH
@@ -100,6 +100,34 @@ CREATE TABLE IF NOT EXISTS meeting_notes (
     created_at TEXT DEFAULT (datetime('now','localtime')),
     updated_at TEXT DEFAULT (datetime('now','localtime'))
 );
+CREATE TABLE IF NOT EXISTS kb_columns (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    color TEXT DEFAULT '#6b7280',
+    sort_order INTEGER DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS kb_tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    column_id INTEGER REFERENCES kb_columns(id) ON DELETE SET NULL,
+    title TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    assignee TEXT DEFAULT '',
+    due_date TEXT DEFAULT '',
+    label_text TEXT DEFAULT '',
+    label_color TEXT DEFAULT '',
+    cover_color TEXT DEFAULT '',
+    archived INTEGER DEFAULT 0,
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS kb_comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL REFERENCES kb_tasks(id) ON DELETE CASCADE,
+    author TEXT DEFAULT '',
+    content TEXT NOT NULL,
+    created_at TEXT DEFAULT (datetime('now','localtime'))
+);
 CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -143,11 +171,19 @@ def _init_db():
         "ALTER TABLE inquiries ADD COLUMN subcategory TEXT DEFAULT 'その他依頼'",
         "ALTER TABLE inquiries ADD COLUMN solution TEXT DEFAULT ''",
         "ALTER TABLE inquiries ADD COLUMN faq INTEGER DEFAULT 0",
+        "ALTER TABLE project_tasks ADD COLUMN tags TEXT DEFAULT ''",
     ]:
         try:
             conn.execute(sql)
         except Exception:
             pass
+    # Seed default kanban columns if empty
+    if not conn.execute("SELECT 1 FROM kb_columns LIMIT 1").fetchone():
+        defaults = [('未着手', '#6b7280', 0), ('進行中', '#1878c8', 10),
+                    ('依頼中', '#c97010', 20), ('保留', '#9a7200', 30), ('完了', '#1a9444', 40)]
+        for name, color, order in defaults:
+            conn.execute("INSERT INTO kb_columns (name, color, sort_order) VALUES (?,?,?)",
+                         (name, color, order))
     conn.commit()
     conn.close()
 
@@ -163,6 +199,7 @@ def create_app():
     from api.meetings import meetings_bp
     from api.smartphones import smartphones_bp
     from api.projects import projects_bp
+    from api.kanban import kanban_bp
 
     app.register_blueprint(board_bp,       url_prefix="/api/board")
     app.register_blueprint(devices_bp,     url_prefix="/api/devices")
@@ -170,6 +207,7 @@ def create_app():
     app.register_blueprint(meetings_bp,    url_prefix="/api/meetings")
     app.register_blueprint(smartphones_bp, url_prefix="/api/smartphones")
     app.register_blueprint(projects_bp,    url_prefix="/api/projects")
+    app.register_blueprint(kanban_bp,      url_prefix="/api/kb")
 
     @app.errorhandler(400)
     def bad_request(e):

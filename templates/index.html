@@ -1,4 +1,4 @@
-﻿<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>情報システムポータル</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
@@ -279,6 +279,99 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .pj-myname input:focus{border-color:var(--ac)}
 .pj-empty{text-align:center;padding:36px 20px;color:var(--fm);font-size:13px}
 @media(max-width:768px){.pj-cards{grid-template-columns:1fr}.pj-col{flex:0 0 220px}.pj-list-row{grid-template-columns:28px 1fr 80px 70px}}
+/* ── タスクボード (kanban) ───────────────────────── */
+.kb-layout{display:flex;height:100%;overflow:hidden}
+.kb-inbox{width:280px;min-width:280px;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:14px}
+.kb-inbox-title{font-size:14px;font-weight:700;color:var(--fg);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--bd)}
+.kb-inbox-add{display:flex;gap:6px;margin-bottom:10px}
+.kb-inbox-add input{flex:1;border:1.5px solid var(--bd);border-radius:7px;padding:6px 10px;font:inherit;font-size:13px;color:var(--fg);background:var(--bg);outline:none}
+.kb-inbox-add input:focus{border-color:var(--ac)}
+.kb-inbox-add button{padding:6px 12px;background:var(--ac);color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
+.kb-inbox-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.kb-inbox-item{background:var(--bg);border:1.5px solid var(--bd);border-radius:8px;padding:9px 11px;cursor:grab;font-size:13px;color:var(--fg);line-height:1.4;transition:.12s;position:relative}
+.kb-inbox-item:hover{border-color:var(--ac);box-shadow:var(--sh)}
+.kb-inbox-item.drag-src{opacity:.45;border-style:dashed}
+.kb-inbox-drop-hint{height:36px;border:2px dashed var(--ac);border-radius:8px;background:var(--al);flex-shrink:0}
+.kb-board{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;gap:12px;padding:14px;align-items:flex-start}
+.kb-col{flex:0 0 240px;background:var(--sf2);border-radius:10px;border:1px solid var(--bd);display:flex;flex-direction:column;max-height:calc(100vh - 90px)}
+.kb-col-head{display:flex;align-items:center;gap:7px;padding:10px 12px 8px;border-bottom:1px solid var(--bd)}
+.kb-col-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;cursor:pointer}
+.kb-col-name{flex:1;font-size:13px;font-weight:700;color:var(--fg);cursor:text;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-col-name-input{flex:1;border:none;border-bottom:1.5px solid var(--ac);background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--fg);outline:none;padding:1px 2px}
+.kb-col-add-btn{padding:0 5px;background:none;border:none;cursor:pointer;color:var(--fm);font-size:16px;line-height:1}
+.kb-col-add-btn:hover{color:var(--ac)}
+.kb-col-del-btn{padding:0 4px;background:none;border:none;cursor:pointer;color:var(--fl);font-size:13px;line-height:1;opacity:.6}
+.kb-col-del-btn:hover{opacity:1;color:var(--re)}
+.kb-col-cards{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.kb-card{background:var(--sf);border-radius:8px;border:1.5px solid var(--bd);cursor:pointer;transition:.12s;overflow:hidden;position:relative}
+.kb-card:hover{border-color:var(--ac);box-shadow:var(--sh)}
+.kb-card.drag-src{opacity:.45;border-style:dashed}
+.kb-card-cover{height:36px;background:#ccc}
+.kb-card-body{padding:9px 10px 8px}
+.kb-card-label{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:600;margin-bottom:5px}
+.kb-card-title{font-size:13px;font-weight:600;color:var(--fg);line-height:1.4;margin-bottom:6px}
+.kb-card-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.kb-card-assignee{width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.kb-card-due{font-size:11px;color:var(--fm)}
+.kb-drop-zone{min-height:40px;border:2px dashed var(--bd);border-radius:8px;background:var(--al);display:none}
+.kb-drop-zone.active{display:block}
+.kb-col-add-card{padding:6px 10px;margin:6px;background:none;border:1.5px dashed var(--bd);border-radius:8px;cursor:pointer;font:inherit;font-size:12.5px;color:var(--fm);text-align:left;transition:.12s}
+.kb-col-add-card:hover{border-color:var(--ac);color:var(--ac);background:var(--al)}
+.kb-add-col-btn{flex:0 0 220px;background:var(--sf);border:1.5px dashed var(--bd);border-radius:10px;padding:12px;cursor:pointer;font:inherit;font-size:13px;color:var(--fm);display:flex;align-items:center;gap:7px;transition:.12s;height:46px;align-self:flex-start}
+.kb-add-col-btn:hover{border-color:var(--ac);color:var(--ac);background:var(--al)}
+/* context menu */
+.kb-ctx{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);padding:5px 0;z-index:900;min-width:170px}
+.kb-ctx-item{padding:8px 16px;cursor:pointer;font-size:13px;color:var(--fg);display:flex;align-items:center;gap:9px;transition:.1s}
+.kb-ctx-item:hover{background:var(--al);color:var(--ac)}
+.kb-ctx-sep{height:1px;background:var(--bd);margin:4px 0}
+/* modal */
+.kb-mo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:30px 16px}
+.kb-mo-box{background:var(--sf);border-radius:12px;width:720px;max-width:100%;max-height:calc(100vh - 60px);display:flex;overflow:hidden;box-shadow:var(--shl)}
+.kb-mo-left{flex:1;padding:22px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.kb-mo-right{width:240px;border-left:1px solid var(--bd);padding:16px;overflow-y:auto;background:var(--sf2);display:flex;flex-direction:column;gap:12px}
+.kb-mo-close{position:absolute;top:14px;right:16px;background:none;border:none;cursor:pointer;font-size:20px;color:var(--fm);line-height:1}
+.kb-mo-title-wrap{position:relative}
+.kb-mo-title{font-size:17px;font-weight:700;color:var(--fg);border:none;background:transparent;font:inherit;font-size:17px;font-weight:700;width:100%;outline:none;padding:4px 6px;border-radius:6px;border:1.5px solid transparent}
+.kb-mo-title:hover,.kb-mo-title:focus{border-color:var(--ac);background:var(--bg)}
+.kb-mo-actions{display:flex;flex-wrap:wrap;gap:7px}
+.kb-mo-act-btn{padding:6px 13px;background:var(--bg);border:1.5px solid var(--bd);border-radius:7px;cursor:pointer;font:inherit;font-size:12.5px;color:var(--fg);display:flex;align-items:center;gap:5px;transition:.12s}
+.kb-mo-act-btn:hover{border-color:var(--ac);color:var(--ac);background:var(--al)}
+.kb-mo-label-preview{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer}
+.kb-mo-sec{font-size:12px;font-weight:700;color:var(--fm);letter-spacing:.05em;text-transform:uppercase}
+.kb-mo-desc{border:1.5px solid var(--bd);border-radius:8px;padding:9px 11px;font:inherit;font-size:13px;color:var(--fg);background:var(--bg);resize:vertical;min-height:70px;width:100%;outline:none}
+.kb-mo-desc:focus{border-color:var(--ac)}
+.kb-mo-side-label{font-size:11.5px;font-weight:700;color:var(--fm);margin-bottom:4px}
+.kb-mo-assign-row{display:flex;gap:7px;align-items:center}
+.kb-mo-assign-input{flex:1;border:1.5px solid var(--bd);border-radius:7px;padding:5px 9px;font:inherit;font-size:12.5px;color:var(--fg);background:var(--sf);outline:none}
+.kb-mo-assign-input:focus{border-color:var(--ac)}
+.kb-mo-comments{display:flex;flex-direction:column;gap:9px}
+.kb-mo-comment{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 11px}
+.kb-mo-comment-author{font-size:11.5px;font-weight:700;color:var(--ac)}
+.kb-mo-comment-text{font-size:12.5px;color:var(--fg);margin-top:3px;line-height:1.5}
+.kb-mo-comment-time{font-size:10.5px;color:var(--fl);margin-top:3px}
+.kb-mo-comment-add{display:flex;gap:6px;margin-top:4px}
+.kb-mo-comment-add textarea{flex:1;border:1.5px solid var(--bd);border-radius:7px;padding:6px 9px;font:inherit;font-size:12.5px;color:var(--fg);background:var(--bg);outline:none;resize:none;min-height:48px}
+.kb-mo-comment-add textarea:focus{border-color:var(--ac)}
+.kb-mo-comment-add button{padding:6px 11px;background:var(--ac);color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;align-self:flex-end}
+/* label editor popup */
+.kb-label-ed{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);padding:14px;z-index:1100;width:200px}
+.kb-label-ed input[type=text]{width:100%;border:1.5px solid var(--bd);border-radius:7px;padding:5px 9px;font:inherit;font-size:12.5px;color:var(--fg);background:var(--bg);outline:none;margin-bottom:8px}
+.kb-label-ed input[type=text]:focus{border-color:var(--ac)}
+.kb-label-colors{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.kb-label-color{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.1s}
+.kb-label-color.sel{border-color:var(--fg)}
+.kb-label-ed-btn{width:100%;padding:6px;background:var(--ac);color:#fff;border:none;border-radius:7px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:600}
+/* cover color picker */
+.kb-cover-ed{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);padding:14px;z-index:1100;width:180px}
+.kb-cover-colors{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.kb-cover-color{width:28px;height:28px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:.1s}
+.kb-cover-color.sel{border-color:var(--fg)}
+.kb-cover-ed-clear{width:100%;padding:5px;background:var(--bg);color:var(--fm);border:1.5px solid var(--bd);border-radius:7px;cursor:pointer;font:inherit;font-size:12px}
+/* col color picker */
+.kb-col-color-ed{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);padding:10px;z-index:1100;display:flex;flex-wrap:wrap;gap:6px;width:160px}
+.kb-col-color-swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.kb-col-color-swatch.sel{border-color:var(--fg)}
+@media(max-width:768px){.kb-layout{flex-direction:column}.kb-inbox{width:100%;border-right:none;border-bottom:1px solid var(--bd);max-height:200px}.kb-mo-box{flex-direction:column}.kb-mo-right{width:100%;border-left:none;border-top:1px solid var(--bd)}}
 </style>
 
 <div class="sidebar" id="sidebar">
@@ -286,7 +379,8 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
   <nav class="sn">
     <div class="snl">メイン</div>
     <div class="ni active" data-v="dashboard" onclick="go('dashboard')"><span class="ic">⊞</span>ダッシュボード</div>
-    <div class="ni" data-v="board" onclick="go('board')"><span class="ic">📋</span>チームボード</div>
+    <div class="ni" data-v="board" onclick="go('board')"><span class="ic">📋</span>スケジュール管理</div>
+    <div class="ni" data-v="kanban" onclick="go('kanban')"><span class="ic">🗂</span>タスクボード</div>
     <div class="ni" data-v="projects" onclick="go('projects')"><span class="ic">📁</span>プロジェクト管理</div>
     <div class="snl">管理</div>
     <div class="ni" data-v="pcinv" onclick="go('pcinv')"><span class="ic">💻</span>PC・機器台帳</div>
@@ -346,10 +440,10 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
       </div>
       <div class="cg">
         <div class="sc" onclick="go('board')" style="cursor:pointer">
-          <div class="sh2"><div class="sti">📋 チームボード</div><a class="sl2" onclick="event.stopPropagation();go('board')">開く ›</a></div>
+          <div class="sh2"><div class="sti">📋 スケジュール管理</div><a class="sl2" onclick="event.stopPropagation();go('board')">開く ›</a></div>
           <div style="padding:16px 20px">
-            <div style="font-size:13px;color:var(--fm);line-height:1.8">担当者ごとの作業予定・タスク進捗<br>週次ミーティングの決定事項フォロー</div>
-            <button class="btn" style="margin-top:14px;font-size:12.5px" onclick="event.stopPropagation();go('board')">チームボードを開く →</button>
+            <div style="font-size:13px;color:var(--fm);line-height:1.8">担当者ごとの作業予定・スケジュール管理<br>週次ミーティングの決定事項フォロー</div>
+            <button class="btn" style="margin-top:14px;font-size:12.5px" onclick="event.stopPropagation();go('board')">スケジュール管理を開く →</button>
           </div>
         </div>
         <div class="sc" onclick="go('inquiries')" style="cursor:pointer">
@@ -420,6 +514,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
   <div class="view" id="view-board"><div class="page" id="boardp"></div></div>
   <div class="view" id="view-projects"><div class="page" id="projectsp"></div></div>
   <div class="view" id="view-schedule"><div class="page" id="schp"></div></div>
+  <div class="view" id="view-kanban" style="overflow:hidden"><div id="kanbanp" style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0"></div></div>
   <div class="view" id="view-testflight"><div class="page" id="tfp"></div></div>
   <div class="view" id="view-phonesetup"><div class="page" id="php"></div></div>
   <div class="view" id="view-opsmanual"><div class="page" id="omp"></div></div>
@@ -528,6 +623,7 @@ function go(v){
   if(v==='inquiries')renderInquiries();
   if(v==='dashboard')updateDashInqCount();
   if(v==='meeting')renderMeeting();
+  if(v==='kanban')renderKanban();
   if(v==='setuplist')renderSetupList();
   document.getElementById('sidebar').classList.remove('open');
 }
@@ -1149,7 +1245,7 @@ async function boardExportCSV(year,month){
   });
   var wbout=XLSX.write(wb,{bookType:'xlsx',type:'array'});
   var blob=new Blob([wbout],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  var filename=ymStr+'_チームボード.xlsx';
+  var filename=ymStr+'_スケジュール管理.xlsx';
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(url);},1000);
@@ -1261,7 +1357,7 @@ function boardRender(){
       '<span style="font-size:11.5px;color:var(--fm)">担当者ごとのシートを含むExcel（.xlsx）を出力します</span></div></div>';
   }
   document.getElementById('boardp').innerHTML=
-    '<div class="ph"><div><div class="ptw"><div class="pt">チームボード</div><button class="fbtn" id="fb-board" onclick="toggleFav(\'board\',\'チームボード\')">☆</button></div><div class="ps" style="margin-top:4px">作業予定・タスク進捗（担当者管理）</div></div></div>'+
+    '<div class="ph"><div><div class="ptw"><div class="pt">スケジュール管理</div><button class="fbtn" id="fb-board" onclick="toggleFav(\'board\',\'スケジュール管理\')">☆</button></div><div class="ps" style="margin-top:4px">作業予定・スケジュール管理（担当者管理）</div></div></div>'+
     '<div style="display:flex;gap:8px;padding:14px 18px 10px;align-items:center;flex-wrap:wrap">'+pH+gearBtn+'</div>'+
     managePanel+exportPanel+boardMeetingReviewHTML()+boardDailyHTML()+boardTaskHTML();
   renderFavBtns();
@@ -1485,26 +1581,22 @@ function boardTaskHTML(){
   var rows='';
   filtered.forEach(function(t){
     if(boardEditTaskId===t.id){rows+='<div style="margin-bottom:8px">'+boardTaskFormHTML(t)+'</div>';return;}
-    var pct=Math.min(Math.max(t.percent||0,0),100);
-    var barColor=pct>=100?'var(--gr)':pct>=50?'var(--ac)':'var(--fm)';
+    var isDone=t.status==='完了';
     var stCls=SCH_CLS[t.status]||'';
-    rows+='<div style="margin-bottom:14px">'+
-      '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap">'+
-      '<button onclick="boardCompleteTask('+t.id+')" style="width:20px;height:20px;border-radius:50%;border:2px solid '+(pct>=100?'var(--gr)':'var(--bd)')+';background:'+(pct>=100?'var(--gr)':'transparent')+';color:#fff;cursor:pointer;font-size:12px;flex-shrink:0;padding:0;line-height:1;transition:.15s" title="完了/未完了">'+
-      (pct>=100?'✓':'')+
+    rows+='<div style="margin-bottom:10px">'+
+      '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+
+      '<button onclick="boardCompleteTask('+t.id+')" style="width:20px;height:20px;border-radius:50%;border:2px solid '+(isDone?'var(--gr)':'var(--bd)')+';background:'+(isDone?'var(--gr)':'transparent')+';color:#fff;cursor:pointer;font-size:12px;flex-shrink:0;padding:0;line-height:1;transition:.15s" title="完了/未完了">'+
+      (isDone?'✓':'')+
       '</button>'+
-      '<span style="flex:1;min-width:0;font-size:13px;'+(pct>=100?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(t.name)+
+      '<span style="flex:1;min-width:0;font-size:13px;'+(isDone?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(t.name)+
       (t.from?'<span style="font-size:11px;color:var(--fm);margin-left:6px">← '+xe(t.from)+'</span>':'')+
       '</span>'+
       (t.priority&&t.priority!=='なし'?'<span class="badge '+TASK_PRI_CLS[t.priority]+'" style="font-size:10px">'+xe(t.priority)+'</span>':'')+
       (t.dueDate?'<span style="font-size:11px;color:var(--fm);white-space:nowrap">📅'+xe(t.dueDate.slice(5))+'</span>':'')+
       '<span class="badge '+stCls+'" style="font-size:11px">'+xe(t.status)+'</span>'+
-      '<span style="font-size:13px;font-weight:700;min-width:36px;text-align:right">'+pct+'%</span>'+
       '<button onclick="boardEditTaskId='+t.id+';boardAddTask=false;boardRender()" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button>'+
       '<button onclick="boardDeleteTask('+t.id+')" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button></div>'+
-      (t.note?'<div style="font-size:11.5px;color:var(--fm);margin-bottom:3px;padding-left:2px">'+xe(t.note)+'</div>':'')+
-      '<div style="height:11px;border-radius:5px;background:var(--bd);overflow:hidden">'+
-      '<div style="height:100%;width:'+pct+'%;background:'+barColor+';border-radius:5px;transition:width .4s"></div></div></div>';
+      (t.note?'<div style="font-size:11.5px;color:var(--fm);margin-top:2px;padding-left:26px">'+xe(t.note)+'</div>':'')+'</div>';
   });
   var stBtns=['全て','未着手','進行中','依頼中','保留','完了'].map(function(f){var a=f===boardTaskStatusFilter;return '<button type="button" onclick="boardTaskStatusFilter=\''+f+'\';boardRender()" style="padding:3px 10px;border-radius:12px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font-size:11.5px;cursor:pointer">'+f+'</button>';}).join('');
   var prBtns=['全て','高','中','低'].map(function(f){var a=f===boardTaskPriFilter;var c=a?'var(--ac)':f==='高'?'var(--re)':f==='中'?'var(--or)':'var(--bl)';return '<button type="button" onclick="boardTaskPriFilter=\''+f+'\';boardRender()" style="padding:3px 10px;border-radius:12px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font-size:11.5px;cursor:pointer">'+f+'</button>';}).join('');
@@ -1538,23 +1630,19 @@ function boardTaskAllHTML(){
     return true;
   });
   var total=all.length;var totalAll=boardTaskData.length;
-  var avgPct=total>0?Math.round(all.reduce(function(s,t){return s+(t.percent||0);},0)/total):0;
-  var teamColor=avgPct>=100?'var(--gr)':avgPct>=50?'var(--ac)':'var(--fm)';
   var cols=boardPersons.map(function(p){
     var tasks=all.filter(function(t){return t.person===p;});
-    var n=tasks.length,avg=n>0?Math.round(tasks.reduce(function(s,t){return s+(t.percent||0);},0)/n):0;
+    var n=tasks.length;
     var color=pColor(p);
     var today=schToday();
     var cards=tasks.length===0?
       '<div style="color:var(--fm);font-size:12px;text-align:center;padding:16px">タスクなし</div>':
       tasks.map(function(t){
-        var pct=Math.min(Math.max(t.percent||0,0),100);
-        var bc=pct>=100?'var(--gr)':pct>=50?'var(--ac)':'var(--fm)';
         var stCls=SCH_CLS[t.status]||'';
-        var isDone=pct>=100;
+        var isDone=t.status==='完了';
         var od=t.dueDate&&t.dueDate<today&&!isDone;
         return '<div onclick="boardEditTaskId='+t.id+';boardAddTask=false;boardRender()" style="margin-bottom:8px;padding:10px 12px;background:var(--sf);border-radius:8px;border:1px solid '+(boardEditTaskId===t.id?'var(--ac)':od?'var(--re)':'var(--bd)')+';border-left:3px solid '+color+';cursor:pointer;transition:border-color .15s">'+
-          '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px">'+
+          '<div style="display:flex;align-items:flex-start;gap:6px">'+
           '<button onclick="event.stopPropagation();boardCompleteTask('+t.id+')" style="width:16px;height:16px;border-radius:50%;border:2px solid '+(isDone?'var(--gr)':'var(--bd)')+';background:'+(isDone?'var(--gr)':'transparent')+';color:#fff;cursor:pointer;font-size:10px;flex-shrink:0;padding:0;line-height:1;margin-top:2px;transition:.15s">'+(isDone?'✓':'')+'</button>'+
           '<div style="flex:1;min-width:0">'+
           '<div style="font-size:12.5px;font-weight:600;'+(isDone?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(t.name)+'</div>'+
@@ -1562,19 +1650,13 @@ function boardTaskAllHTML(){
           (t.priority&&t.priority!=='なし'?'<span class="badge '+TASK_PRI_CLS[t.priority]+'" style="font-size:9px">'+xe(t.priority)+'</span>':'')+
           (t.dueDate?'<span style="font-size:10.5px;color:'+(od?'var(--re)':'var(--fm)')+'">📅'+xe(t.dueDate.slice(5))+(od?' ⚠':'')+'</span>':'')+
           '<span class="badge '+stCls+'" style="font-size:9px">'+xe(t.status)+'</span>'+
-          '</div></div>'+
-          '<span style="font-size:12px;font-weight:700;color:'+(isDone?'var(--gr)':'var(--fg)')+'">'+pct+'%</span></div>'+
-          '<div style="height:5px;border-radius:3px;background:var(--bd);overflow:hidden">'+
-          '<div style="height:100%;width:'+pct+'%;background:'+bc+';border-radius:3px"></div></div></div>';
+          '</div></div></div></div>';
       }).join('');
     return '<div style="flex:1;min-width:200px">'+
       '<div style="padding:9px 12px;border-radius:8px 8px 0 0;background:'+color+';color:#fff">'+
       '<div style="display:flex;align-items:center;gap:8px">'+
       '<span style="font-size:14px;font-weight:700">'+xe(p)+'</span>'+
-      '<span style="font-size:11.5px;opacity:.85">'+n+'件</span>'+
-      '<span style="margin-left:auto;font-size:12px;font-weight:600">平均 '+avg+'%</span></div>'+
-      '<div style="height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:6px">'+
-      '<div style="height:100%;width:'+avg+'%;background:rgba(255,255,255,.8);border-radius:2px"></div></div></div>'+
+      '<span style="font-size:11.5px;opacity:.85">'+n+'件</span></div></div>'+
       '<div style="border:1px solid var(--bd);border-top:none;border-radius:0 0 8px 8px;padding:10px;background:var(--al)">'+cards+'</div></div>';
   }).join('');
   var stBtnsA=['全て','未着手','進行中','依頼中','保留','完了'].map(function(f){var a=f===boardTaskStatusFilter;return '<button type="button" onclick="boardTaskStatusFilter=\''+f+'\';boardRender()" style="padding:3px 10px;border-radius:12px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font-size:11.5px;cursor:pointer">'+f+'</button>';}).join('');
@@ -1590,7 +1672,7 @@ function boardTaskAllHTML(){
   var countLabelA=total<totalAll?' <span style="font-size:11.5px;color:var(--fm)">('+total+'/'+totalAll+'件)</span>':'';
   return '<div class="sc" style="margin:0 18px 20px">'+
     '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center">'+
-    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📊</span><strong style="font-size:14px">タスク進捗（チーム全体）</strong>'+countLabelA+'</div>'+
+    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📊</span><strong style="font-size:14px">担当者別タスク一覧</strong>'+countLabelA+'</div>'+
     '<div style="display:flex;gap:6px">'+
     '<button onclick="boardDeadlineView=false;boardRender()" class="btn" style="font-size:11px;padding:4px 10px;'+(boardDeadlineView?'':'background:var(--ac);color:#fff;border-color:var(--ac)')+'">👥 担当者別</button>'+
     '<button onclick="boardDeadlineView=true;boardRender()" class="btn" style="font-size:11px;padding:4px 10px;'+(boardDeadlineView?'background:var(--ac);color:#fff;border-color:var(--ac)':'')+'">📅 期限別</button>'+
@@ -1598,10 +1680,10 @@ function boardTaskAllHTML(){
     '</div></div></div>'+
     filterUIA+
     (boardAddTask?'<div style="padding:0 14px 10px">'+boardTaskFormHTML(null)+'</div>':boardEditTaskId?'<div style="padding:0 14px 10px">'+boardTaskFormHTML(boardTaskData.find(function(t){return t.id===boardEditTaskId;})||null)+'</div>':'')+
-    '<div style="padding:6px 14px 8px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">'+
-    '<span style="color:var(--fm)">チーム平均 <strong style="color:var(--fg)">'+avgPct+'%</strong>（全'+total+'件）</span></div>'+
-    '<div style="height:7px;border-radius:4px;background:var(--bd);overflow:hidden;margin-bottom:14px">'+
-    '<div style="height:100%;width:'+avgPct+'%;background:'+teamColor+';border-radius:4px;transition:width .4s"></div></div>'+
+    '<div style="padding:6px 14px 8px\">'
+
+
+
     '<div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">'+cols+'</div></div></div>';
 }
 function boardTaskDeadlineHTML(){
@@ -1610,7 +1692,7 @@ function boardTaskDeadlineHTML(){
   var today=schToday();
   var d7=new Date();d7.setDate(d7.getDate()+7);var next7=d7.toISOString().slice(0,10);
   var d14=new Date();d14.setDate(d14.getDate()+14);var next14=d14.toISOString().slice(0,10);
-  var all=boardTaskData.filter(function(t){return t.status!=='完了'&&(t.percent||0)<100;});
+  var all=boardTaskData.filter(function(t){return t.status!=='完了';});
   var groups=[
     {key:'od',label:'⚠ 期限切れ',color:'#b03030',tasks:all.filter(function(t){return t.dueDate&&t.dueDate<today;})},
     {key:'td',label:'！ 本日',color:'#c06020',tasks:all.filter(function(t){return t.dueDate===today;})},
@@ -2662,6 +2744,550 @@ ld();lf();renderFavBtns();renderFavNav();renderQuickLinks();updateDashInqCount()
 const h=location.hash.replace('#','');
 go(h&&document.getElementById('view-'+h)?h:'dashboard');
 document.getElementById('pcm').addEventListener('click',function(e){if(e.target===this)closeM()});
+// ══════════════════════════════════════════════
+//  タスクボード (kanban)
+// ══════════════════════════════════════════════
+var kbCols=[], kbTasks=[], kbDragId=null, kbDragSrc=null, kbCtxTask=null, kbOpenTask=null;
+var kbLabelColors=['#1878c8','#1a9444','#c97010','#b83030','#2a5aaa','#9a7200','#6b7280','#7c3aed'];
+var kbCoverColors=['#dbeafe','#dcfce7','#fef9c3','#fee2e2','#ede9fe','#f3f4f6','#fed7aa','#fbcfe8'];
+var kbColColors=['#6b7280','#1878c8','#1a9444','#c97010','#b83030','#9a7200','#2a5aaa','#7c3aed'];
+
+function xe2(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+async function renderKanban(){
+  var p=document.getElementById('kanbanp');
+  if(!p)return;
+  p.innerHTML='<div style="padding:30px;color:var(--fm);text-align:center">読み込み中…</div>';
+  try{
+    var [cols,tasks]=await Promise.all([api.kanban.getColumns(),api.kanban.getTasks()]);
+    kbCols=cols; kbTasks=tasks;
+    kbRenderLayout();
+  }catch(e){
+    p.innerHTML='<div style="padding:30px;color:var(--re)">読み込みエラー: '+xe2(e.message)+'</div>';
+  }
+}
+
+function kbRenderLayout(){
+  var p=document.getElementById('kanbanp');
+  if(!p)return;
+  p.innerHTML=
+    '<div class="ph"><div><div class="ptw"><div class="pt">タスクボード</div></div></div></div>'+
+    '<div class="kb-layout" style="flex:1;min-height:0">'+
+      '<div class="kb-inbox" id="kb-inbox"></div>'+
+      '<div style="flex:1;overflow-x:auto;overflow-y:hidden;display:flex;min-height:0"><div class="kb-board" id="kb-board"></div></div>'+
+    '</div>';
+  kbRenderInbox();
+  kbRenderBoard();
+}
+
+function kbInboxTasks(){return kbTasks.filter(function(t){return !t.columnId&&!t.archived;});}
+function kbColTasks(cid){return kbTasks.filter(function(t){return t.columnId===cid&&!t.archived;}).sort(function(a,b){return a.sortOrder-b.sortOrder;});}
+
+function kbRenderInbox(){
+  var el=document.getElementById('kb-inbox');
+  if(!el)return;
+  var items=kbInboxTasks();
+  el.innerHTML=
+    '<div class="kb-inbox-title">📥 Inbox</div>'+
+    '<div class="kb-inbox-add">'+
+      '<input id="kb-inbox-input" type="text" placeholder="タスクを追加…" onkeydown="kbInboxKey(event)">'+
+      '<button onclick="kbAddInboxTask()">追加</button>'+
+    '</div>'+
+    '<div class="kb-inbox-list" id="kb-inbox-list" ondragover="kbInboxDragOver(event)" ondrop="kbInboxDrop(event)">'+
+      items.map(function(t){return kbInboxItemHtml(t);}).join('')+
+    '</div>';
+}
+
+function kbInboxItemHtml(t){
+  return '<div class="kb-inbox-item" draggable="true" data-id="'+t.id+'"'+
+    ' ondragstart="kbDragStart(event,'+t.id+',\'inbox\')"'+
+    ' ondragend="kbDragEnd(event)"'+
+    ' onclick="kbOpenModal('+t.id+')"'+
+    ' oncontextmenu="kbShowCtx(event,'+t.id+')">'+xe2(t.title)+'</div>';
+}
+
+function kbRenderBoard(){
+  var el=document.getElementById('kb-board');
+  if(!el)return;
+  var html=kbCols.map(function(col){return kbColHtml(col);}).join('');
+  html+='<button class="kb-add-col-btn" onclick="kbAddColumn()">＋ カラムを追加</button>';
+  el.innerHTML=html;
+}
+
+function kbColHtml(col){
+  var tasks=kbColTasks(col.id);
+  var cards=tasks.map(function(t){return kbCardHtml(t);}).join('');
+  return '<div class="kb-col" id="kb-col-'+col.id+'" data-col-id="'+col.id+'">'+
+    '<div class="kb-col-head">'+
+      '<div class="kb-col-dot" style="background:'+xe2(col.color)+'" onclick="kbColColorPicker(event,'+col.id+')" title="色を変更"></div>'+
+      '<div class="kb-col-name" id="kb-col-name-'+col.id+'" ondblclick="kbEditColName('+col.id+')" title="ダブルクリックで編集">'+xe2(col.name)+'</div>'+
+      '<span style="font-size:11px;color:var(--fl);margin-right:4px">'+tasks.length+'</span>'+
+      '<button class="kb-col-del-btn" onclick="kbDelColumn('+col.id+')" title="削除">✕</button>'+
+    '</div>'+
+    '<div class="kb-col-cards" id="kb-cards-'+col.id+'"'+
+      ' ondragover="kbCardsDragOver(event,'+col.id+')"'+
+      ' ondrop="kbCardsDrop(event,'+col.id+')"'+
+      ' ondragleave="kbCardsDragLeave(event,'+col.id+')">'+
+      cards+
+      '<div class="kb-drop-zone" id="kb-dz-'+col.id+'"></div>'+
+    '</div>'+
+    '<button class="kb-col-add-card" onclick="kbQuickAddCard('+col.id+')">＋ カードを追加</button>'+
+  '</div>';
+}
+
+function kbCardHtml(t){
+  var cover=t.coverColor?'<div class="kb-card-cover" style="background:'+xe2(t.coverColor)+'"></div>':'';
+  var label=t.labelText?'<div class="kb-card-label" style="background:'+xe2(t.labelColor||'#6b7280')+'22;color:'+xe2(t.labelColor||'#6b7280')+'">'+xe2(t.labelText)+'</div><br>':'';
+  var initials=''; if(t.assignee){var w=t.assignee.trim().split(/\s+/);initials=w.map(function(x){return x[0]||'';}).join('').toUpperCase().slice(0,2);}
+  var assigneeHtml=initials?'<div class="kb-card-assignee" title="'+xe2(t.assignee)+'">'+xe2(initials)+'</div>':'';
+  var dueHtml=t.dueDate?'<span class="kb-card-due">📅 '+xe2(t.dueDate)+'</span>':'';
+  return '<div class="kb-card" id="kb-card-'+t.id+'" data-id="'+t.id+'"'+
+    ' draggable="true"'+
+    ' ondragstart="kbDragStart(event,'+t.id+',\'board\')"'+
+    ' ondragend="kbDragEnd(event)"'+
+    ' onclick="kbOpenModal('+t.id+')"'+
+    ' oncontextmenu="kbShowCtx(event,'+t.id+')">'+
+    cover+
+    '<div class="kb-card-body">'+
+      label+
+      '<div class="kb-card-title">'+xe2(t.title)+'</div>'+
+      '<div class="kb-card-meta">'+assigneeHtml+dueHtml+'</div>'+
+    '</div>'+
+  '</div>';
+}
+
+// ── Drag & Drop ──────────────────────────────
+function kbDragStart(e,id,src){
+  kbDragId=id; kbDragSrc=src;
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain',id);
+  setTimeout(function(){
+    var el=document.getElementById('kb-card-'+id)||document.querySelector('[data-id="'+id+'"].kb-inbox-item');
+    if(el)el.classList.add('drag-src');
+  },0);
+}
+function kbDragEnd(e){
+  document.querySelectorAll('.drag-src').forEach(function(el){el.classList.remove('drag-src');});
+  document.querySelectorAll('.kb-drop-zone').forEach(function(el){el.classList.remove('active');});
+  kbDragId=null; kbDragSrc=null;
+}
+function kbCardsDragOver(e,colId){
+  if(kbDragId===null)return;
+  e.preventDefault(); e.dataTransfer.dropEffect='move';
+  var dz=document.getElementById('kb-dz-'+colId);
+  if(dz)dz.classList.add('active');
+}
+function kbCardsDragLeave(e,colId){
+  var col=document.getElementById('kb-col-'+colId);
+  if(col&&!col.contains(e.relatedTarget)){
+    var dz=document.getElementById('kb-dz-'+colId);
+    if(dz)dz.classList.remove('active');
+  }
+}
+async function kbCardsDrop(e,colId){
+  e.preventDefault();
+  if(kbDragId===null)return;
+  var id=kbDragId;
+  var dz=document.getElementById('kb-dz-'+colId);
+  if(dz)dz.classList.remove('active');
+  try{
+    var updated=await api.kanban.updateTask(id,{columnId:colId});
+    var idx=kbTasks.findIndex(function(t){return t.id===id;});
+    if(idx>=0)kbTasks[idx]=updated;
+    kbRenderBoard(); kbRenderInbox();
+  }catch(err){alert('移動エラー: '+err.message);}
+}
+function kbInboxDragOver(e){
+  if(kbDragId===null)return;
+  e.preventDefault(); e.dataTransfer.dropEffect='move';
+}
+async function kbInboxDrop(e){
+  e.preventDefault();
+  if(kbDragId===null)return;
+  var id=kbDragId;
+  try{
+    var updated=await api.kanban.updateTask(id,{columnId:null});
+    var idx=kbTasks.findIndex(function(t){return t.id===id;});
+    if(idx>=0)kbTasks[idx]=updated;
+    kbRenderBoard(); kbRenderInbox();
+  }catch(err){alert('移動エラー: '+err.message);}
+}
+
+// ── Inbox ────────────────────────────────────
+function kbInboxKey(e){if(e.key==='Enter'&&!e.isComposing)kbAddInboxTask();}
+async function kbAddInboxTask(){
+  var inp=document.getElementById('kb-inbox-input');
+  if(!inp)return;
+  var title=inp.value.trim();
+  if(!title)return;
+  inp.value='';
+  try{
+    var t=await api.kanban.addTask({title:title});
+    kbTasks.push(t);
+    kbRenderInbox();
+  }catch(err){alert('追加エラー: '+err.message);}
+}
+
+// ── Column management ────────────────────────
+async function kbAddColumn(){
+  var name=prompt('カラム名を入力してください');
+  if(!name||!name.trim())return;
+  try{
+    var col=await api.kanban.addColumn({name:name.trim(),color:'#6b7280'});
+    kbCols.push(col);
+    kbRenderBoard();
+  }catch(err){alert('追加エラー: '+err.message);}
+}
+function kbEditColName(colId){
+  var nameEl=document.getElementById('kb-col-name-'+colId);
+  if(!nameEl)return;
+  var col=kbCols.find(function(c){return c.id===colId;});
+  if(!col)return;
+  var inp=document.createElement('input');
+  inp.className='kb-col-name-input';
+  inp.value=col.name;
+  nameEl.replaceWith(inp);
+  inp.focus(); inp.select();
+  async function save(){
+    var name=inp.value.trim();
+    if(!name){inp.replaceWith(nameEl);return;}
+    try{
+      var updated=await api.kanban.updateColumn(colId,{name:name});
+      var idx=kbCols.findIndex(function(c){return c.id===colId;});
+      if(idx>=0)kbCols[idx]=updated;
+      kbRenderBoard();
+    }catch(err){inp.replaceWith(nameEl);}
+  }
+  inp.addEventListener('blur',save);
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();save();}
+    if(e.key==='Escape'){inp.replaceWith(nameEl);}
+  });
+}
+async function kbDelColumn(colId){
+  var col=kbCols.find(function(c){return c.id===colId;});
+  if(!col)return;
+  var cnt=kbColTasks(colId).length;
+  var msg='「'+col.name+'」を削除しますか？';
+  if(cnt>0)msg+='（カード'+cnt+'枚はInboxに移動します）';
+  if(!confirm(msg))return;
+  try{
+    await api.kanban.deleteColumn(colId);
+    kbCols=kbCols.filter(function(c){return c.id!==colId;});
+    kbTasks=kbTasks.map(function(t){return t.columnId===colId?Object.assign({},t,{columnId:null}):t;});
+    kbRenderBoard(); kbRenderInbox();
+  }catch(err){alert('削除エラー: '+err.message);}
+}
+function kbColColorPicker(e,colId){
+  e.stopPropagation();
+  kbClosePopups();
+  var rect=e.target.getBoundingClientRect();
+  var col=kbCols.find(function(c){return c.id===colId;});
+  var ed=document.createElement('div');
+  ed.className='kb-col-color-ed';
+  ed.id='kb-col-color-ed';
+  kbColColors.forEach(function(c){
+    var sw=document.createElement('div');
+    sw.className='kb-col-color-swatch'+(col&&col.color===c?' sel':'');
+    sw.style.background=c;
+    sw.onclick=async function(){
+      try{
+        var updated=await api.kanban.updateColumn(colId,{color:c});
+        var idx=kbCols.findIndex(function(x){return x.id===colId;});
+        if(idx>=0)kbCols[idx]=updated;
+        kbClosePopups(); kbRenderBoard();
+      }catch(err){}
+    };
+    ed.appendChild(sw);
+  });
+  document.body.appendChild(ed);
+  ed.style.top=(rect.bottom+4)+'px';
+  ed.style.left=rect.left+'px';
+}
+
+// ── Quick add card in column ─────────────────
+function kbQuickAddCard(colId){
+  var cardsEl=document.getElementById('kb-cards-'+colId);
+  if(!cardsEl)return;
+  var existingInp=cardsEl.querySelector('.kb-quick-add-wrap');
+  if(existingInp)return;
+  var wrap=document.createElement('div');
+  wrap.className='kb-quick-add-wrap';
+  wrap.style.cssText='display:flex;flex-direction:column;gap:5px;padding:4px 0';
+  var inp=document.createElement('textarea');
+  inp.placeholder='カードタイトル…';
+  inp.style.cssText='border:1.5px solid var(--ac);border-radius:7px;padding:6px 9px;font:inherit;font-size:13px;color:var(--fg);background:var(--sf);outline:none;resize:none;min-height:48px;width:100%';
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;gap:6px';
+  var addBtn=document.createElement('button');
+  addBtn.textContent='追加';
+  addBtn.style.cssText='padding:5px 13px;background:var(--ac);color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600';
+  var cancelBtn=document.createElement('button');
+  cancelBtn.textContent='キャンセル';
+  cancelBtn.style.cssText='padding:5px 10px;background:var(--bg);color:var(--fm);border:1.5px solid var(--bd);border-radius:7px;cursor:pointer;font-size:12.5px';
+  row.appendChild(addBtn); row.appendChild(cancelBtn);
+  wrap.appendChild(inp); wrap.appendChild(row);
+  var addCardBtn=cardsEl.closest('.kb-col').querySelector('.kb-col-add-card');
+  cardsEl.appendChild(wrap);
+  inp.focus();
+  cancelBtn.onclick=function(){wrap.remove();};
+  addBtn.onclick=async function(){
+    var title=inp.value.trim();
+    if(!title)return;
+    try{
+      var t=await api.kanban.addTask({title:title,columnId:colId});
+      kbTasks.push(t);
+      wrap.remove();
+      kbRenderBoard(); kbRenderInbox();
+    }catch(err){alert('追加エラー: '+err.message);}
+  };
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();addBtn.click();}});
+}
+
+// ── Context Menu ─────────────────────────────
+function kbShowCtx(e,taskId){
+  e.preventDefault(); e.stopPropagation();
+  kbClosePopups();
+  kbCtxTask=kbTasks.find(function(t){return t.id===taskId;});
+  if(!kbCtxTask)return;
+  var menu=document.createElement('div');
+  menu.className='kb-ctx';
+  menu.id='kb-ctx-menu';
+  var items=[
+    {icon:'🔍',label:'カードを開く',fn:function(){kbOpenModal(taskId);}},
+    {sep:true},
+    {icon:'🏷',label:'ラベルを編集',fn:function(){kbShowLabelEd(taskId,menu);}},
+    {icon:'👤',label:'メンバーを変更',fn:function(){kbShowAssignEd(taskId);}},
+    {icon:'🎨',label:'カバーを変更',fn:function(){kbShowCoverEd(taskId,menu);}},
+    {icon:'📅',label:'日付を編集',fn:function(){kbShowDateEd(taskId);}},
+    {sep:true},
+    {icon:'📦',label:'アーカイブ',fn:function(){kbArchiveTask(taskId);},cls:'danger'},
+  ];
+  items.forEach(function(item){
+    if(item.sep){var sep=document.createElement('div');sep.className='kb-ctx-sep';menu.appendChild(sep);return;}
+    var el=document.createElement('div');
+    el.className='kb-ctx-item'+(item.cls?' kb-ctx-item-'+item.cls:'');
+    if(item.cls==='danger')el.style.color='var(--re)';
+    el.innerHTML='<span>'+item.icon+'</span>'+xe2(item.label);
+    el.onclick=function(){kbClosePopups();item.fn();};
+    menu.appendChild(el);
+  });
+  document.body.appendChild(menu);
+  var x=Math.min(e.clientX,window.innerWidth-180);
+  var y=Math.min(e.clientY,window.innerHeight-280);
+  menu.style.left=x+'px'; menu.style.top=y+'px';
+}
+
+function kbClosePopups(){
+  ['kb-ctx-menu','kb-label-ed','kb-cover-ed','kb-col-color-ed'].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.remove();
+  });
+}
+
+document.addEventListener('click',function(e){
+  if(!e.target.closest('#kb-ctx-menu')&&!e.target.closest('#kb-label-ed')&&!e.target.closest('#kb-cover-ed')&&!e.target.closest('#kb-col-color-ed')){
+    kbClosePopups();
+  }
+});
+
+// ── Label editor ─────────────────────────────
+function kbShowLabelEd(taskId,anchor){
+  kbClosePopups();
+  var task=kbTasks.find(function(t){return t.id===taskId;});
+  var ed=document.createElement('div');
+  ed.className='kb-label-ed'; ed.id='kb-label-ed';
+  var selColor=task?task.labelColor||kbLabelColors[0]:kbLabelColors[0];
+  ed.innerHTML=
+    '<div style="font-size:12px;font-weight:700;color:var(--fm);margin-bottom:8px">ラベルを編集</div>'+
+    '<input type="text" id="kb-label-text-inp" placeholder="ラベル名" value="'+xe2(task?task.labelText:'')+'" maxlength="20">'+
+    '<div class="kb-label-colors">'+kbLabelColors.map(function(c){return '<div class="kb-label-color'+(c===selColor?' sel':'')+'" style="background:'+c+'" data-c="'+c+'" onclick="kbLabelColorSel(this)"></div>';}).join('')+'</div>'+
+    '<button class="kb-label-ed-btn" onclick="kbSaveLabel('+taskId+')">保存</button>';
+  document.body.appendChild(ed);
+  var rect=(anchor||document.body).getBoundingClientRect();
+  ed.style.top=(rect.bottom+4)+'px'; ed.style.left=(rect.left||100)+'px';
+  ed.setAttribute('data-sel-color',selColor);
+}
+function kbLabelColorSel(el){
+  document.querySelectorAll('.kb-label-color').forEach(function(x){x.classList.remove('sel');});
+  el.classList.add('sel');
+  document.getElementById('kb-label-ed').setAttribute('data-sel-color',el.getAttribute('data-c'));
+}
+async function kbSaveLabel(taskId){
+  var ed=document.getElementById('kb-label-ed');if(!ed)return;
+  var text=document.getElementById('kb-label-text-inp').value.trim();
+  var color=ed.getAttribute('data-sel-color')||kbLabelColors[0];
+  try{
+    var updated=await api.kanban.updateTask(taskId,{labelText:text,labelColor:text?color:''});
+    var idx=kbTasks.findIndex(function(t){return t.id===taskId;});
+    if(idx>=0)kbTasks[idx]=updated;
+    kbClosePopups(); kbRenderBoard(); kbRenderInbox();
+    if(kbOpenTask&&kbOpenTask.id===taskId){kbOpenTask=updated;kbRefreshModal();}
+  }catch(err){alert('更新エラー: '+err.message);}
+}
+
+// ── Assignee editor ──────────────────────────
+function kbShowAssignEd(taskId){
+  var task=kbTasks.find(function(t){return t.id===taskId;});
+  var name=prompt('担当者名',task?task.assignee:'');
+  if(name===null)return;
+  kbUpdateTaskField(taskId,{assignee:name.trim()});
+}
+
+// ── Cover color editor ───────────────────────
+function kbShowCoverEd(taskId,anchor){
+  kbClosePopups();
+  var task=kbTasks.find(function(t){return t.id===taskId;});
+  var ed=document.createElement('div');
+  ed.className='kb-cover-ed'; ed.id='kb-cover-ed';
+  ed.innerHTML=
+    '<div style="font-size:12px;font-weight:700;color:var(--fm);margin-bottom:8px">カバー色</div>'+
+    '<div class="kb-cover-colors">'+kbCoverColors.map(function(c){return '<div class="kb-cover-color'+(task&&task.coverColor===c?' sel':'')+'" style="background:'+c+'" onclick="kbSaveCover('+taskId+',\''+c+'\')"></div>';}).join('')+'</div>'+
+    '<button class="kb-cover-ed-clear" onclick="kbSaveCover('+taskId+',\'\')">カバーを削除</button>';
+  document.body.appendChild(ed);
+  var rect=(anchor||document.body).getBoundingClientRect();
+  ed.style.top=(rect.bottom+4)+'px'; ed.style.left=(rect.left||100)+'px';
+}
+function kbSaveCover(taskId,color){kbUpdateTaskField(taskId,{coverColor:color});}
+
+// ── Date editor ──────────────────────────────
+function kbShowDateEd(taskId){
+  var task=kbTasks.find(function(t){return t.id===taskId;});
+  var val=prompt('期限日 (YYYY-MM-DD)',task?task.dueDate:'');
+  if(val===null)return;
+  kbUpdateTaskField(taskId,{dueDate:val.trim()});
+}
+
+// ── Generic field update ─────────────────────
+async function kbUpdateTaskField(taskId,data){
+  try{
+    var updated=await api.kanban.updateTask(taskId,data);
+    var idx=kbTasks.findIndex(function(t){return t.id===taskId;});
+    if(idx>=0)kbTasks[idx]=updated;
+    kbClosePopups(); kbRenderBoard(); kbRenderInbox();
+    if(kbOpenTask&&kbOpenTask.id===taskId){kbOpenTask=updated;kbRefreshModal();}
+  }catch(err){alert('更新エラー: '+err.message);}
+}
+
+// ── Archive ──────────────────────────────────
+async function kbArchiveTask(taskId){
+  if(!confirm('このカードをアーカイブしますか？'))return;
+  try{
+    await api.kanban.updateTask(taskId,{archived:1});
+    kbTasks=kbTasks.filter(function(t){return t.id!==taskId;});
+    kbRenderBoard(); kbRenderInbox();
+  }catch(err){alert('アーカイブエラー: '+err.message);}
+}
+
+// ── Task Detail Modal ────────────────────────
+var kbComments=[];
+async function kbOpenModal(taskId){
+  kbClosePopups();
+  var task=kbTasks.find(function(t){return t.id===taskId;});
+  if(!task)return;
+  kbOpenTask=task;
+  try{kbComments=await api.kanban.getComments(taskId);}catch(e){kbComments=[];}
+  kbRenderModal();
+}
+
+function kbRenderModal(){
+  var task=kbOpenTask;
+  if(!task)return;
+  var col=kbCols.find(function(c){return c.id===task.columnId;});
+  var existing=document.getElementById('kb-modal');
+  if(existing)existing.remove();
+  var mo=document.createElement('div');
+  mo.className='kb-mo'; mo.id='kb-modal';
+  mo.onclick=function(e){if(e.target===mo)kbCloseModal();};
+  mo.innerHTML=
+    '<div class="kb-mo-box" style="position:relative">'+
+      '<button class="kb-mo-close" onclick="kbCloseModal()">✕</button>'+
+      '<div class="kb-mo-left">'+
+        (task.coverColor?'<div style="height:50px;background:'+xe2(task.coverColor)+';border-radius:8px;margin-bottom:4px"></div>':'')+
+        (task.labelText?'<div><span class="kb-mo-label-preview" style="background:'+xe2(task.labelColor||'#6b7280')+'22;color:'+xe2(task.labelColor||'#6b7280')+'" onclick="kbShowLabelEd('+task.id+')">'+xe2(task.labelText)+'</span></div>':'')+
+        '<div class="kb-mo-title-wrap">'+
+          '<input class="kb-mo-title" id="kb-mo-title-inp" type="text" value="'+xe2(task.title)+'" onblur="kbSaveTitle('+task.id+')" onkeydown="kbTitleKey(event,'+task.id+')">'+
+        '</div>'+
+        '<div style="font-size:12px;color:var(--fm)">'+
+          (col?'📂 '+xe2(col.name):'📥 Inbox')+
+        '</div>'+
+        '<div class="kb-mo-actions">'+
+          '<button class="kb-mo-act-btn" onclick="kbShowLabelEd('+task.id+')">🏷 ラベルを編集</button>'+
+          '<button class="kb-mo-act-btn" onclick="kbShowAssignEd('+task.id+')">👤 メンバーを変更</button>'+
+          '<button class="kb-mo-act-btn" onclick="kbShowCoverEd('+task.id+')">🎨 カバーを変更</button>'+
+          '<button class="kb-mo-act-btn" onclick="kbShowDateEd('+task.id+')">📅 日付を編集</button>'+
+          '<button class="kb-mo-act-btn" style="color:var(--re)" onclick="kbArchiveTask('+task.id+');kbCloseModal()">📦 アーカイブ</button>'+
+        '</div>'+
+        '<div>'+
+          '<div class="kb-mo-sec" style="margin-bottom:6px">説明</div>'+
+          '<textarea class="kb-mo-desc" id="kb-mo-desc" placeholder="説明を追加…" onblur="kbSaveDesc('+task.id+')">'+xe2(task.description)+'</textarea>'+
+        '</div>'+
+      '</div>'+
+      '<div class="kb-mo-right">'+
+        (task.assignee?
+          '<div><div class="kb-mo-side-label">担当者</div>'+
+          '<div style="font-size:13px;color:var(--fg)">'+xe2(task.assignee)+'</div></div>':'')+
+        (task.dueDate?
+          '<div><div class="kb-mo-side-label">期限日</div>'+
+          '<div style="font-size:13px;color:var(--fg)">'+xe2(task.dueDate)+'</div></div>':'')+
+        '<div>'+
+          '<div class="kb-mo-sec" style="margin-bottom:8px">コメント</div>'+
+          '<div class="kb-mo-comments" id="kb-mo-comments">'+
+            kbComments.map(function(c){return kbCommentHtml(c);}).join('')+
+          '</div>'+
+          '<div class="kb-mo-comment-add">'+
+            '<textarea id="kb-mo-comment-inp" placeholder="コメントを追加…" rows="2"></textarea>'+
+            '<button onclick="kbAddComment('+task.id+')">送信</button>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  document.body.appendChild(mo);
+}
+
+function kbCommentHtml(c){
+  return '<div class="kb-mo-comment">'+
+    '<div class="kb-mo-comment-author">'+xe2(c.author||'匿名')+'</div>'+
+    '<div class="kb-mo-comment-text">'+xe2(c.content)+'</div>'+
+    '<div class="kb-mo-comment-time">'+xe2((c.created_at||'').slice(0,16))+'</div>'+
+  '</div>';
+}
+
+function kbRefreshModal(){
+  if(!kbOpenTask)return;
+  kbRenderModal();
+}
+
+function kbCloseModal(){
+  var mo=document.getElementById('kb-modal');if(mo)mo.remove();
+  kbOpenTask=null; kbComments=[];
+}
+
+function kbTitleKey(e,taskId){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();kbSaveTitle(taskId);}}
+async function kbSaveTitle(taskId){
+  var inp=document.getElementById('kb-mo-title-inp');if(!inp)return;
+  var title=inp.value.trim();if(!title)return;
+  var task=kbTasks.find(function(t){return t.id===taskId;});
+  if(task&&task.title===title)return;
+  await kbUpdateTaskField(taskId,{title:title});
+}
+async function kbSaveDesc(taskId){
+  var ta=document.getElementById('kb-mo-desc');if(!ta)return;
+  var desc=ta.value;
+  var task=kbTasks.find(function(t){return t.id===taskId;});
+  if(task&&task.description===desc)return;
+  await kbUpdateTaskField(taskId,{description:desc});
+}
+async function kbAddComment(taskId){
+  var inp=document.getElementById('kb-mo-comment-inp');if(!inp)return;
+  var content=inp.value.trim();if(!content)return;
+  inp.value='';
+  try{
+    var c=await api.kanban.addComment(taskId,{content:content,author:window.pjMyName||'匿名'});
+    kbComments.push(c);
+    var commentsEl=document.getElementById('kb-mo-comments');
+    if(commentsEl)commentsEl.insertAdjacentHTML('beforeend',kbCommentHtml(c));
+  }catch(err){alert('コメントエラー: '+err.message);}
+}
 </script>
 
 <!-- プロジェクト管理: タスクドロワー -->

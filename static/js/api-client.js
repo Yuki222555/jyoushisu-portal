@@ -104,5 +104,22 @@ const api = (() => {
     deleteComment: (pid, tid, cid)    => del(`/api/projects/${pid}/tasks/${tid}/comments/${cid}`),
   };
 
-  return { board, devices, inquiries, meetings, smartphones, projects };
+  // ── タスクボード (kanban) ─────────────────────────────────────────────
+  const kanban = {
+    getColumns:    ()            => get("/api/kb/columns"),
+    addColumn:     (data)        => post("/api/kb/columns", data),
+    updateColumn:  (id, data)    => put(`/api/kb/columns/${id}`, data),
+    deleteColumn:  (id)          => del(`/api/kb/columns/${id}`),
+
+    getTasks:      (archived)    => get(`/api/kb/tasks${archived ? "?archived=1" : ""}`),
+    addTask:       (data)        => post("/api/kb/tasks", data),
+    updateTask:    (id, data)    => put(`/api/kb/tasks/${id}`, data),
+    deleteTask:    (id)          => del(`/api/kb/tasks/${id}`),
+
+    getComments:   (tid)         => get(`/api/kb/tasks/${tid}/comments`),
+    addComment:    (tid, data)   => post(`/api/kb/tasks/${tid}/comments`, data),
+    deleteComment: (tid, cid)    => del(`/api/kb/tasks/${tid}/comments/${cid}`),
+  };
+
+  return { board, devices, inquiries, meetings, smartphones, projects, kanban };
 })();
