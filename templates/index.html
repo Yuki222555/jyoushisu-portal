@@ -992,31 +992,48 @@ function boardDefaultTasks(){
   ];
 }
 async function boardExportCSV(year,month){
+  if(!window.XLSX){
+    await new Promise(function(resolve,reject){
+      var s=document.createElement('script');
+      s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload=resolve;s.onerror=function(){reject(new Error('SheetJS読み込み失敗'));};
+      document.head.appendChild(s);
+    });
+  }
   var dls=await window.claude.use('downloads');
   if(!dls){alert('ダウンロード機能が利用できません');return;}
   var ymStr=year+'-'+String(month).padStart(2,'0');
   var daysInMonth=new Date(year,month,0).getDate();
-  for(var pi=0;pi<boardPersons.length;pi++){
-    var person=boardPersons[pi];
-    var rows=[['月次スケジュール（'+ymStr+'） — '+person]];
-    rows.push(['日付','タスク/作業名','予定時間（h）','完了']);
-    var hasSchedule=false;
+  var wb=XLSX.utils.book_new();
+  boardPersons.forEach(function(person){
+    var activeTasks=boardTaskData.filter(function(t){return t.person===person&&t.status!=='完了';});
+    var taskLines=activeTasks.map(function(t){
+      return t.name+' ('+t.status+'・'+(t.percent||0)+'%)'+(t.dueDate?'　期限:'+t.dueDate:'');
+    });
+    var sd=[['タスク・予定管理表　担当：'+person,'','']];
+    sd.push(['日付','予定・想定時間','進行中のタスク']);
     for(var d=1;d<=daysInMonth;d++){
       var dateStr=ymStr+'-'+String(d).padStart(2,'0');
       var dk=person+'||'+dateStr;
       var items=boardPlanData[dk]||[];
-      items.forEach(function(item){hasSchedule=true;rows.push([dateStr,item.task,item.hours,item.done?'完了':'未完了']);});
+      var sched=items.map(function(i){return i.task+'：'+i.hours+'時間'+(i.done?'（完）':'');}).join('\n');
+      sd.push([d+'日',sched,d===1?taskLines.join('\n'):'']);
     }
-    if(!hasSchedule)rows.push(['（この月のスケジュールデータなし）','','','']);
-    rows.push(['']);rows.push(['タスク進捗一覧']);
-    rows.push(['タスク名','ステータス','進捗%','優先度','期限','依頼元','メモ']);
-    var tasks=boardTaskData.filter(function(t){return t.person===person;});
-    if(tasks.length===0)rows.push(['（タスクなし）','','','','','','']);
-    tasks.forEach(function(t){rows.push([t.name,t.status,(t.percent||0)+'%',t.priority||'なし',t.dueDate||'',t.from||'',t.note||'']);});
-    var csv='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
-    try{await dls.save({filename:ymStr+'_'+person+'.csv',data:csv});}
-    catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited'))break;}
+    var ws=XLSX.utils.aoa_to_sheet(sd);
+    ws['!cols']=[{wch:8},{wch:55},{wch:45}];
+    ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:2}}];
+    XLSX.utils.book_append_sheet(wb,ws,person);
+  });
+  var wbout=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  var blob=new Blob([wbout],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  var filename=ymStr+'_チームボード.xlsx';
+  if(window.claude&&window.claude.use){
+    var dls=await window.claude.use('downloads');
+    if(dls){try{await dls.save({filename:filename,data:blob});}catch(e){if(e&&e.code!=='declined')console.error('download error:',e);}return;}
   }
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
 }
 function renderBoard(){
   boardLoad();boardDate=schToday();
@@ -1088,7 +1105,7 @@ function boardRender(){
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
       '<select id="bex-ym" class="fi2" style="font-size:13px;padding:5px 8px">'+ymOpts+'</select>'+
       '<button onclick="var v=document.getElementById(\'bex-ym\').value;boardExportCSV(v.split(\'-\')[0],parseInt(v.split(\'-\')[1]))" class="btn" style="font-size:12px;padding:5px 14px">ダウンロード</button>'+
-      '<span style="font-size:11.5px;color:var(--fm)">担当者ごとにCSVファイルが保存されます</span></div></div>';
+      '<span style="font-size:11.5px;color:var(--fm)">担当者ごとのシートを含むExcel（.xlsx）を出力します</span></div></div>';
   }
   document.getElementById('boardp').innerHTML=
     '<div class="ph"><div><div class="ptw"><div class="pt">チームボード</div><button class="fbtn" id="fb-board" onclick="toggleFav(\'board\',\'チームボード\')">☆</button></div><div class="ps" style="margin-top:4px">作業予定・タスク進捗（担当者管理）</div></div></div>'+
