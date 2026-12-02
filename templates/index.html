@@ -253,6 +253,18 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
             <button class="btn" style="margin-top:14px;font-size:12.5px" onclick="event.stopPropagation();go('board')">チームボードを開く →</button>
           </div>
         </div>
+        <div class="sc" onclick="go('inquiries')" style="cursor:pointer">
+          <div class="sh2"><div class="sti">📨 問い合わせ・依頼管理</div><a class="sl2" onclick="event.stopPropagation();go('inquiries')">開く ›</a></div>
+          <div style="padding:16px 20px">
+            <div id="dash-inq-counts" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+              <span class="badge re">未対応 <span id="dash-inq-new">‐</span></span>
+              <span class="badge or">対応中 <span id="dash-inq-wip">‐</span></span>
+              <span class="badge gr">解決済 <span id="dash-inq-done">‐</span></span>
+            </div>
+            <div style="font-size:13px;color:var(--fm);line-height:1.8">依頼・トラブル対応の一元管理<br>カテゴリ別 / FAQ自動生成</div>
+            <button class="btn" style="margin-top:14px;font-size:12.5px" onclick="event.stopPropagation();go('inquiries')">問い合わせを開く →</button>
+          </div>
+        </div>
         <div class="sc"><div class="sh2"><div class="sti">🤝 ヴァレイン関連</div><a class="sl2" onclick="go('vendors')">すべて見る ›</a></div><a href="https://nf5100.sharepoint.com/:x:/r/sites/nf/_layouts/15/Doc.aspx?sourcedoc=%7B79AA02FD-56D1-4F26-8239-814A24CE0CDE%7D&file=AiiPo_%25u8ab2%25u984c%25u30fb%25u904b%25u7528%25u691c%25u8a0e%25u4e00%25u89a7.xlsx&action=default&mobileredirect=true" target="_blank" style="text-decoration:none;color:inherit"><div class="vi"><div><div class="vin">AiiPo課題・運用検討一覧</div><div class="vim">SharePoint Excel</div></div><span style="color:var(--fl);font-size:14px">↗</span></div></a><a href="https://docs.google.com/spreadsheets/d/1fvgiVbzZH2AoVCstDPWvqpL7DoHs1swwFAy2r0rjza0/edit?gid=0#gid=0" target="_blank" style="text-decoration:none;color:inherit"><div class="vi"><div><div class="vin">2026.10以降工数管理表</div><div class="vim">Google スプレッドシート</div></div><span style="color:var(--fl);font-size:14px">↗</span></div></a></div>
       </div>
     </div>
@@ -413,6 +425,7 @@ function go(v){
   if(v==='board')renderBoard();
   if(v==='schedule')renderSchedule();
   if(v==='inquiries')renderInquiries();
+  if(v==='dashboard')updateDashInqCount();
   if(v==='meeting')renderMeeting();
   if(v==='setuplist')renderSetupList();
   document.getElementById('sidebar').classList.remove('open');
@@ -1760,6 +1773,18 @@ function meetingSaveDec(meetingId,editId){
   meetingAddDecId=null;meetingEditDecKey=null;meetingSave();meetingRender();
 }
 
+async function updateDashInqCount(){
+  try{
+    var rows=await api.inquiries.list();
+    var n=rows.filter(function(r){return r.status==='未対応';}).length;
+    var w=rows.filter(function(r){return r.status==='対応中';}).length;
+    var d=rows.filter(function(r){return r.status==='解決済';}).length;
+    var ne=document.getElementById('dash-inq-new');
+    var we=document.getElementById('dash-inq-wip');
+    var de=document.getElementById('dash-inq-done');
+    if(ne)ne.textContent=n;if(we)we.textContent=w;if(de)de.textContent=d;
+  }catch(e){}
+}
 /* ===== INQUIRIES ===== */
 var inqData=[],inqFilter='全て',inqAdding=false,inqEditId=null,inqTab='list';
 var INQ_CATS={'依頼系':['アカウント発行・変更','PC・機器の設定','ソフトウェアインストール','その他依頼'],'トラブル系':['PC・ハード障害','メール・Teams','Officeアプリ','ネットワーク・VPN','その他トラブル']};
@@ -2100,7 +2125,7 @@ function removeQL(i){
   localStorage.setItem('qlLinks',JSON.stringify(links));
   renderQuickLinks();
 }
-ld();lf();renderFavBtns();renderFavNav();renderQuickLinks();
+ld();lf();renderFavBtns();renderFavNav();renderQuickLinks();updateDashInqCount();
 const h=location.hash.replace('#','');
 go(h&&document.getElementById('view-'+h)?h:'dashboard');
 document.getElementById('pcm').addEventListener('click',function(e){if(e.target===this)closeM()});
