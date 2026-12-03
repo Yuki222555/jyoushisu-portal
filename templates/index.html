@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+﻿<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>情報システムポータル</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
@@ -181,104 +181,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 @media(max-width:1024px){.qg{grid-template-columns:repeat(2,1fr)}.lg{grid-template-columns:repeat(2,1fr)}.cg{grid-template-columns:1fr}.kbg{grid-template-columns:1fr}.fg{grid-template-columns:1fr}.fg2.s2{grid-column:1}}
 @media(max-width:768px){.sidebar{transform:translateX(-100%);transition:transform .25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.topbar{padding:0 16px}.page{padding:16px;gap:14px}.qg{grid-template-columns:1fr 1fr;gap:10px}.lg{grid-template-columns:1fr 1fr}.mt{display:flex!important}.tbadge{display:none}}
 .mt{display:none}
-/* ── プロジェクト管理 ───────────────────────────────── */
-/* プロジェクト一覧 */
-.pj-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.pj-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);box-shadow:var(--sh);cursor:pointer;transition:box-shadow .15s,border-color .15s;overflow:hidden}
-.pj-card:hover{box-shadow:var(--shm);border-color:var(--ac)}
-.pj-cbar{height:4px}
-.pj-cbody{padding:13px 15px}
-.pj-cname{font:700 14px/1.3 inherit}
-.pj-cdesc{font-size:12px;color:var(--fm);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pj-cprog{margin-top:10px}
-.pj-cprog-bar{height:4px;background:var(--sf2);border-radius:999px;overflow:hidden;margin-top:4px}
-.pj-cprog-fill{height:100%;background:var(--gr);border-radius:999px}
-.pj-cfoot{display:flex;align-items:center;gap:5px;margin-top:10px;padding-top:9px;border-top:1px solid var(--bd);flex-wrap:wrap}
-/* カンバンツールバー */
-.pj-qf-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.pj-qf-btn{padding:4px 11px;border-radius:999px;border:1.5px solid var(--bd);background:var(--sf);font:600 12px inherit;cursor:pointer;color:var(--fm);transition:all .15s;white-space:nowrap}
-.pj-qf-btn:hover{border-color:var(--ac);color:var(--at)}
-.pj-qf-btn.active{border-color:var(--ac);background:var(--al);color:var(--at)}
-.pj-qf-btn:disabled{opacity:.45;cursor:default}
-.pj-search{display:flex;align-items:center;gap:6px;background:var(--sf);border:1.5px solid var(--bd);border-radius:8px;padding:5px 11px}
-.pj-search input{border:none;background:transparent;outline:none;font:inherit;color:var(--fg);font-size:13px;width:130px}
-.pj-search input::placeholder{color:var(--fl)}
-.pj-vt-row{display:flex;border:1.5px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--sf)}
-.pj-vt-btn{padding:5px 11px;border:none;background:transparent;font:500 12px inherit;cursor:pointer;color:var(--fm);transition:background .15s}
-.pj-vt-btn.active{background:var(--al);color:var(--at);font-weight:700}
-.pj-prog-bar{height:5px;background:var(--sf2);border-radius:999px;overflow:hidden;flex:1;min-width:50px}
-.pj-prog-fill{height:100%;background:var(--gr);border-radius:999px;transition:width .3s}
-/* カンバンボード */
-.pj-kanban{display:flex;gap:11px;overflow-x:auto;padding-bottom:14px;align-items:flex-start;min-height:200px}
-.pj-col{flex:0 0 240px;background:var(--sf2);border-radius:var(--ra);border:1.5px solid var(--bd);display:flex;flex-direction:column;transition:border-color .15s,background .15s}
-.pj-col.drag-over{border-color:var(--ac);background:var(--al)}
-.pj-col-hdr{padding:10px 12px 8px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:7px}
-.pj-col-name{font:700 13px/1 inherit;flex:1}
-.pj-col-cnt{font:700 11px/1 inherit;color:var(--fm);background:var(--bd);padding:2px 7px;border-radius:999px}
-.pj-col-body{flex:1;padding:6px;display:flex;flex-direction:column;gap:5px;min-height:60px}
-/* タスクカード */
-.pj-task{background:var(--sf);border:1px solid var(--bd);border-radius:7px;padding:9px 10px;cursor:pointer;transition:box-shadow .15s,border-color .15s,opacity .15s;box-shadow:var(--sh);user-select:none}
-.pj-task:hover{box-shadow:var(--shm);border-color:var(--ac)}
-.pj-task.dragging{opacity:.4;border-style:dashed}
-.pj-task.done-task{opacity:.7}
-.pj-task-top{display:flex;align-items:flex-start;gap:7px}
-.pj-task-cb{width:16px;height:16px;border-radius:4px;border:2px solid var(--bd);flex-shrink:0;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--sf)}
-.pj-task-cb:hover{border-color:var(--ac)}
-.pj-task-cb.done{background:var(--gr);border-color:var(--gr)}
-.pj-task-title{font:600 13px/1.4 inherit;flex:1}
-.pj-task-title.done{text-decoration:line-through;color:var(--fm)}
-.pj-task-meta{display:flex;align-items:center;gap:5px;margin-top:6px;flex-wrap:wrap}
-.pj-av{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 10px/1 inherit;color:#fff;flex-shrink:0}
-.pj-task-due{font-size:11px;color:var(--fm)}
-.pj-task-due.overdue{color:var(--re);font-weight:700}
-.pj-task-cmt{font-size:11px;color:var(--fm);display:flex;align-items:center;gap:2px;margin-left:auto}
-/* タグ */
-.pj-tag{display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:4px;font:600 11px/1.6 inherit;white-space:nowrap}
-/* インライン追加 */
-.pj-inline{margin:0 6px 6px;animation:pjIn .12s ease}
-@keyframes pjIn{from{opacity:0;transform:translateY(-3px)}}
-.pj-inline-ta{width:100%;padding:7px 9px;border-radius:7px;border:1.5px solid var(--ac);background:var(--sf);font:inherit;font-size:13px;color:var(--fg);outline:none;resize:none}
-.pj-inline-hint{font-size:11px;color:var(--fm);margin-top:3px;padding:0 2px}
-.pj-add-col-btn{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 10px;border:none;background:transparent;font:500 12px inherit;color:var(--fm);cursor:pointer;width:100%;transition:all .15s;border-top:1px solid var(--bd);margin-top:auto}
-.pj-add-col-btn:hover{background:var(--al);color:var(--at)}
-/* リスト表示 */
-.pj-list{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);box-shadow:var(--sh);overflow:hidden}
-.pj-list-row{display:grid;grid-template-columns:28px 1fr 100px 90px 90px;align-items:center;gap:10px;padding:9px 15px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .1s}
-.pj-list-row:last-child{border-bottom:none}
-.pj-list-row:hover{background:var(--sf2)}
-.pj-list-hdr{background:var(--sf2);cursor:default;font:700 11px/1 inherit;color:var(--fm);letter-spacing:.04em;text-transform:uppercase}
-.pj-list-hdr:hover{background:var(--sf2)}
-/* ドロワー */
-.pj-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:150;display:none}
-.pj-overlay.open{display:block}
-.pj-drawer{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:95vw;background:var(--sf);border-left:1px solid var(--bd);box-shadow:-4px 0 20px rgba(0,0,0,.12);z-index:160;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease}
-.pj-drawer.open{transform:translateX(0)}
-.pj-dh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--bd);gap:8px}
-.pj-dc{flex:1;overflow-y:auto}
-.pj-dsec{padding:13px 18px;border-bottom:1px solid var(--bd)}
-.pj-dsec:last-child{border-bottom:none}
-.pj-dlabel{font:700 11px/1 inherit;color:var(--fm);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
-.pj-dtitle{font:700 16px/1.4 inherit;border:none;background:transparent;outline:none;width:100%;color:var(--fg);font-family:inherit;resize:none;padding:0}
-.pj-status-row{display:flex;gap:5px;flex-wrap:wrap}
-.pj-status-btn{padding:4px 10px;border-radius:6px;border:1.5px solid var(--bd);background:var(--sf2);font:600 12px inherit;cursor:pointer;color:var(--fm);transition:all .15s}
-.pj-status-btn.active{border-color:var(--ac);background:var(--al);color:var(--at)}
-.pj-dfield{width:100%;padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:var(--sf);font:inherit;font-size:13px;color:var(--fg);outline:none}
-.pj-dfield:focus{border-color:var(--ac)}
-.pj-dfield.ta{resize:vertical;min-height:68px}
-.pj-tag-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.pj-cmt-list{display:flex;flex-direction:column;gap:9px;margin-bottom:11px}
-.pj-cmt{background:var(--sf2);border-radius:7px;padding:9px 12px}
-.pj-cmt-author{font:700 11.5px/1 inherit;color:var(--ac);margin-bottom:3px}
-.pj-cmt-body{font-size:13px;line-height:1.5}
-.pj-cmt-time{font:12px/1 inherit;color:var(--fl);margin-top:3px}
-.pj-cmt-ir{display:flex;gap:7px;align-items:flex-end}
-.pj-cmt-ir textarea{flex:1;padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:var(--sf);font:inherit;font-size:13px;color:var(--fg);outline:none;resize:none;min-height:54px}
-.pj-cmt-ir textarea:focus{border-color:var(--ac)}
-.pj-myname{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--fm)}
-.pj-myname input{border:none;border-bottom:1.5px solid var(--bd);background:transparent;font:inherit;font-size:12.5px;color:var(--fg);outline:none;width:65px;padding:1px 3px}
-.pj-myname input:focus{border-color:var(--ac)}
-.pj-empty{text-align:center;padding:36px 20px;color:var(--fm);font-size:13px}
-@media(max-width:768px){.pj-cards{grid-template-columns:1fr}.pj-col{flex:0 0 220px}.pj-list-row{grid-template-columns:28px 1fr 80px 70px}}
+.sidebar{transition:transform .25s,width .25s}.sidebar.collapsed{transform:translateX(-220px)}.main{transition:margin-left .25s}.main.sidebar-collapsed{margin-left:0}.sb-toggle{width:36px;height:36px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--fm);font-size:16px;transition:background .15s;flex-shrink:0}.sb-toggle:hover{background:var(--sf2)}
 /* ── タスクボード (kanban) ───────────────────────── */
 .kb-layout{display:flex;height:100%;overflow:hidden}
 .kb-inbox{width:280px;min-width:280px;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:14px}
@@ -381,7 +284,6 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
     <div class="ni active" data-v="dashboard" onclick="go('dashboard')"><span class="ic">⊞</span>ダッシュボード</div>
     <div class="ni" data-v="board" onclick="go('board')"><span class="ic">📋</span>スケジュール管理</div>
     <div class="ni" data-v="kanban" onclick="go('kanban')"><span class="ic">🗂</span>タスクボード</div>
-    <div class="ni" data-v="projects" onclick="go('projects')"><span class="ic">📁</span>プロジェクト管理</div>
     <div class="snl">管理</div>
     <div class="ni" data-v="pcinv" onclick="go('pcinv')"><span class="ic">💻</span>PC・機器台帳</div>
     <div class="ni" data-v="setuplist" onclick="go('setuplist')"><span class="ic">🗂</span>セットアップ一覧</div>
@@ -400,7 +302,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 
 <div class="main">
   <div class="topbar">
-    <button class="ib mt" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    <button class="sb-toggle" id="sb-toggle-btn" onclick="toggleSidebar()" title="サイドバーを開閉">☰</button>
     <div class="tbadge">🔒 情シス限定</div>
     <div class="sbox"><span style="color:var(--fl);font-size:14px">🔍</span><input type="text" placeholder="手順書・問い合わせ・システムを検索"></div>
     <div class="sp"></div>
@@ -512,7 +414,6 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
   </div>
 
   <div class="view" id="view-board"><div class="page" id="boardp"></div></div>
-  <div class="view" id="view-projects"><div class="page" id="projectsp"></div></div>
   <div class="view" id="view-schedule"><div class="page" id="schp"></div></div>
   <div class="view" id="view-kanban" style="overflow:hidden"><div id="kanbanp" style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0"></div></div>
   <div class="view" id="view-testflight"><div class="page" id="tfp"></div></div>
@@ -618,7 +519,7 @@ function go(v){
   if(v==='phonesetup')renderPhoneSetup();
   if(v==='opsmanual')renderOpsManual();
   if(v==='board')renderBoard();
-  if(v==='projects')renderProjects();
+
   if(v==='schedule')renderSchedule();
   if(v==='inquiries')renderInquiries();
   if(v==='dashboard')updateDashInqCount();
@@ -2356,390 +2257,23 @@ function removeQL(i){
   localStorage.setItem('qlLinks',JSON.stringify(links));
   renderQuickLinks();
 }
-/* ===== プロジェクト管理 ===== */
-var pjProjects=[],pjTasks=[],pjComments=[];
-var pjPageView='list',pjKView='board';
-var pjProject=null,pjTaskId=null;
-var pjQF='all',pjSearch='',pjMyName='';
-var pjInlineCol=null,pjDragId=null;
-
-function pjInit(){pjMyName=localStorage.getItem('pjMyName')||'';}
-function xe2(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-
-var PJ_COLS=[
-  {key:'やること',icon:'□',color:'var(--fm)'},
-  {key:'進行中',icon:'▶',color:'var(--ac)'},
-  {key:'レビュー',icon:'🔍',color:'var(--ye)'},
-  {key:'完了',icon:'✓',color:'var(--gr)'}
-];
-var PJ_PRI={高:'re',中:'or',低:'gy'};
-var PJ_TAG_PAL=['#1878c8','#b83030','#1a9444','#c97010','#9a7200','#2a5aaa','#4a1a8a','#c8601a'];
-
-function pjTagColor(tag){var h=0;for(var i=0;i<tag.length;i++)h=(h*31+tag.charCodeAt(i))%PJ_TAG_PAL.length;return PJ_TAG_PAL[h];}
-function pjTagsOf(t){return (t.tags||'').split(',').filter(Boolean);}
-function pjTagChip(tag,extra){var c=pjTagColor(tag);return '<span class="pj-tag" style="background:'+c+'22;color:'+c+';border:1px solid '+c+'66"'+(extra||'')+'>'+xe2(tag)+'</span>';}
-function pjAv(name){if(!name)return '';var cs=['#1878c8','#1a9444','#c97010','#b83030','#9a7200','#2a5aaa'];var i=name.charCodeAt(0)%cs.length;return '<span class="pj-av" style="background:'+cs[i]+'">'+xe2(name[0])+'</span>';}
-function pjFmtDate(s){
-  if(!s)return null;
-  var d=new Date(s);var today=new Date();today.setHours(0,0,0,0);
-  d.setHours(0,0,0,0);
-  var diff=d-today;
-  var str=s.substring(5).replace('-','/');
-  return {str:str,overdue:diff<0,today:diff===0,soon:diff>=0&&diff<=86400000*3};
+function toggleSidebar(){
+  var sb=document.getElementById('sidebar');
+  var mn=document.querySelector('.main');
+  var collapsed=sb.classList.toggle('collapsed');
+  mn.classList.toggle('sidebar-collapsed',collapsed);
+  localStorage.setItem('sbCollapsed',collapsed?'1':'0');
+  var btn=document.getElementById('sb-toggle-btn');
+  if(btn)btn.textContent=collapsed?'▶':'☰';
 }
-function pjAllTags(){var s={};pjTasks.forEach(function(t){pjTagsOf(t).forEach(function(g){s[g]=1;});});return Object.keys(s);}
-function pjSaveMyName(v){pjMyName=v.trim();localStorage.setItem('pjMyName',pjMyName);}
-
-async function renderProjects(){
-  pjInit();
-  try{pjProjects=await api.projects.list();}catch(e){pjProjects=[];}
-  pjPageView='list';pjProject=null;pjTaskId=null;
-  pjRenderProjectList();
-}
-
-function pjRenderProjectList(){
-  var el=document.getElementById('projectsp');if(!el)return;
-  var cards=pjProjects.map(function(p){
-    var total=p.taskTotal||0,done=(p.taskCounts||{})['完了']||0;
-    var pct=total?Math.round(done/total*100):0;
-    var badges=PJ_COLS.map(function(c){var n=(p.taskCounts||{})[c.key]||0;return n?'<span class="pj-tag" style="background:var(--sf2);color:var(--fm);border:1px solid var(--bd)">'+xe2(c.key)+' '+n+'</span>':'';}).join('');
-    return '<div class="pj-card" onclick="pjOpenProject('+p.id+')">'+
-      '<div class="pj-cbar" style="background:'+xe2(p.color)+'"></div>'+
-      '<div class="pj-cbody">'+
-      '<div class="pj-cname">'+xe2(p.name)+'</div>'+
-      (p.description?'<div class="pj-cdesc">'+xe2(p.description)+'</div>':'')+
-      (total?'<div class="pj-cprog"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--fm);margin-bottom:3px"><span>完了 '+done+'/'+total+'</span><span>'+pct+'%</span></div>'+
-      '<div class="pj-cprog-bar"><div class="pj-cprog-fill" style="width:'+pct+'%"></div></div></div>':'')+
-      '<div class="pj-cfoot">'+badges+'</div>'+
-      '</div></div>';
-  }).join('');
-  el.innerHTML=
-    '<div class="ph">'+
-      '<div><div class="ptw"><div class="pt">📁 プロジェクト管理</div></div>'+
-      '<div class="ps">プロジェクトごとのタスクをカンバンで管理</div></div>'+
-      '<div style="display:flex;align-items:center;gap:10px">'+
-        '<div class="pj-myname">👤 自分:<input type="text" value="'+xe2(pjMyName)+'" placeholder="名前を設定" onblur="pjSaveMyName(this.value)" onkeydown="if(!event.isComposing&&event.key===\'Enter\')this.blur()"></div>'+
-        '<button class="btn" onclick="pjNewProject()">＋ 新規プロジェクト</button>'+
-      '</div>'+
-    '</div>'+
-    (pjProjects.length===0
-      ?'<div class="pj-empty">プロジェクトがありません<br><br><button class="btn" onclick="pjNewProject()" style="margin:0 auto">プロジェクトを作成</button></div>'
-      :'<div class="pj-cards">'+cards+'</div>');
-}
-
-async function pjOpenProject(id){
-  pjProject=pjProjects.find(function(p){return p.id===id;})||{id:id,name:'',color:'#1878c8'};
-  pjPageView='kanban';pjSearch='';pjQF='all';pjKView='board';pjInlineCol=null;
-  try{pjTasks=await api.projects.getTasks(id);}catch(e){pjTasks=[];}
-  pjRenderKanban();
-}
-
-function pjFilteredTasks(){
-  var today=new Date();today.setHours(0,0,0,0);
-  var week=new Date(today);week.setDate(week.getDate()+7);
-  return pjTasks.filter(function(t){
-    if(pjQF==='mine'&&t.assignee!==pjMyName)return false;
-    if(pjQF==='today'){if(!t.dueDate)return false;var d=new Date(t.dueDate);d.setHours(0,0,0,0);if(d.getTime()!==today.getTime())return false;}
-    if(pjQF==='week'){if(!t.dueDate)return false;var d2=new Date(t.dueDate);d2.setHours(0,0,0,0);if(d2<today||d2>week)return false;}
-    if(pjSearch){var q=pjSearch.toLowerCase();if(!((t.title||'').toLowerCase().includes(q)||(t.description||'').toLowerCase().includes(q)||(t.assignee||'').toLowerCase().includes(q)||(t.tags||'').toLowerCase().includes(q)))return false;}
-    return true;
-  });
-}
-
-function pjRenderKanban(){
-  var el=document.getElementById('projectsp');if(!el)return;
-  var p=pjProject;
-  var total=pjTasks.length,done=pjTasks.filter(function(t){return t.status==='完了';}).length;
-  var pct=total?Math.round(done/total*100):0;
-
-  var qfBtns=[{k:'all',l:'すべて'},{k:'mine',l:'自分のタスク',d:!pjMyName},{k:'today',l:'今日期限'},{k:'week',l:'今週期限'}]
-    .map(function(q){return '<button type="button" class="pj-qf-btn'+(pjQF===q.k?' active':'')+'"'+(q.d?' disabled title="名前を先に設定してください"':'')+' onclick="pjQF=\''+q.k+'\';pjRenderKanban()">'+q.l+'</button>';}).join('');
-
-  el.innerHTML=
-    '<div>'+
-      '<div style="display:flex;align-items:center;gap:9px;margin-bottom:3px">'+
-        '<button type="button" class="btn2" onclick="renderProjects()" style="font-size:12px;padding:4px 10px">← 一覧</button>'+
-        '<div style="width:11px;height:11px;border-radius:3px;background:'+xe2(p.color)+';flex-shrink:0"></div>'+
-        '<div class="pt" style="font-size:17px">'+xe2(p.name)+'</div>'+
-        '<button type="button" class="btn2" style="margin-left:auto;font-size:11px;padding:4px 9px;color:var(--re);border-color:var(--re)" onclick="pjDeleteProject('+p.id+')">削除</button>'+
-      '</div>'+
-      (p.description?'<div class="ps">'+xe2(p.description)+'</div>':'')+
-      (total?'<div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:var(--fm)">完了 <strong>'+done+'/'+total+'</strong><div class="pj-prog-bar"><div class="pj-prog-fill" style="width:'+pct+'%"></div></div>'+pct+'%</div>':'')+
-    '</div>'+
-    '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">'+
-      '<div class="pj-qf-row">'+qfBtns+'</div>'+
-      '<div class="pj-search"><span style="color:var(--fl);font-size:12px">🔍</span><input id="pj-search" type="text" placeholder="検索…" value="'+xe2(pjSearch)+'" oninput="pjSearchInput(event)"></div>'+
-      '<div class="pj-vt-row">'+
-        '<button type="button" class="pj-vt-btn'+(pjKView==='board'?' active':'')+'" onclick="pjKView=\'board\';pjRenderKanban()">■■ ボード</button>'+
-        '<button type="button" class="pj-vt-btn'+(pjKView==='list'?' active':'')+'" onclick="pjKView=\'list\';pjRenderKanban()">≡ リスト</button>'+
-      '</div>'+
-    '</div>'+
-    '<div id="pj-view-area"></div>';
-
-  var si=document.getElementById('pj-search');
-  if(si&&pjSearch){si.focus();si.setSelectionRange(pjSearch.length,pjSearch.length);}
-  if(pjKView==='board')pjRenderBoard();else pjRenderListView();
-  pjRenderDrawer();
-}
-
-function pjRenderBoard(){
-  var area=document.getElementById('pj-view-area');if(!area)return;
-  var filtered=pjFilteredTasks();
-  var today=new Date();today.setHours(0,0,0,0);
-  var cols=PJ_COLS.map(function(col){
-    var tasks=filtered.filter(function(t){return t.status===col.key;});
-    var cards=tasks.map(function(t){
-      var isDone=col.key==='完了';
-      var df=pjFmtDate(t.dueDate);
-      var dueStr=df?'<span class="pj-task-due'+(df.overdue&&!isDone?' overdue':df.today?' overdue':'')+'">'+(df.overdue&&!isDone?'⚠ ':df.today?'🔥 ':'📅 ')+df.str+'</span>':'';
-      var priCls=PJ_PRI[t.priority||'']||'gy';
-      var priStr=t.priority?'<span class="badge '+priCls+'" style="font-size:10px;padding:1px 5px">'+xe2(t.priority)+'</span>':'';
-      var tags=pjTagsOf(t).map(function(g){return pjTagChip(g);}).join('');
-      var cmtStr=t.commentCount?'<span class="pj-task-cmt">💬 '+t.commentCount+'</span>':'';
-      return '<div class="pj-task'+(isDone?' done-task':'')+'" draggable="true" id="pjt-'+t.id+'" '+
-        'ondragstart="pjDragStart(event,'+t.id+')" onclick="pjOpenTask('+t.id+')">'+
-        '<div class="pj-task-top">'+
-          '<div class="pj-task-cb'+(isDone?' done':'')+'" onclick="event.stopPropagation();pjToggleDone('+t.id+')">'+
-            (isDone?'<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+
-          '</div>'+
-          '<span class="pj-task-title'+(isDone?' done':'')+'">'+xe2(t.title)+'</span>'+
-        '</div>'+
-        '<div class="pj-task-meta">'+pjAv(t.assignee)+dueStr+tags+priStr+cmtStr+'</div>'+
-        '</div>';
-    }).join('');
-    var inlineHtml=pjInlineCol===col.key?
-      '<div class="pj-inline"><textarea class="pj-inline-ta" id="pj-inline-ta" placeholder="タスク名を入力…" rows="2" '+
-      'onkeydown="pjInlineKey(event,\''+col.key+'\')" onblur="setTimeout(pjInlineCancel,160)"></textarea>'+
-      '<div class="pj-inline-hint">Enter で追加 · Esc でキャンセル</div></div>':'';
-    return '<div class="pj-col" id="pjcol-'+col.key+'" '+
-      'ondragover="event.preventDefault()" '+
-      'ondrop="pjDrop(event,\''+col.key+'\')" '+
-      'ondragenter="document.getElementById(\'pjcol-'+col.key+'\').classList.add(\'drag-over\')" '+
-      'ondragleave="pjDragLeave(event,\'pjcol-'+col.key+'\')">'+
-      '<div class="pj-col-hdr"><span class="pj-col-name" style="color:'+col.color+'">'+col.icon+' '+col.key+'</span><span class="pj-col-cnt">'+tasks.length+'</span></div>'+
-      '<div class="pj-col-body">'+cards+'</div>'+
-      inlineHtml+
-      '<button type="button" class="pj-add-col-btn" onclick="pjShowInline(\''+col.key+'\')">＋ 追加</button>'+
-      '</div>';
-  }).join('');
-  area.innerHTML='<div class="pj-kanban">'+cols+'</div>';
-  if(pjInlineCol){var ta=document.getElementById('pj-inline-ta');if(ta)ta.focus();}
-}
-
-function pjRenderListView(){
-  var area=document.getElementById('pj-view-area');if(!area)return;
-  var filtered=pjFilteredTasks();
-  var ord={'やること':0,'進行中':1,'レビュー':2,'完了':3};
-  filtered.sort(function(a,b){return (ord[a.status]||0)-(ord[b.status]||0)||(a.dueDate||'').localeCompare(b.dueDate||'');});
-  var rows=filtered.map(function(t){
-    var isDone=t.status==='完了';
-    var col=PJ_COLS.find(function(c){return c.key===t.status;})||PJ_COLS[0];
-    var df=pjFmtDate(t.dueDate);
-    var dueStr=df?'<span class="pj-task-due'+(df.overdue&&!isDone?' overdue':'')+'">'+(df.overdue&&!isDone?'⚠ ':'')+df.str+'</span>':'<span style="color:var(--fl);font-size:12px">―</span>';
-    var tags=pjTagsOf(t).map(function(g){return pjTagChip(g);}).join('');
-    return '<div class="pj-list-row" onclick="pjOpenTask('+t.id+')">'+
-      '<div class="pj-task-cb'+(isDone?' done':'')+'" onclick="event.stopPropagation();pjToggleDone('+t.id+')" style="margin:0 auto">'+
-        (isDone?'<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+
-      '</div>'+
-      '<div><span class="pj-task-title'+(isDone?' done':'')+'" style="font-size:13px">'+xe2(t.title)+'</span>'+(tags?'<div style="margin-top:3px">'+tags+'</div>':'')+'</div>'+
-      '<span style="font-size:12px;color:'+col.color+'">'+col.icon+' '+col.key+'</span>'+
-      '<div style="display:flex;align-items:center;gap:5px">'+pjAv(t.assignee)+(t.assignee?'<span style="font-size:12px;color:var(--fm)">'+xe2(t.assignee)+'</span>':'')+'</div>'+
-      dueStr+
-      '</div>';
-  }).join('');
-  var inlineHtml=pjInlineCol?
-    '<div style="padding:8px 15px;border-top:1px solid var(--bd)">'+
-    '<textarea class="pj-inline-ta" id="pj-inline-ta" placeholder="タスク名を入力…" rows="2" style="width:100%" '+
-    'onkeydown="pjInlineKey(event,\'やること\')" onblur="setTimeout(pjInlineCancel,160)"></textarea>'+
-    '<div class="pj-inline-hint">Enter で追加 · Esc でキャンセル</div></div>':'';
-  area.innerHTML='<div class="pj-list">'+
-    '<div class="pj-list-row pj-list-hdr"><div></div><div>タスク名</div><div>ステータス</div><div>担当者</div><div>期日</div></div>'+
-    (filtered.length?rows:'<div class="pj-empty">該当タスクがありません</div>')+
-    inlineHtml+'</div>'+
-    (!pjInlineCol?'<button type="button" class="btn2" style="margin-top:10px;font-size:12px" onclick="pjShowInline(\'やること\')">＋ タスクを追加</button>':'');
-  if(pjInlineCol){var ta=document.getElementById('pj-inline-ta');if(ta)ta.focus();}
-}
-
-/* インライン追加 */
-function pjShowInline(colKey){pjInlineCol=colKey;if(pjKView==='board')pjRenderBoard();else pjRenderListView();}
-function pjInlineKey(ev,colKey){
-  if(ev.isComposing)return;
-  if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();var v=(ev.target.value||'').trim();if(v)pjInlineCreate(colKey,v);else pjInlineCancel();}
-  if(ev.key==='Escape')pjInlineCancel();
-}
-function pjInlineCancel(){if(!pjInlineCol)return;pjInlineCol=null;if(pjKView==='board')pjRenderBoard();else pjRenderListView();}
-async function pjInlineCreate(colKey,title){
-  pjInlineCol=null;
-  try{
-    var t=await api.projects.addTask(pjProject.id,{title:title,status:colKey,priority:'中'});
-    pjTasks.push(t);
-  }catch(e){alert('作成失敗: '+e.message);}
-  if(pjKView==='board')pjRenderBoard();else pjRenderListView();
-}
-
-/* ドラッグ&ドロップ */
-function pjDragStart(ev,tid){pjDragId=tid;ev.dataTransfer.effectAllowed='move';setTimeout(function(){var el=document.getElementById('pjt-'+tid);if(el)el.classList.add('dragging');},0);}
-function pjDragLeave(ev,colId){var el=document.getElementById(colId);if(el&&!el.contains(ev.relatedTarget))el.classList.remove('drag-over');}
-function pjDrop(ev,status){
-  ev.preventDefault();
-  ev.currentTarget.classList.remove('drag-over');
-  if(!pjDragId)return;
-  var t=pjTasks.find(function(x){return x.id===pjDragId;});
-  pjDragId=null;
-  if(t&&t.status!==status)pjUpdateStatus(t.id,status);
-  else pjRenderBoard();
-}
-
-/* 検索 */
-function pjSearchInput(ev){
-  if(ev.isComposing)return;
-  pjSearch=ev.target.value;
-  var cp=ev.target.selectionStart;
-  if(pjKView==='board')pjRenderBoard();else pjRenderListView();
-  var e=document.getElementById('pj-search');if(e){e.focus();e.setSelectionRange(cp,cp);}
-}
-
-/* 完了チェック */
-function pjToggleDone(tid){var t=pjTasks.find(function(x){return x.id===tid;});if(!t)return;pjUpdateStatus(tid,t.status==='完了'?'やること':'完了');}
-
-/* タスクCRUD */
-async function pjUpdateStatus(tid,status){
-  if(!pjProject)return;
-  try{
-    var updated=await api.projects.updateTask(pjProject.id,tid,{status:status});
-    var i=pjTasks.findIndex(function(x){return x.id===tid;});
-    if(i>=0)pjTasks[i]=Object.assign(pjTasks[i],updated);
-  }catch(e){alert('更新失敗: '+e.message);}
-  if(pjKView==='board')pjRenderBoard();else pjRenderListView();
-  if(pjTaskId===tid)pjRenderDrawer();
-}
-async function pjSaveField(field,value){
-  if(!pjTaskId||!pjProject)return;
-  try{
-    var upd={};upd[field]=value;
-    var updated=await api.projects.updateTask(pjProject.id,pjTaskId,upd);
-    var i=pjTasks.findIndex(function(x){return x.id===pjTaskId;});
-    if(i>=0)pjTasks[i]=Object.assign(pjTasks[i],updated);
-    if(pjKView==='board')pjRenderBoard();else pjRenderListView();
-  }catch(e){console.error(e);}
-}
-async function pjToggleTag(tag){
-  var t=pjTasks.find(function(x){return x.id===pjTaskId;});if(!t)return;
-  var tags=pjTagsOf(t),idx=tags.indexOf(tag);
-  if(idx>=0)tags.splice(idx,1);else tags.push(tag);
-  await pjSaveField('tags',tags.join(','));
-  pjRenderDrawer();
-}
-async function pjAddTag(tag){
-  tag=(tag||'').trim();if(!tag)return;
-  var t=pjTasks.find(function(x){return x.id===pjTaskId;});if(!t)return;
-  var tags=pjTagsOf(t);
-  if(!tags.includes(tag)){tags.push(tag);await pjSaveField('tags',tags.join(','));}
-  pjRenderDrawer();
-}
-async function pjDeleteTask(tid){
-  if(!confirm('タスクを削除しますか？'))return;
-  try{
-    await api.projects.deleteTask(pjProject.id,tid);
-    pjTasks=pjTasks.filter(function(x){return x.id!==tid;});
-    pjCloseDrawer();
-  }catch(e){alert('削除失敗: '+e.message);}
-  if(pjKView==='board')pjRenderBoard();else pjRenderListView();
-}
-
-/* タスクドロワー */
-async function pjOpenTask(tid){
-  pjTaskId=tid;
-  try{pjComments=await api.projects.getComments(pjProject.id,tid);}catch(e){pjComments=[];}
-  pjRenderDrawer();
-  document.getElementById('pj-overlay').classList.add('open');
-  document.getElementById('pj-drawer').classList.add('open');
-}
-function pjCloseDrawer(){
-  pjTaskId=null;pjComments=[];
-  document.getElementById('pj-overlay').classList.remove('open');
-  document.getElementById('pj-drawer').classList.remove('open');
-  document.getElementById('pj-drawer').innerHTML='';
-}
-function pjRenderDrawer(){
-  var dw=document.getElementById('pj-drawer');if(!dw||!pjTaskId)return;
-  var t=pjTasks.find(function(x){return x.id===pjTaskId;});if(!t)return;
-  var statusBtns=PJ_COLS.map(function(c){return '<button type="button" class="pj-status-btn'+(t.status===c.key?' active':'')+'" onclick="pjUpdateStatus('+t.id+',\''+c.key+'\')">'+c.icon+' '+c.key+'</button>';}).join('');
-  var priOpts=['高','中','低'].map(function(p){return '<option'+(t.priority===p?' selected':'')+'>'+p+'</option>';}).join('');
-  var myTags=pjTagsOf(t),allTags=pjAllTags();
-  var tagChips=allTags.map(function(g){var on=myTags.includes(g);var c=pjTagColor(g);return '<span class="pj-tag" style="background:'+(on?c+'22':'var(--sf2)')+';color:'+(on?c:'var(--fm)')+';border:1px solid '+(on?c+'66':'var(--bd)')+';cursor:pointer" onclick="pjToggleTag(\''+xe2(g)+'\')">'+xe2(g)+(on?' ✕':'')+'</span>';}).join('');
-  var cmtItems=pjComments.map(function(c){return '<div class="pj-cmt"><div class="pj-cmt-author">'+(c.author?xe2(c.author):'匿名')+'</div><div class="pj-cmt-body">'+xe2(c.content)+'</div><div class="pj-cmt-time">'+xe2((c.created_at||'').substring(0,16).replace('T',' '))+'</div></div>';}).join('');
-  dw.innerHTML=
-    '<div class="pj-dh"><span style="font:700 14px/1 inherit;color:var(--fm)">タスク詳細</span><button type="button" class="mc" onclick="pjCloseDrawer()">✕</button></div>'+
-    '<div class="pj-dc">'+
-      '<div class="pj-dsec"><div class="pj-dlabel">タイトル</div>'+
-        '<textarea class="pj-dtitle" rows="2" onblur="pjSaveField(\'title\',this.value)">'+xe2(t.title)+'</textarea></div>'+
-      '<div class="pj-dsec"><div class="pj-dlabel">ステータス</div><div class="pj-status-row">'+statusBtns+'</div></div>'+
-      '<div class="pj-dsec">'+
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">'+
-          '<div><div class="pj-dlabel">担当者</div><input class="pj-dfield" type="text" value="'+xe2(t.assignee||'')+'" placeholder="担当者名" onblur="pjSaveField(\'assignee\',this.value)"></div>'+
-          '<div><div class="pj-dlabel">期日</div><input class="pj-dfield" type="date" value="'+xe2(t.dueDate||'')+'" onchange="pjSaveField(\'due_date\',this.value)"></div>'+
-        '</div>'+
-        '<div style="margin-top:10px"><div class="pj-dlabel">優先度</div><select class="pj-dfield" onchange="pjSaveField(\'priority\',this.value)">'+priOpts+'</select></div>'+
-      '</div>'+
-      '<div class="pj-dsec"><div class="pj-dlabel">タグ</div>'+
-        '<div class="pj-tag-row">'+tagChips+
-          '<input id="pj-tag-in" type="text" placeholder="＋ 新しいタグ" style="border:1.5px dashed var(--bd);border-radius:5px;padding:2px 8px;font:inherit;font-size:12px;color:var(--fg);background:transparent;outline:none;width:95px;transition:border-color .15s" '+
-          'onfocus="this.style.borderColor=\'var(--ac)\'" onblur="this.style.borderColor=\'var(--bd)\'" '+
-          'onkeydown="if(!event.isComposing&&event.key===\'Enter\'){pjAddTag(this.value);this.value=\'\';}">'+
-        '</div></div>'+
-      '<div class="pj-dsec"><div class="pj-dlabel">説明</div>'+
-        '<textarea class="pj-dfield ta" placeholder="説明を入力…" onblur="pjSaveField(\'description\',this.value)">'+xe2(t.description||'')+'</textarea></div>'+
-      '<div class="pj-dsec"><div class="pj-dlabel">コメント ('+pjComments.length+')</div>'+
-        '<div class="pj-cmt-list">'+cmtItems+'</div>'+
-        '<div class="pj-cmt-ir">'+
-          '<textarea id="pj-cmt-new" placeholder="コメントを追加…"></textarea>'+
-          '<button type="button" class="btn" style="padding:7px 12px;font-size:12px" onclick="pjAddComment()">送信</button>'+
-        '</div></div>'+
-      '<div class="pj-dsec" style="display:flex;justify-content:flex-end">'+
-        '<button type="button" class="btn2" style="font-size:12px;padding:5px 11px;color:var(--re);border-color:var(--re)" onclick="pjDeleteTask('+t.id+')">🗑 削除</button>'+
-      '</div>'+
-    '</div>';
-}
-async function pjAddComment(){
-  var ta=document.getElementById('pj-cmt-new');if(!ta)return;
-  var content=ta.value.trim();if(!content)return;
-  try{
-    var c=await api.projects.addComment(pjProject.id,pjTaskId,{content:content,author:pjMyName});
-    pjComments.push(c);
-    var i=pjTasks.findIndex(function(x){return x.id===pjTaskId;});
-    if(i>=0)pjTasks[i].commentCount=(pjTasks[i].commentCount||0)+1;
-    pjRenderDrawer();
-    document.getElementById('pj-overlay').classList.add('open');
-    document.getElementById('pj-drawer').classList.add('open');
-    if(pjKView==='board')pjRenderBoard();else pjRenderListView();
-  }catch(e){alert('送信失敗: '+e.message);}
-}
-
-/* プロジェクトCRUD */
-function pjNewProject(){
-  document.getElementById('pj-mo-pname').value='';
-  document.getElementById('pj-mo-pdesc').value='';
-  document.getElementById('pj-mo-pcolor').value='#1878c8';
-  document.getElementById('pj-modal').classList.add('open');
-  setTimeout(function(){document.getElementById('pj-mo-pname').focus();},100);
-}
-async function pjSaveProject(){
-  var name=document.getElementById('pj-mo-pname').value.trim();
-  if(!name){alert('プロジェクト名を入力してください');return;}
-  try{
-    var prj=await api.projects.add({name:name,description:document.getElementById('pj-mo-pdesc').value.trim(),color:document.getElementById('pj-mo-pcolor').value});
-    pjProjects.unshift(prj);
-    document.getElementById('pj-modal').classList.remove('open');
-    pjRenderProjectList();
-  }catch(e){alert('作成失敗: '+e.message);}
-}
-async function pjDeleteProject(id){
-  if(!confirm('プロジェクトと全タスクを削除しますか？'))return;
-  try{await api.projects.remove(id);pjProjects=pjProjects.filter(function(p){return p.id!==id;});renderProjects();}
-  catch(e){alert('削除失敗: '+e.message);}
-}
-
+(function(){
+  if(localStorage.getItem('sbCollapsed')==='1'){
+    var sb=document.getElementById('sidebar');
+    var mn=document.querySelector('.main');
+    if(sb){sb.classList.add('collapsed');var btn=document.getElementById('sb-toggle-btn');if(btn)btn.textContent='▶';}
+    if(mn)mn.classList.add('sidebar-collapsed');
+  }
+})();
 ld();lf();renderFavBtns();renderFavNav();renderQuickLinks();updateDashInqCount();
 const h=location.hash.replace('#','');
 go(h&&document.getElementById('view-'+h)?h:'dashboard');
@@ -3290,24 +2824,6 @@ async function kbAddComment(taskId){
 }
 </script>
 
-<!-- プロジェクト管理: タスクドロワー -->
-<div class="pj-overlay" id="pj-overlay" onclick="pjCloseDrawer()"></div>
-<div class="pj-drawer" id="pj-drawer"></div>
-
-<!-- プロジェクト管理: 新規プロジェクトモーダル -->
-<div class="mo" id="pj-modal">
-  <div class="mw">
-    <div class="mh"><span class="mt2" id="pj-mo-title">新規プロジェクト</span><button class="mc" onclick="document.getElementById('pj-modal').classList.remove('open')">✕</button></div>
-    <div class="mb">
-      <div class="fg">
-        <div class="fg2 s2"><label class="fl2">プロジェクト名 *</label><input class="fi2" id="pj-mo-pname" type="text" placeholder="例：社内ポータル改善"></div>
-        <div class="fg2 s2"><label class="fl2">説明</label><textarea class="fta" id="pj-mo-pdesc" placeholder="プロジェクトの説明…"></textarea></div>
-        <div class="fg2"><label class="fl2">カラー</label><input class="fi2" id="pj-mo-pcolor" type="color" value="#1878c8" style="height:40px;padding:4px"></div>
-      </div>
-    </div>
-    <div class="mf"><button class="btn2" onclick="document.getElementById('pj-modal').classList.remove('open')">キャンセル</button><button class="btn" onclick="pjSaveProject()">作成</button></div>
-  </div>
-</div>
 
 
 </body></html>
