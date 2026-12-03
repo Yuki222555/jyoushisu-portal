@@ -128,6 +128,17 @@ CREATE TABLE IF NOT EXISTS kb_comments (
     content TEXT NOT NULL,
     created_at TEXT DEFAULT (datetime('now','localtime'))
 );
+CREATE TABLE IF NOT EXISTS kb_labels (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT DEFAULT '',
+    color TEXT DEFAULT '#6b7280',
+    sort_order INTEGER DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS kb_task_labels (
+    task_id INTEGER NOT NULL REFERENCES kb_tasks(id) ON DELETE CASCADE,
+    label_id INTEGER NOT NULL REFERENCES kb_labels(id) ON DELETE CASCADE,
+    PRIMARY KEY (task_id, label_id)
+);
 CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -184,6 +195,36 @@ def _init_db():
         for name, color, order in defaults:
             conn.execute("INSERT INTO kb_columns (name, color, sort_order) VALUES (?,?,?)",
                          (name, color, order))
+    # Seed default labels if empty
+    if not conn.execute("SELECT 1 FROM kb_labels LIMIT 1").fetchone():
+        label_defaults = [
+            ('', '#1a9444', 0), ('', '#c97010', 10), ('', '#b83030', 20),
+            ('', '#1878c8', 30), ('', '#7c3aed', 40), ('', '#9a7200', 50),
+            ('', '#6b7280', 60), ('FAQ', '#b83030', 70),
+        ]
+        for name, color, order in label_defaults:
+            conn.execute("INSERT INTO kb_labels (name, color, sort_order) VALUES (?,?,?)",
+                         (name, color, order))
+    # Migrate old single-label tasks to kb_task_labels
+    tasks_with_labels = conn.execute(
+        "SELECT id, label_color, label_text FROM kb_tasks WHERE label_color != '' AND label_color IS NOT NULL"
+    ).fetchall()
+    for t in tasks_with_labels:
+        already = conn.execute("SELECT 1 FROM kb_task_labels WHERE task_id=?", (t['id'],)).fetchone()
+        if already:
+            continue
+        existing_label = conn.execute(
+            "SELECT id FROM kb_labels WHERE color=? AND name=?", (t['label_color'], t['label_text'] or '')
+        ).fetchone()
+        if existing_label:
+            lid = existing_label['id']
+        else:
+            cur = conn.execute(
+                "INSERT INTO kb_labels (name, color, sort_order) VALUES (?,?,?)",
+                (t['label_text'] or '', t['label_color'], 999)
+            )
+            lid = cur.lastrowid
+        conn.execute("INSERT OR IGNORE INTO kb_task_labels (task_id, label_id) VALUES (?,?)", (t['id'], lid))
     conn.commit()
     conn.close()
 

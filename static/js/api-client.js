@@ -115,6 +115,12 @@ const api = (() => {
     addTask:       (data)        => post("/api/kb/tasks", data),
     updateTask:    (id, data)    => put(`/api/kb/tasks/${id}`, data),
     deleteTask:    (id)          => del(`/api/kb/tasks/${id}`),
+    setTaskLabels: (tid, ids)    => post(`/api/kb/tasks/${tid}/labels`, {labelIds: ids}),
+
+    getLabels:     ()            => get("/api/kb/labels"),
+    addLabel:      (data)        => post("/api/kb/labels", data),
+    updateLabel:   (id, data)    => put(`/api/kb/labels/${id}`, data),
+    deleteLabel:   (id)          => del(`/api/kb/labels/${id}`),
 
     getComments:   (tid)         => get(`/api/kb/tasks/${tid}/comments`),
     addComment:    (tid, data)   => post(`/api/kb/tasks/${tid}/comments`, data),

@@ -256,14 +256,41 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .kb-mo-comment-add textarea{flex:1;border:1.5px solid var(--bd);border-radius:7px;padding:6px 9px;font:inherit;font-size:12.5px;color:var(--fg);background:var(--bg);outline:none;resize:none;min-height:48px}
 .kb-mo-comment-add textarea:focus{border-color:var(--ac)}
 .kb-mo-comment-add button{padding:6px 11px;background:var(--ac);color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;align-self:flex-end}
-/* label editor popup */
-.kb-label-ed{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);padding:14px;z-index:1100;width:200px}
-.kb-label-ed input[type=text]{width:100%;border:1.5px solid var(--bd);border-radius:7px;padding:5px 9px;font:inherit;font-size:12.5px;color:var(--fg);background:var(--bg);outline:none;margin-bottom:8px}
-.kb-label-ed input[type=text]:focus{border-color:var(--ac)}
-.kb-label-colors{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.kb-label-color{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.1s}
-.kb-label-color.sel{border-color:var(--fg)}
-.kb-label-ed-btn{width:100%;padding:6px;background:var(--ac);color:#fff;border:none;border-radius:7px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:600}
+/* label picker (Trello style) */
+.kb-label-ed{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);z-index:1100;width:265px;overflow:hidden}
+.kb-lp-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px;font-size:13px;font-weight:700;color:var(--fg);border-bottom:1px solid var(--bd)}
+.kb-lp-search{width:calc(100% - 24px);margin:8px 12px 4px;border:1.5px solid var(--bd);border-radius:7px;padding:5px 9px;font:inherit;font-size:12.5px;color:var(--fg);background:var(--bg);outline:none;box-sizing:border-box}
+.kb-lp-search:focus{border-color:var(--ac)}
+.kb-lp-sec{padding:4px 12px 2px;font-size:11px;font-weight:700;color:var(--fl);text-transform:uppercase;letter-spacing:.05em}
+.kb-lp-list{max-height:240px;overflow-y:auto;padding:0 8px 4px}
+.kb-lp-item{display:flex;align-items:center;gap:7px;padding:3px 4px;border-radius:7px;cursor:pointer}
+.kb-lp-item:hover{background:var(--al)}
+.kb-lp-cb{width:16px;height:16px;cursor:pointer;accent-color:var(--ac);flex-shrink:0}
+.kb-lp-bar{flex:1;height:30px;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kb-lp-edit{background:none;border:none;cursor:pointer;color:var(--fm);font-size:13px;padding:3px 6px;border-radius:5px;flex-shrink:0;line-height:1}
+.kb-lp-edit:hover{background:var(--sf2);color:var(--ac)}
+.kb-lp-actions{padding:6px 12px 10px;display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--bd);margin-top:4px}
+.kb-lp-new{padding:7px 12px;background:var(--bg);border:1.5px solid var(--bd);border-radius:7px;cursor:pointer;font:inherit;font-size:12.5px;color:var(--fg);text-align:left;width:100%}
+.kb-lp-new:hover{border-color:var(--ac);color:var(--ac);background:var(--al)}
+.kb-lp-editform{padding:8px 10px;background:var(--sf2);border-top:1px solid var(--bd)}
+.kb-lp-editform input{width:100%;border:1.5px solid var(--bd);border-radius:7px;padding:5px 9px;font:inherit;font-size:12.5px;color:var(--fg);background:var(--bg);outline:none;margin-bottom:6px;box-sizing:border-box}
+.kb-lp-editform input:focus{border-color:var(--ac)}
+.kb-lp-colors{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.kb-lp-color{width:28px;height:20px;border-radius:4px;cursor:pointer;border:2px solid transparent;transition:.1s}
+.kb-lp-color.sel{border-color:var(--fg)}
+.kb-lp-editbtns{display:flex;gap:5px}
+.kb-lp-editbtns button{flex:1;padding:5px;border-radius:6px;border:none;cursor:pointer;font:inherit;font-size:12px;font-weight:600}
+.kb-lp-editbtns .save{background:var(--ac);color:#fff}
+.kb-lp-editbtns .del{background:var(--re);color:#fff}
+/* multi-label on card */
+.kb-card-labels{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:5px}
+.kb-card-label{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.kb-card-label-bar{display:inline-block;height:8px;min-width:38px;border-radius:4px}
+/* column drag handle */
+.kb-col-drag{color:var(--fl);cursor:grab;padding:0 3px;font-size:14px;opacity:.5;user-select:none;line-height:1;flex-shrink:0}
+.kb-col-drag:hover{opacity:1;color:var(--fm)}
+.kb-col-drag:active{cursor:grabbing}
+.kb-col.col-drag-over{outline:2px solid var(--ac);outline-offset:-2px}
 /* cover color picker */
 .kb-cover-ed{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);padding:14px;z-index:1100;width:180px}
 .kb-cover-colors{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -274,7 +301,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .kb-col-color-ed{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);padding:10px;z-index:1100;display:flex;flex-wrap:wrap;gap:6px;width:160px}
 .kb-col-color-swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent}
 .kb-col-color-swatch.sel{border-color:var(--fg)}
-.kb-menu-btn{background:none;border:none;cursor:pointer;color:var(--fm);font-size:18px;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}.kb-menu-btn:hover{background:var(--al);color:var(--ac)}.kb-board-toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px 6px;min-height:44px}.kb-filter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;font-size:12px}.kb-filter-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;cursor:default;border:2px solid currentColor}.kb-filter-pill-clear{background:none;border:none;cursor:pointer;font-size:12px;padding:0 2px;margin-left:2px;line-height:1;color:inherit;opacity:.7}.kb-filter-pill-clear:hover{opacity:1}.kb-arc-mo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1200;display:flex;align-items:center;justify-content:center;padding:20px 16px}.kb-arc-box{background:var(--sf);border-radius:12px;width:520px;max-width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:var(--shl)}.kb-arc-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bd);flex-shrink:0}.kb-arc-head-title{font-size:16px;font-weight:700;color:var(--fg)}.kb-arc-search{margin:12px 20px 0;border:1.5px solid var(--bd);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;color:var(--fg);background:var(--bg);outline:none;width:calc(100% - 40px);box-sizing:border-box;flex-shrink:0}.kb-arc-search:focus{border-color:var(--ac)}.kb-arc-list{flex:1;overflow-y:auto;padding:12px 20px 20px}.kb-arc-item{border:1px solid var(--bd);border-radius:8px;padding:11px 13px;margin-top:8px;background:var(--sf2)}.kb-arc-item-title{font:600 13px/1.4 inherit;color:var(--fg);margin-bottom:5px}.kb-arc-item-meta{font-size:11.5px;color:var(--fl);margin-bottom:7px}.kb-arc-item-actions{display:flex;gap:7px}.kb-arc-item-actions button{padding:4px 11px;border-radius:6px;border:1.5px solid var(--bd);background:var(--sf);font:600 12px inherit;cursor:pointer;color:var(--fg);transition:.12s}.kb-arc-item-actions button:hover{border-color:var(--ac);color:var(--ac)}.kb-arc-item-actions button.del:hover{border-color:var(--re);color:var(--re)}.kb-arc-empty{text-align:center;padding:36px;color:var(--fm);font-size:13px}
+.kb-menu-btn{background:none;border:none;cursor:pointer;color:var(--fm);font-size:18px;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}.kb-menu-btn:hover{background:var(--al);color:var(--ac)}.kb-board-toolbar{display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:44px;background:var(--ac);flex-shrink:0;position:sticky;top:0;z-index:10}.kb-board-toolbar .kb-menu-btn{color:rgba(255,255,255,.9)}.kb-board-toolbar .kb-menu-btn:hover{background:rgba(255,255,255,.18);color:#fff}.kb-filter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;font-size:12px}.kb-filter-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;cursor:default;border:2px solid currentColor}.kb-filter-pill-clear{background:none;border:none;cursor:pointer;font-size:12px;padding:0 2px;margin-left:2px;line-height:1;color:inherit;opacity:.7}.kb-filter-pill-clear:hover{opacity:1}.kb-arc-mo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1200;display:flex;align-items:center;justify-content:center;padding:20px 16px}.kb-arc-box{background:var(--sf);border-radius:12px;width:520px;max-width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:var(--shl)}.kb-arc-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bd);flex-shrink:0}.kb-arc-head-title{font-size:16px;font-weight:700;color:var(--fg)}.kb-arc-search{margin:12px 20px 0;border:1.5px solid var(--bd);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;color:var(--fg);background:var(--bg);outline:none;width:calc(100% - 40px);box-sizing:border-box;flex-shrink:0}.kb-arc-search:focus{border-color:var(--ac)}.kb-arc-list{flex:1;overflow-y:auto;padding:12px 20px 20px}.kb-arc-item{border:1px solid var(--bd);border-radius:8px;padding:11px 13px;margin-top:8px;background:var(--sf2)}.kb-arc-item-title{font:600 13px/1.4 inherit;color:var(--fg);margin-bottom:5px}.kb-arc-item-meta{font-size:11.5px;color:var(--fl);margin-bottom:7px}.kb-arc-item-actions{display:flex;gap:7px}.kb-arc-item-actions button{padding:4px 11px;border-radius:6px;border:1.5px solid var(--bd);background:var(--sf);font:600 12px inherit;cursor:pointer;color:var(--fg);transition:.12s}.kb-arc-item-actions button:hover{border-color:var(--ac);color:var(--ac)}.kb-arc-item-actions button.del:hover{border-color:var(--re);color:var(--re)}.kb-arc-empty{text-align:center;padding:36px;color:var(--fm);font-size:13px}
 @media(max-width:768px){.kb-layout{flex-direction:column}.kb-inbox{width:100%;border-right:none;border-bottom:1px solid var(--bd);max-height:200px}.kb-mo-box{flex-direction:column}.kb-mo-right{width:100%;border-left:none;border-top:1px solid var(--bd)}}
 </style>
 
@@ -2282,10 +2309,10 @@ document.getElementById('pcm').addEventListener('click',function(e){if(e.target=
 // ══════════════════════════════════════════════
 //  タスクボード (kanban)
 // ══════════════════════════════════════════════
-var kbCols=[], kbTasks=[], kbDragId=null, kbDragSrc=null, kbCtxTask=null, kbOpenTask=null;
+var kbCols=[], kbTasks=[], kbLabels=[], kbDragId=null, kbDragSrc=null, kbCtxTask=null, kbOpenTask=null, kbColDragId=null;
 var kbLabelColors=['#1878c8','#1a9444','#c97010','#b83030','#2a5aaa','#9a7200','#6b7280','#7c3aed'];
 var kbCoverColors=['#dbeafe','#dcfce7','#fef9c3','#fee2e2','#ede9fe','#f3f4f6','#fed7aa','#fbcfe8'];
-var kbFilterLabel=null,kbFilterColor=null;
+var kbFilterLabelId=null;
 var kbColColors=['#6b7280','#1878c8','#1a9444','#c97010','#b83030','#9a7200','#2a5aaa','#7c3aed'];
 
 function xe2(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -2295,8 +2322,8 @@ async function renderKanban(){
   if(!p)return;
   p.innerHTML='<div style="padding:30px;color:var(--fm);text-align:center">読み込み中…</div>';
   try{
-    var [cols,tasks]=await Promise.all([api.kanban.getColumns(),api.kanban.getTasks()]);
-    kbCols=cols; kbTasks=tasks;
+    var [cols,tasks,labels]=await Promise.all([api.kanban.getColumns(),api.kanban.getTasks(),api.kanban.getLabels()]);
+    kbCols=cols; kbTasks=tasks; kbLabels=labels;
     kbRenderLayout();
   }catch(e){
     p.innerHTML='<div style="padding:30px;color:var(--re)">読み込みエラー: '+xe2(e.message)+'</div>';
@@ -2323,8 +2350,8 @@ function kbRenderLayout(){
   kbRenderFilterBar();
 }
 
-function kbInboxTasks(){return kbTasks.filter(function(t){return !t.columnId&&!t.archived&&(!kbFilterColor||(t.labelColor===kbFilterColor&&t.labelText===kbFilterLabel));});}
-function kbColTasks(cid){return kbTasks.filter(function(t){return t.columnId===cid&&!t.archived&&(!kbFilterColor||(t.labelColor===kbFilterColor&&t.labelText===kbFilterLabel));}).sort(function(a,b){return a.sortOrder-b.sortOrder;});}
+function kbInboxTasks(){return kbTasks.filter(function(t){return !t.columnId&&!t.archived&&(!kbFilterLabelId||(t.labels||[]).some(function(l){return l.id===kbFilterLabelId;}));});}
+function kbColTasks(cid){return kbTasks.filter(function(t){return t.columnId===cid&&!t.archived&&(!kbFilterLabelId||(t.labels||[]).some(function(l){return l.id===kbFilterLabelId;}));}).sort(function(a,b){return a.sortOrder-b.sortOrder;});}
 
 function kbRenderInbox(){
   var el=document.getElementById('kb-inbox');
@@ -2360,8 +2387,12 @@ function kbRenderBoard(){
 function kbColHtml(col){
   var tasks=kbColTasks(col.id);
   var cards=tasks.map(function(t){return kbCardHtml(t);}).join('');
-  return '<div class="kb-col" id="kb-col-'+col.id+'" data-col-id="'+col.id+'">'+
+  return '<div class="kb-col" id="kb-col-'+col.id+'" data-col-id="'+col.id+'"'+
+    ' ondragover="kbColDragOver(event,'+col.id+')"'+
+    ' ondrop="kbColDrop(event,'+col.id+')"'+
+    ' ondragleave="kbColDragLeave(event,'+col.id+')">'+
     '<div class="kb-col-head">'+
+      '<span class="kb-col-drag" draggable="true" ondragstart="kbColDragStart(event,'+col.id+')" ondragend="kbColDragEnd(event)" title="ドラッグして並び替え">⠿</span>'+
       '<div class="kb-col-dot" style="background:'+xe2(col.color)+'" onclick="kbColColorPicker(event,'+col.id+')" title="色を変更"></div>'+
       '<div class="kb-col-name" id="kb-col-name-'+col.id+'" ondblclick="kbEditColName('+col.id+')" title="ダブルクリックで編集">'+xe2(col.name)+'</div>'+
       '<span style="font-size:11px;color:var(--fl);margin-right:4px">'+tasks.length+'</span>'+
@@ -2392,7 +2423,7 @@ function kbCardHtml(t){
     ' oncontextmenu="kbShowCtx(event,'+t.id+')">'+
     cover+
     '<div class="kb-card-body">'+
-      label+
+      labelHtml+
       '<div class="kb-card-title">'+xe2(t.title)+'</div>'+
       '<div class="kb-card-meta">'+assigneeHtml+dueHtml+'</div>'+
     '</div>'+
@@ -2415,10 +2446,51 @@ function kbDragEnd(e){
   kbDragId=null; kbDragSrc=null;
 }
 function kbCardsDragOver(e,colId){
+  if(kbColDragId!==null)return;
   if(kbDragId===null)return;
   e.preventDefault(); e.dataTransfer.dropEffect='move';
   var dz=document.getElementById('kb-dz-'+colId);
   if(dz)dz.classList.add('active');
+}
+
+// ── Column Drag & Drop ───────────────────────
+function kbColDragStart(e,colId){
+  e.stopPropagation();
+  kbColDragId=colId;
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain','col:'+colId);
+}
+function kbColDragEnd(e){
+  kbColDragId=null;
+  document.querySelectorAll('.kb-col').forEach(function(el){el.classList.remove('col-drag-over');});
+}
+function kbColDragOver(e,colId){
+  if(kbColDragId===null)return;
+  e.preventDefault(); e.stopPropagation();
+  e.dataTransfer.dropEffect='move';
+  document.querySelectorAll('.kb-col').forEach(function(el){el.classList.remove('col-drag-over');});
+  var el=document.getElementById('kb-col-'+colId);
+  if(el&&colId!==kbColDragId)el.classList.add('col-drag-over');
+}
+function kbColDragLeave(e,colId){
+  var el=document.getElementById('kb-col-'+colId);
+  if(el&&!el.contains(e.relatedTarget))el.classList.remove('col-drag-over');
+}
+async function kbColDrop(e,colId){
+  if(kbColDragId===null)return;
+  e.preventDefault(); e.stopPropagation();
+  document.querySelectorAll('.kb-col').forEach(function(el){el.classList.remove('col-drag-over');});
+  var fromId=kbColDragId; kbColDragId=null;
+  if(fromId===colId)return;
+  var fromIdx=kbCols.findIndex(function(c){return c.id===fromId;});
+  var toIdx=kbCols.findIndex(function(c){return c.id===colId;});
+  if(fromIdx<0||toIdx<0)return;
+  var moved=kbCols.splice(fromIdx,1)[0];
+  kbCols.splice(toIdx,0,moved);
+  kbRenderBoard();
+  try{
+    await Promise.all(kbCols.map(function(c,i){return api.kanban.updateColumn(c.id,{sortOrder:i*10});}));
+  }catch(err){console.warn('column reorder error:',err);}
 }
 function kbCardsDragLeave(e,colId){
   var col=document.getElementById('kb-col-'+colId);
@@ -2633,39 +2705,147 @@ document.addEventListener('click',function(e){
   }
 });
 
-// ── Label editor ─────────────────────────────
+// ── Label editor (Trello style) ───────────────
 function kbShowLabelEd(taskId,anchor){
   kbClosePopups();
   var task=kbTasks.find(function(t){return t.id===taskId;});
   var ed=document.createElement('div');
   ed.className='kb-label-ed'; ed.id='kb-label-ed';
-  var selColor=task?task.labelColor||kbLabelColors[0]:kbLabelColors[0];
-  ed.innerHTML=
-    '<div style="font-size:12px;font-weight:700;color:var(--fm);margin-bottom:8px">ラベルを編集</div>'+
-    '<input type="text" id="kb-label-text-inp" placeholder="ラベル名" value="'+xe2(task?task.labelText:'')+'" maxlength="20">'+
-    '<div class="kb-label-colors">'+kbLabelColors.map(function(c){return '<div class="kb-label-color'+(c===selColor?' sel':'')+'" style="background:'+c+'" data-c="'+c+'" onclick="kbLabelColorSel(this)"></div>';}).join('')+'</div>'+
-    '<button class="kb-label-ed-btn" onclick="kbSaveLabel('+taskId+')">保存</button>';
+  ed.setAttribute('data-task-id',taskId);
   document.body.appendChild(ed);
-  var rect=(anchor||document.body).getBoundingClientRect();
-  ed.style.top=(rect.bottom+4)+'px'; ed.style.left=(rect.left||100)+'px';
-  ed.setAttribute('data-sel-color',selColor);
+  kbRenderLabelPicker(ed,task,null);
+  // position near anchor
+  var anchorEl=anchor instanceof Element?anchor:null;
+  if(anchorEl){
+    var rect=anchorEl.getBoundingClientRect();
+    ed.style.top=(rect.bottom+4)+'px';
+    ed.style.left=rect.left+'px';
+  }else{
+    ed.style.top='50%'; ed.style.left='50%'; ed.style.transform='translate(-50%,-50%)';
+  }
+  // keep in viewport
+  var r=ed.getBoundingClientRect();
+  if(r.right>window.innerWidth-8)ed.style.left=Math.max(8,window.innerWidth-r.width-8)+'px';
+  if(r.bottom>window.innerHeight-8)ed.style.top=Math.max(8,window.innerHeight-r.height-8)+'px';
+  ed.querySelector('.kb-lp-search').focus();
 }
-function kbLabelColorSel(el){
-  document.querySelectorAll('.kb-label-color').forEach(function(x){x.classList.remove('sel');});
+
+function kbRenderLabelPicker(ed,task,editLabelId){
+  var taskLabelIds=(task?task.labels||[]:[]).map(function(l){return l.id;});
+  var q=(ed.querySelector('.kb-lp-search')?ed.querySelector('.kb-lp-search').value:'').toLowerCase();
+  var filtered=kbLabels.filter(function(lb){return !q||lb.name.toLowerCase().indexOf(q)>=0||lb.color.toLowerCase().indexOf(q)>=0;});
+  var editForm='';
+  if(editLabelId==='new'){
+    editForm='<div class="kb-lp-editform">'+
+      '<input type="text" id="kb-lp-ef-name" placeholder="ラベル名（省略可）" maxlength="30">'+
+      '<div class="kb-lp-colors">'+kbLabelColors.map(function(c){return '<div class="kb-lp-color" style="background:'+c+'" data-c="'+c+'" onclick="kbLpColorSel(this)"></div>';}).join('')+'</div>'+
+      '<div class="kb-lp-editbtns"><button class="save" onclick="kbLpCreate('+task.id+')">作成</button><button onclick="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+task.id+';}),null)" style="background:var(--bg);border:1.5px solid var(--bd);color:var(--fm)">キャンセル</button></div>'+
+    '</div>';
+  }else if(editLabelId){
+    var lb=kbLabels.find(function(l){return l.id===editLabelId;});
+    editForm='<div class="kb-lp-editform">'+
+      '<input type="text" id="kb-lp-ef-name" placeholder="ラベル名" maxlength="30" value="'+xe2(lb?lb.name:'')+'">'+
+      '<div class="kb-lp-colors">'+kbLabelColors.map(function(c){return '<div class="kb-lp-color'+(lb&&lb.color===c?' sel':'')+'" style="background:'+c+'" data-c="'+c+'" onclick="kbLpColorSel(this)"></div>';}).join('')+'</div>'+
+      '<div class="kb-lp-editbtns"><button class="save" onclick="kbLpSaveEdit('+editLabelId+','+task.id+')">保存</button><button class="del" onclick="kbLpDelete('+editLabelId+','+task.id+')">削除</button></div>'+
+    '</div>';
+  }
+  ed.innerHTML=
+    '<div class="kb-lp-head"><span>ラベル</span><button onclick="kbClosePopups()" style="background:none;border:none;cursor:pointer;font-size:17px;color:var(--fm);line-height:1">×</button></div>'+
+    '<input class="kb-lp-search" placeholder="ラベルを検索..." oninput="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+task.id+';}),null)" value="'+xe2(q)+'">'+
+    '<div class="kb-lp-sec">ラベル</div>'+
+    '<div class="kb-lp-list">'+
+      filtered.map(function(lb){
+        var chk=taskLabelIds.indexOf(lb.id)>=0;
+        return '<div class="kb-lp-item">'+
+          '<input type="checkbox" class="kb-lp-cb"'+(chk?' checked':'')+' onchange="kbToggleLabel('+task.id+','+lb.id+',this.checked)">'+
+          '<div class="kb-lp-bar" style="background:'+xe2(lb.color)+'" onclick="kbToggleLabel('+task.id+','+lb.id+','+(!chk)+')" >'+xe2(lb.name)+'</div>'+
+          '<button class="kb-lp-edit" onclick="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+task.id+';}),'+lb.id+')" title="編集">✏</button>'+
+        '</div>';
+      }).join('')+
+    '</div>'+
+    '<div class="kb-lp-actions">'+
+      '<button class="kb-lp-new" onclick="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+task.id+';}),\'new\')">＋ 新しいラベルを作成</button>'+
+    '</div>'+
+    editForm;
+}
+
+function kbLpColorSel(el){
+  el.closest('.kb-lp-editform').querySelectorAll('.kb-lp-color').forEach(function(x){x.classList.remove('sel');});
   el.classList.add('sel');
-  document.getElementById('kb-label-ed').setAttribute('data-sel-color',el.getAttribute('data-c'));
 }
-async function kbSaveLabel(taskId){
-  var ed=document.getElementById('kb-label-ed');if(!ed)return;
-  var text=document.getElementById('kb-label-text-inp').value.trim();
-  var color=ed.getAttribute('data-sel-color')||kbLabelColors[0];
+
+async function kbToggleLabel(taskId,labelId,checked){
+  var task=kbTasks.find(function(t){return t.id===taskId;});
+  if(!task)return;
+  var ids=(task.labels||[]).map(function(l){return l.id;});
+  if(checked&&ids.indexOf(labelId)<0)ids.push(labelId);
+  if(!checked)ids=ids.filter(function(id){return id!==labelId;});
   try{
-    var updated=await api.kanban.updateTask(taskId,{labelText:text,labelColor:color});
+    var updated=await api.kanban.setTaskLabels(taskId,ids);
     var idx=kbTasks.findIndex(function(t){return t.id===taskId;});
     if(idx>=0)kbTasks[idx]=updated;
-    kbClosePopups(); kbRenderBoard(); kbRenderInbox();
+    kbRenderBoard(); kbRenderInbox();
     if(kbOpenTask&&kbOpenTask.id===taskId){kbOpenTask=updated;kbRefreshModal();}
-  }catch(err){alert('更新エラー: '+err.message);}
+    var ed=document.getElementById('kb-label-ed');
+    if(ed)kbRenderLabelPicker(ed,updated,null);
+  }catch(err){alert('ラベル更新エラー: '+err.message);}
+}
+
+async function kbLpCreate(taskId){
+  var ef=document.querySelector('.kb-lp-editform');if(!ef)return;
+  var name=document.getElementById('kb-lp-ef-name').value.trim();
+  var selEl=ef.querySelector('.kb-lp-color.sel');
+  var color=selEl?selEl.getAttribute('data-c'):kbLabelColors[0];
+  try{
+    var lb=await api.kanban.addLabel({name:name,color:color});
+    kbLabels.push(lb);
+    var task=kbTasks.find(function(t){return t.id===taskId;});
+    var ids=(task?task.labels||[]:[]).map(function(l){return l.id;});
+    ids.push(lb.id);
+    var updated=await api.kanban.setTaskLabels(taskId,ids);
+    var idx=kbTasks.findIndex(function(t){return t.id===taskId;});
+    if(idx>=0)kbTasks[idx]=updated;
+    kbRenderBoard(); kbRenderInbox();
+    if(kbOpenTask&&kbOpenTask.id===taskId){kbOpenTask=updated;kbRefreshModal();}
+    var ed=document.getElementById('kb-label-ed');
+    if(ed)kbRenderLabelPicker(ed,updated,null);
+  }catch(err){alert('ラベル作成エラー: '+err.message);}
+}
+
+async function kbLpSaveEdit(labelId,taskId){
+  var ef=document.querySelector('.kb-lp-editform');if(!ef)return;
+  var name=document.getElementById('kb-lp-ef-name').value.trim();
+  var selEl=ef.querySelector('.kb-lp-color.sel');
+  var lb=kbLabels.find(function(l){return l.id===labelId;});
+  var color=selEl?selEl.getAttribute('data-c'):(lb?lb.color:kbLabelColors[0]);
+  try{
+    var updated=await api.kanban.updateLabel(labelId,{name:name,color:color});
+    var idx=kbLabels.findIndex(function(l){return l.id===labelId;});
+    if(idx>=0)kbLabels[idx]=updated;
+    // refresh tasks that have this label
+    kbTasks.forEach(function(t){
+      if(t.labels)t.labels.forEach(function(tl,i){if(tl.id===labelId)t.labels[i]=updated;});
+    });
+    kbRenderBoard(); kbRenderInbox();
+    var task=kbTasks.find(function(t){return t.id===taskId;});
+    if(kbOpenTask&&kbOpenTask.id===taskId){kbOpenTask=task||kbOpenTask;kbRefreshModal();}
+    var ed=document.getElementById('kb-label-ed');
+    if(ed)kbRenderLabelPicker(ed,task,null);
+  }catch(err){alert('ラベル更新エラー: '+err.message);}
+}
+
+async function kbLpDelete(labelId,taskId){
+  if(!confirm('このラベルを削除しますか？'))return;
+  try{
+    await api.kanban.deleteLabel(labelId);
+    kbLabels=kbLabels.filter(function(l){return l.id!==labelId;});
+    kbTasks.forEach(function(t){if(t.labels)t.labels=t.labels.filter(function(l){return l.id!==labelId;});});
+    kbRenderBoard(); kbRenderInbox();
+    var task=kbTasks.find(function(t){return t.id===taskId;});
+    if(kbOpenTask&&kbOpenTask.id===taskId){kbOpenTask=task||kbOpenTask;kbRefreshModal();}
+    var ed=document.getElementById('kb-label-ed');
+    if(ed)kbRenderLabelPicker(ed,task,null);
+  }catch(err){alert('ラベル削除エラー: '+err.message);}
 }
 
 // ── Assignee editor ──────────────────────────
@@ -2756,7 +2936,7 @@ function kbShowBoardMenu(e){
     {icon:'📦',label:'アーカイブ済みを表示',fn:kbShowArchiveModal},
     {icon:'🏷',label:'ラベルで絞り込み',fn:function(){kbClosePopups();kbShowLabelFilter();}},
   ];
-  if(kbFilterColor){items.push({icon:'✖',label:'絞り込みを解除',fn:function(){kbClosePopups();kbClearFilter();}});}
+  if(kbFilterLabelId){items.push({icon:'✖',label:'絞り込みを解除',fn:function(){kbClosePopups();kbClearFilter();}});}
   items.forEach(function(it){
     var el=document.createElement('button');
     el.style.cssText='width:100%;background:none;border:none;cursor:pointer;padding:8px 14px;text-align:left;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--fm)';
@@ -2774,52 +2954,47 @@ function kbShowBoardMenu(e){
 // ── Label filter picker ───────────────────────
 function kbShowLabelFilter(){
   kbClosePopups();
-  var labels=[];
-  kbTasks.forEach(function(t){
-    if(t.labelColor&&!labels.find(function(l){return l.color===t.labelColor&&l.text===t.labelText;})){
-      labels.push({color:t.labelColor,text:t.labelText||''});
-    }
-  });
-  if(!labels.length){alert('ラベルが設定されたカードがありません');return;}
+  if(!kbLabels.length){alert('ラベルが設定されていません');return;}
   var menu=document.createElement('div');
   menu.id='kb-board-menu';
-  menu.style.cssText='position:fixed;z-index:1100;background:var(--sf);border:1px solid var(--bd);border-radius:8px;box-shadow:var(--shl);padding:4px 0;min-width:200px;top:50%;left:50%;transform:translate(-50%,-50%)';
+  menu.style.cssText='position:fixed;z-index:1100;background:var(--sf);border:1px solid var(--bd);border-radius:8px;box-shadow:var(--shl);padding:4px 0;min-width:220px;top:50%;left:50%;transform:translate(-50%,-50%)';
   var hdr=document.createElement('div');
-  hdr.style.cssText='padding:8px 14px 4px;font-size:12px;font-weight:600;color:var(--fs);border-bottom:1px solid var(--bd)';
+  hdr.style.cssText='padding:8px 14px 6px;font-size:12px;font-weight:600;color:var(--fm);border-bottom:1px solid var(--bd)';
   hdr.textContent='ラベルで絞り込み';
   menu.appendChild(hdr);
-  labels.forEach(function(lb){
+  kbLabels.forEach(function(lb){
     var el=document.createElement('button');
-    el.style.cssText='width:100%;background:none;border:none;cursor:pointer;padding:8px 14px;text-align:left;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--fm)';
+    el.style.cssText='width:100%;background:none;border:none;cursor:pointer;padding:7px 14px;text-align:left;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--fm)';
     el.onmouseover=function(){this.style.background='var(--al)';};
     el.onmouseout=function(){this.style.background='none';};
-    el.onclick=function(){kbClosePopups();kbSetFilter(lb.text,lb.color);};
-    var dot=document.createElement('span');
-    dot.style.cssText='width:14px;height:14px;border-radius:50%;background:'+lb.color+';flex-shrink:0;display:inline-block';
-    el.appendChild(dot);
-    var txt=document.createTextNode(lb.text||'（色のみ）');
-    el.appendChild(txt);
+    el.onclick=function(){kbClosePopups();kbSetFilter(lb.id);};
+    var bar=document.createElement('span');
+    bar.style.cssText='display:inline-block;height:12px;width:36px;border-radius:3px;background:'+lb.color+';flex-shrink:0';
+    el.appendChild(bar);
+    el.appendChild(document.createTextNode(lb.name||'（色のみ）'));
     menu.appendChild(el);
   });
   document.body.appendChild(menu);
 }
 
 // ── Filter ───────────────────────────────────
-function kbSetFilter(text,color){
-  kbFilterLabel=text; kbFilterColor=color;
+function kbSetFilter(labelId){
+  kbFilterLabelId=labelId||null;
   kbRenderFilterBar(); kbRenderBoard(); kbRenderInbox();
 }
 function kbClearFilter(){
-  kbFilterLabel=null; kbFilterColor=null;
+  kbFilterLabelId=null;
   kbRenderFilterBar(); kbRenderBoard(); kbRenderInbox();
 }
 function kbRenderFilterBar(){
   var bar=document.getElementById('kb-filter-bar');
   if(!bar)return;
-  if(!kbFilterColor){bar.innerHTML='';return;}
-  bar.innerHTML='<div class="kb-filter-pill" style="background:'+xe2(kbFilterColor)+'22;color:'+xe2(kbFilterColor)+';border-color:'+xe2(kbFilterColor)+'">'+
-    '<span style="width:10px;height:10px;border-radius:50%;background:'+xe2(kbFilterColor)+';display:inline-block"></span>'+
-    xe2(kbFilterLabel||'（色のみ）')+
+  if(!kbFilterLabelId){bar.innerHTML='';return;}
+  var lb=kbLabels.find(function(l){return l.id===kbFilterLabelId;});
+  if(!lb){bar.innerHTML='';return;}
+  bar.innerHTML='<div class="kb-filter-pill" style="border-color:rgba(255,255,255,.5);color:#fff">'+
+    '<span style="width:10px;height:10px;border-radius:50%;background:'+xe2(lb.color)+';display:inline-block;border:1px solid rgba(255,255,255,.4)"></span>'+
+    xe2(lb.name||'（色のみ）')+
     '<button class="kb-filter-pill-clear" onclick="kbClearFilter()" title="解除">✕</button>'+
   '</div>';
 }
@@ -2913,7 +3088,7 @@ function kbRenderModal(){
       '<button class="kb-mo-close" onclick="kbCloseModal()">✕</button>'+
       '<div class="kb-mo-left">'+
         (task.coverColor?'<div style="height:50px;background:'+xe2(task.coverColor)+';border-radius:8px;margin-bottom:4px"></div>':'')+
-        ((task.labelColor||task.labelText)?'<div><span class="kb-mo-label-preview" style="background:'+xe2(task.labelColor||'#6b7280')+'22;color:'+xe2(task.labelColor||'#6b7280')+'" onclick="kbShowLabelEd('+task.id+',event.currentTarget)">'+xe2(task.labelText||'')+'</span></div>':'')+
+        ((task.labels&&task.labels.length)?'<div class="kb-card-labels" style="margin-bottom:6px">'+task.labels.map(function(lb){return lb.name?'<span class="kb-mo-label-preview" style="background:'+xe2(lb.color)+'22;color:'+xe2(lb.color)+'" onclick="kbShowLabelEd('+task.id+',event.currentTarget)">'+xe2(lb.name)+'</span>':'<span style="display:inline-block;height:12px;width:50px;border-radius:4px;background:'+xe2(lb.color)+';cursor:pointer" onclick="kbShowLabelEd('+task.id+',event.currentTarget)"></span>';}).join('')+'</div>':'')+
         '<div class="kb-mo-title-wrap">'+
           '<input class="kb-mo-title" id="kb-mo-title-inp" type="text" value="'+xe2(task.title)+'" onblur="kbSaveTitle('+task.id+')" onkeydown="kbTitleKey(event,'+task.id+')">'+
         '</div>'+
