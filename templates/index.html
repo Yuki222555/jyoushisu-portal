@@ -2411,7 +2411,8 @@ function kbColHtml(col){
 
 function kbCardHtml(t){
   var cover=t.coverColor?'<div class="kb-card-cover" style="background:'+xe2(t.coverColor)+'"></div>':'';
-  var label='';if(t.labelColor||t.labelText){if(t.labelText){label='<div class="kb-card-label" style="background:'+xe2(t.labelColor||'#6b7280')+'22;color:'+xe2(t.labelColor||'#6b7280')+'">'+xe2(t.labelText)+'</div><br>';}else{label='<div class="kb-card-label" style="background:'+xe2(t.labelColor)+'33;min-width:38px;height:9px;padding:0;border-radius:4px;display:block"></div><br>';}}
+  var lbls=(t.labels||[]);
+  var labelHtml=lbls.length?'<div class="kb-card-labels">'+lbls.map(function(lb){return lb.name?'<span class="kb-card-label" style="background:'+xe2(lb.color)+'22;color:'+xe2(lb.color)+'">'+xe2(lb.name)+'</span>':'<span class="kb-card-label-bar" style="background:'+xe2(lb.color)+'"></span>';}).join('')+'</div>':'';
   var initials=''; if(t.assignee){var w=t.assignee.trim().split(/\s+/);initials=w.map(function(x){return x[0]||'';}).join('').toUpperCase().slice(0,2);}
   var assigneeHtml=initials?'<div class="kb-card-assignee" title="'+xe2(t.assignee)+'">'+xe2(initials)+'</div>':'';
   var dueHtml=t.dueDate?'<span class="kb-card-due">📅 '+xe2(t.dueDate)+'</span>':'';
@@ -3088,7 +3089,7 @@ function kbRenderModal(){
       '<button class="kb-mo-close" onclick="kbCloseModal()">✕</button>'+
       '<div class="kb-mo-left">'+
         (task.coverColor?'<div style="height:50px;background:'+xe2(task.coverColor)+';border-radius:8px;margin-bottom:4px"></div>':'')+
-        ((task.labels&&task.labels.length)?'<div class="kb-card-labels" style="margin-bottom:6px">'+task.labels.map(function(lb){return lb.name?'<span class="kb-mo-label-preview" style="background:'+xe2(lb.color)+'22;color:'+xe2(lb.color)+'" onclick="kbShowLabelEd('+task.id+',event.currentTarget)">'+xe2(lb.name)+'</span>':'<span style="display:inline-block;height:12px;width:50px;border-radius:4px;background:'+xe2(lb.color)+';cursor:pointer" onclick="kbShowLabelEd('+task.id+',event.currentTarget)"></span>';}).join('')+'</div>':'')+
+        ((task.labels&&task.labels.length)?'<div class="kb-card-labels" style="margin-bottom:6px">'+task.labels.map(function(lb){return lb.name?'<span class="kb-mo-label-preview" style="background:'+xe2(lb.color)+'22;color:'+xe2(lb.color)+'" onclick="event.stopPropagation();kbShowLabelEd('+task.id+',event.currentTarget)">'+xe2(lb.name)+'</span>':'<span style="display:inline-block;height:12px;width:50px;border-radius:4px;background:'+xe2(lb.color)+';cursor:pointer" onclick="event.stopPropagation();kbShowLabelEd('+task.id+',event.currentTarget)"></span>';}).join('')+'</div>':'')+
         '<div class="kb-mo-title-wrap">'+
           '<input class="kb-mo-title" id="kb-mo-title-inp" type="text" value="'+xe2(task.title)+'" onblur="kbSaveTitle('+task.id+')" onkeydown="kbTitleKey(event,'+task.id+')">'+
         '</div>'+
@@ -3096,9 +3097,9 @@ function kbRenderModal(){
           (col?'📂 '+xe2(col.name):'📥 Inbox')+
         '</div>'+
         '<div class="kb-mo-actions">'+
-          '<button class="kb-mo-act-btn" onclick="kbShowLabelEd('+task.id+',event.currentTarget)">🏷 ラベルを編集</button>'+
+          '<button class="kb-mo-act-btn" onclick="event.stopPropagation();kbShowLabelEd('+task.id+',event.currentTarget)">🏷 ラベルを編集</button>'+
           '<button class="kb-mo-act-btn" onclick="kbShowAssignEd('+task.id+')">👤 メンバーを変更</button>'+
-          '<button class="kb-mo-act-btn" onclick="kbShowCoverEd('+task.id+',event.currentTarget)">🎨 カバーを変更</button>'+
+          '<button class="kb-mo-act-btn" onclick="event.stopPropagation();kbShowCoverEd('+task.id+',event.currentTarget)">🎨 カバーを変更</button>'+
           '<button class="kb-mo-act-btn" onclick="kbShowDateEd('+task.id+')">📅 日付を編集</button>'+
           '<button class="kb-mo-act-btn" style="color:var(--re)" onclick="kbArchiveTask('+task.id+');kbCloseModal()">📦 アーカイブ</button>'+
         '</div>'+
