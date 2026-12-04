@@ -325,7 +325,31 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
     <div id="fsl" class="snl" style="display:none">お気に入り</div>
     <div id="fnl"></div>
   </nav>
-  <div class="sbot"><div class="ni" data-v="admin" onclick="go('admin')"><span class="ic">⚙</span>アクセス管理<span style="margin-left:auto;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bd);color:var(--fm)">準備中</span></div></div>
+  <div class="sbot" id="nav-admin" style="display:none"><div class="ni" data-v="admin" onclick="go('admin')"><span class="ic">⚙</span>アクセス管理</div></div>
+</div>
+
+<!-- ログイン画面 -->
+<div id="login-screen" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;">
+  <div style="background:var(--sf);border-radius:16px;padding:40px;width:360px;max-width:95vw;border:1px solid var(--bd);box-shadow:var(--shl)">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="width:48px;height:48px;border-radius:12px;background:var(--al);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 10px">🏢</div>
+      <div style="font-size:18px;font-weight:700;color:var(--fg)">IT Portal</div>
+      <div style="font-size:12px;color:var(--fm);margin-top:4px">メールアドレスとパスワードでログイン</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--fm);margin-bottom:5px">メールアドレス</div>
+        <input id="login-email" class="fi2" type="email" placeholder="yamada@company.co.jp" style="width:100%" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--fm);margin-bottom:5px">パスワード</div>
+        <input id="login-password" class="fi2" type="password" placeholder="パスワード" style="width:100%" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div id="login-error" style="display:none;font-size:12px;color:var(--re);text-align:center;padding:8px;background:var(--rl);border-radius:7px"></div>
+      <button class="btn" id="login-btn" onclick="doLogin()" style="width:100%;justify-content:center">ログイン</button>
+    </div>
+    <div style="font-size:11px;color:var(--fl);text-align:center;margin-top:12px">初期パスワード: sys5100</div>
+  </div>
 </div>
 
 <div class="main">
@@ -333,6 +357,10 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
     <button class="sb-toggle" id="sb-toggle-btn" onclick="toggleSidebar()" title="サイドバーを開閉">☰</button>
     <div class="tbadge">🔒 情シス限定</div>
     <div class="sbox"><span style="color:var(--fl);font-size:14px">🔍</span><input type="text" placeholder="手順書・問い合わせ・システムを検索"></div>
+    <div class="sp"></div>
+    <div style="position:relative;flex-shrink:0">
+      <div class="av" id="user-avatar" onclick="toggleUserMenu(event)" style="border-radius:50%;font-size:16px;background:#1878c8;user-select:none">?</div>
+    </div>
   </div>
 
   <!-- DASHBOARD -->
@@ -455,7 +483,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
   <div class="view" id="view-software"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">ソフトウェア一覧</div><button class="fbtn" id="fb-software" onclick="toggleFav('software','ソフトウェア一覧')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">📦<br><br>このページは準備中です</div></div></div></div>
   <div class="view" id="view-assets"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">IT資産・契約</div><button class="fbtn" id="fb-assets" onclick="toggleFav('assets','IT資産・契約')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">💼<br><br>このページは準備中です</div></div></div></div>
   <div class="view" id="view-history"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">変更履歴</div><button class="fbtn" id="fb-history" onclick="toggleFav('history','変更履歴')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">🕐<br><br>このページは準備中です</div></div></div></div>
-  <div class="view" id="view-admin"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">アクセス管理</div><button class="fbtn" id="fb-admin" onclick="toggleFav('admin','アクセス管理')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">⚙<br><br>このページは準備中です</div></div></div></div>
+  <div class="view" id="view-admin"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">アクセス管理</div><button class="fbtn" id="fb-admin" onclick="toggleFav('admin','アクセス管理')">☆</button></div><div class="ps">ユーザーの追加・編集・削除ができます（管理者のみ）</div></div><button class="btn" onclick="adminShowAdd()">＋ ユーザー追加</button></div><div class="sc" id="admin-users-wrap"><div style="padding:40px;text-align:center;color:var(--fm)">読み込み中…</div></div></div></div>
 </div>
 
 <!-- Modal -->
@@ -552,6 +580,10 @@ function go(v){
   if(v==='meeting')renderMeeting();
   if(v==='kanban')renderKanban();
   if(v==='setuplist')renderSetupList();
+  if(v==='admin'){
+    if(!window.currentUser||window.currentUser.role!=='admin'){alert('管理者権限が必要です');return;}
+    adminLoad();
+  }
   document.getElementById('sidebar').classList.remove('open');
 }
 function toggleFav(v,label){
@@ -2411,9 +2443,6 @@ function toggleSidebar(){
     if(mn)mn.classList.add('sidebar-collapsed');
   }
 })();
-ld();lf();renderFavBtns();renderFavNav();renderQuickLinks();updateDashInqCount();
-const h=location.hash.replace('#','');
-go(h&&document.getElementById('view-'+h)?h:'dashboard');
 document.getElementById('pcm').addEventListener('click',function(e){if(e.target===this)closeM()});
 // ══════════════════════════════════════════════
 //  タスクボード (kanban)
@@ -2646,7 +2675,8 @@ async function kbAddInboxTask(){
   if(!title)return;
   inp.value='';
   try{
-    var t=await api.kanban.addTask({title:title});
+    var assignee=window.currentUser?window.currentUser.name:'';
+    var t=await api.kanban.addTask({title:title,assignee:assignee});
     kbTasks.push(t);
     kbRenderInbox();
   }catch(err){alert('追加エラー: '+err.message);}
@@ -2759,7 +2789,8 @@ function kbQuickAddCard(colId){
     var title=inp.value.trim();
     if(!title)return;
     try{
-      var t=await api.kanban.addTask({title:title,columnId:colId});
+      var assignee=window.currentUser?window.currentUser.name:'';
+      var t=await api.kanban.addTask({title:title,columnId:colId,assignee:assignee});
       kbTasks.push(t);
       wrap.remove();
       kbRenderBoard(); kbRenderInbox();
@@ -3775,6 +3806,264 @@ async function kbAddComment(taskId){
     if(commentsEl)commentsEl.insertAdjacentHTML('beforeend',kbCommentHtml(c));
   }catch(err){alert('コメントエラー: '+err.message);}
 }
+
+// ══════════════════════════════════════════════
+// 認証
+// ══════════════════════════════════════════════
+window.currentUser=null;
+
+async function checkAuth(){
+  try{
+    var res=await fetch('/api/auth/me');
+    if(!res.ok){showLoginScreen();return;}
+    window.currentUser=await res.json();
+    hideLoginScreen();
+    updateUserAvatar();
+    initApp();
+  }catch(e){showLoginScreen();}
+}
+
+function showLoginScreen(){
+  var s=document.getElementById('login-screen');
+  if(s)s.style.display='flex';
+}
+
+function hideLoginScreen(){
+  var s=document.getElementById('login-screen');
+  if(s)s.style.display='none';
+}
+
+function updateUserAvatar(){
+  var av=document.getElementById('user-avatar');
+  if(!av||!window.currentUser)return;
+  av.textContent=window.currentUser.name?window.currentUser.name.charAt(0):'?';
+  av.style.background=window.currentUser.avatarColor||'#1878c8';
+  var navAdmin=document.getElementById('nav-admin');
+  if(navAdmin)navAdmin.style.display=window.currentUser.role==='admin'?'':'none';
+}
+
+async function doLogin(){
+  var email=document.getElementById('login-email').value.trim();
+  var password=document.getElementById('login-password').value;
+  var errEl=document.getElementById('login-error');
+  var btn=document.getElementById('login-btn');
+  if(!email||!password){errEl.textContent='メールアドレスとパスワードを入力してください';errEl.style.display='block';return;}
+  btn.textContent='ログイン中…';btn.disabled=true;
+  try{
+    var res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:password})});
+    if(!res.ok){
+      var e=await res.json().catch(function(){return{error:'エラーが発生しました'};});
+      errEl.textContent=e.error||'ログインに失敗しました';errEl.style.display='block';
+      btn.textContent='ログイン';btn.disabled=false;return;
+    }
+    window.currentUser=await res.json();
+    hideLoginScreen();
+    updateUserAvatar();
+    initApp();
+  }catch(e){
+    errEl.textContent='通信エラーが発生しました';errEl.style.display='block';
+    btn.textContent='ログイン';btn.disabled=false;
+  }
+}
+
+async function doLogout(){
+  await fetch('/api/auth/logout',{method:'POST'}).catch(function(){});
+  window.currentUser=null;
+  var av=document.getElementById('user-avatar');
+  if(av){av.textContent='?';av.style.background='#1878c8';}
+  closeUserMenu();
+  showLoginScreen();
+}
+
+// ── ユーザーメニュー ──────────────────────────────────
+function toggleUserMenu(e){
+  e.stopPropagation();
+  var existing=document.getElementById('user-menu-popup');
+  if(existing){existing.remove();return;}
+  if(!window.currentUser)return;
+  var av=document.getElementById('user-avatar');
+  var rect=av.getBoundingClientRect();
+  var menu=document.createElement('div');
+  menu.id='user-menu-popup';
+  menu.style.cssText='position:fixed;right:'+(window.innerWidth-rect.right)+'px;top:'+(rect.bottom+6)+'px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--shl);width:250px;z-index:1000;padding:14px;';
+  var roleTxt=window.currentUser.role==='admin'?'管理者':'一般';
+  var roleColor=window.currentUser.role==='admin'?'var(--ac)':'var(--fm)';
+  var colorDots=['#1878c8','#1a9444','#c97010','#b83030','#7c3aed','#2a5aaa','#9a7200','#6b7280','#c94070','#0f7a8a'].map(function(c){
+    var sel=(window.currentUser.avatarColor||'#1878c8')===c;
+    return '<div onclick="setAvatarColor(\''+c+'\')" title="'+c+'" style="width:26px;height:26px;border-radius:50%;background:'+c+';cursor:pointer;border:'+(sel?'3px solid var(--fg)':'2px solid transparent')+';flex-shrink:0;transition:.1s"></div>';
+  }).join('');
+  menu.innerHTML=
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--bd)">'+
+    '<div style="width:40px;height:40px;border-radius:50%;background:'+(window.currentUser.avatarColor||'#1878c8')+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;flex-shrink:0">'+xe2(window.currentUser.name.charAt(0))+'</div>'+
+    '<div style="min-width:0"><div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe2(window.currentUser.name)+'</div>'+
+    '<div style="font-size:11px;color:'+roleColor+'">'+roleTxt+'</div></div></div>'+
+    '<div style="margin-bottom:12px"><div style="font-size:11px;font-weight:600;color:var(--fm);margin-bottom:8px">アイコンカラー</div>'+
+    '<div style="display:flex;gap:5px;flex-wrap:wrap">'+colorDots+'</div></div>'+
+    '<div onclick="showChangePw()" style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13px;transition:.1s" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">🔑 パスワード変更</div>'+
+    '<div onclick="doLogout()" style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--re);transition:.1s" onmouseover="this.style.background=\'var(--rl)\'" onmouseout="this.style.background=\'\'">🚪 ログアウト</div>';
+  document.body.appendChild(menu);
+  setTimeout(function(){document.addEventListener('click',closeUserMenu,{once:true});},0);
+}
+
+function closeUserMenu(){var m=document.getElementById('user-menu-popup');if(m)m.remove();}
+
+async function setAvatarColor(color){
+  if(!window.currentUser)return;
+  try{
+    await api.auth.changeColor(color);
+    window.currentUser.avatarColor=color;
+    var av=document.getElementById('user-avatar');
+    if(av)av.style.background=color;
+    closeUserMenu();
+  }catch(e){alert('色の変更に失敗しました');}
+}
+
+function showChangePw(){
+  closeUserMenu();
+  var mo=document.createElement('div');
+  mo.className='mo open';mo.id='pw-change-mo';
+  mo.innerHTML=
+    '<div class="mw" style="max-width:400px" onclick="event.stopPropagation()">'+
+    '<div class="mh"><div class="mt2">パスワード変更</div><button class="mc" onclick="document.getElementById(\'pw-change-mo\').remove()">✕</button></div>'+
+    '<div class="mb" style="display:flex;flex-direction:column;gap:14px">'+
+    '<div class="fg2"><label class="fl2">新しいパスワード</label><input class="fi2" id="pw-new" type="password" style="width:100%"></div>'+
+    '<div class="fg2"><label class="fl2">確認</label><input class="fi2" id="pw-confirm" type="password" style="width:100%"></div>'+
+    '<div id="pw-change-err" style="display:none;font-size:12px;color:var(--re);padding:6px 10px;background:var(--rl);border-radius:7px"></div>'+
+    '</div>'+
+    '<div class="mf"><button class="btn2" onclick="document.getElementById(\'pw-change-mo\').remove()">キャンセル</button>'+
+    '<button class="btn" onclick="saveNewPw()">変更する</button></div></div>';
+  mo.addEventListener('click',function(e){if(e.target===mo)mo.remove();});
+  document.body.appendChild(mo);
+}
+
+async function saveNewPw(){
+  var np=document.getElementById('pw-new').value;
+  var cp=document.getElementById('pw-confirm').value;
+  var err=document.getElementById('pw-change-err');
+  if(!np){err.textContent='パスワードを入力してください';err.style.display='block';return;}
+  if(np!==cp){err.textContent='パスワードが一致しません';err.style.display='block';return;}
+  try{
+    await api.auth.changePassword(np);
+    document.getElementById('pw-change-mo').remove();
+    alert('パスワードを変更しました');
+  }catch(e){err.textContent='変更に失敗しました';err.style.display='block';}
+}
+
+// ══════════════════════════════════════════════
+// アクセス管理
+// ══════════════════════════════════════════════
+var adminUsers=[];
+
+async function adminLoad(){
+  var wrap=document.getElementById('admin-users-wrap');
+  if(!wrap)return;
+  try{
+    adminUsers=await api.users.list();
+    adminRender();
+  }catch(e){wrap.innerHTML='<div style="padding:30px;text-align:center;color:var(--re)">読み込みに失敗しました</div>';}
+}
+
+function adminRender(){
+  var wrap=document.getElementById('admin-users-wrap');
+  if(!wrap)return;
+  if(!adminUsers.length){wrap.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">ユーザーがいません</div>';return;}
+  var rows=adminUsers.map(function(u){
+    var isSelf=window.currentUser&&window.currentUser.id===u.id;
+    var roleLabel=u.role==='admin'?'<span class="badge bl">管理者</span>':'<span class="badge gy">一般</span>';
+    return '<tr>'+
+      '<td style="font-weight:'+(isSelf?'700':'400')+'">'+xe2(u.name)+(isSelf?' <span style="font-size:11px;color:var(--ac)">(あなた)</span>':'')+'</td>'+
+      '<td style="color:var(--fm)">'+xe2(u.email)+'</td>'+
+      '<td>'+roleLabel+'</td>'+
+      '<td><span id="pw-cell-'+u.id+'">••••••••</span> <button onclick="adminTogglePw('+u.id+')" style="font-size:11px;padding:2px 7px;border:1px solid var(--bd);border-radius:4px;background:var(--sf);cursor:pointer;color:var(--fm)">表示</button></td>'+
+      '<td><div style="display:flex;gap:6px"><button class="ab ed" onclick="adminEdit('+u.id+')">編集</button>'+
+      (isSelf?'':'<button class="ab de" onclick="adminDelete('+u.id+')">削除</button>')+
+      '</div></td>'+
+    '</tr>';
+  }).join('');
+  wrap.innerHTML='<div style="overflow-x:auto"><table>'+
+    '<thead><tr><th>氏名</th><th>メールアドレス</th><th>権限</th><th>パスワード</th><th>操作</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table></div>';
+}
+
+function adminTogglePw(uid){
+  var u=adminUsers.find(function(x){return x.id===uid;});
+  if(!u)return;
+  var el=document.getElementById('pw-cell-'+uid);
+  if(!el)return;
+  el.textContent=el.textContent==='••••••••'?u.password:'••••••••';
+}
+
+function adminShowAdd(){adminShowModal(null);}
+function adminEdit(uid){var u=adminUsers.find(function(x){return x.id===uid;});if(u)adminShowModal(u);}
+
+function adminShowModal(u){
+  var isEdit=!!u;
+  var mo=document.createElement('div');
+  mo.className='mo open';mo.id='admin-mo';
+  mo.innerHTML=
+    '<div class="mw" style="max-width:460px" onclick="event.stopPropagation()">'+
+    '<div class="mh"><div class="mt2">'+(isEdit?'ユーザー編集':'ユーザー追加')+'</div><button class="mc" onclick="document.getElementById(\'admin-mo\').remove()">✕</button></div>'+
+    '<div class="mb"><div class="fg">'+
+    '<div class="fg2"><label class="fl2">氏名</label><input class="fi2" id="am-name" placeholder="山田 太郎" value="'+(isEdit?xe2(u.name):'')+'" style="width:100%"></div>'+
+    '<div class="fg2"><label class="fl2">権限</label><select class="fs" id="am-role">'+
+    '<option value="user"'+((!isEdit||u.role==='user')?' selected':'')+'>一般</option>'+
+    '<option value="admin"'+((isEdit&&u.role==='admin')?' selected':'')+'>管理者</option>'+
+    '</select></div>'+
+    '<div class="fg2 s2"><label class="fl2">メールアドレス</label><input class="fi2" id="am-email" type="email" placeholder="yamada@company.co.jp" value="'+(isEdit?xe2(u.email):'')+'" style="width:100%"></div>'+
+    '<div class="fg2 s2"><label class="fl2">パスワード'+(isEdit?' <span style="font-size:11px;color:var(--fm)">(空白=変更なし)</span>':'')+'</label>'+
+    '<input class="fi2" id="am-pw" type="text" placeholder="'+(isEdit?'変更する場合のみ入力':'sys5100')+'" style="width:100%"></div>'+
+    '</div>'+
+    '<div id="am-err" style="display:none;font-size:12px;color:var(--re);padding:6px 10px;background:var(--rl);border-radius:7px;margin-top:10px"></div>'+
+    '</div>'+
+    '<div class="mf"><button class="btn2" onclick="document.getElementById(\'admin-mo\').remove()">キャンセル</button>'+
+    '<button class="btn" onclick="adminSave('+(isEdit?u.id:'null')+')">保存する</button></div></div>';
+  mo.addEventListener('click',function(e){if(e.target===mo)mo.remove();});
+  document.body.appendChild(mo);
+}
+
+async function adminSave(uid){
+  var name=document.getElementById('am-name').value.trim();
+  var email=document.getElementById('am-email').value.trim();
+  var role=document.getElementById('am-role').value;
+  var pw=document.getElementById('am-pw').value.trim();
+  var errEl=document.getElementById('am-err');
+  if(!name||!email){errEl.textContent='氏名とメールアドレスは必須です';errEl.style.display='block';return;}
+  var payload={name:name,email:email,role:role};
+  if(pw)payload.password=pw;
+  if(uid===null&&!pw)payload.password='sys5100';
+  try{
+    var res;
+    if(uid===null){res=await api.users.add(payload);adminUsers.push(res);}
+    else{res=await api.users.update(uid,payload);var i=adminUsers.findIndex(function(x){return x.id===uid;});if(i>=0)adminUsers[i]=res;}
+    document.getElementById('admin-mo').remove();
+    adminRender();
+  }catch(e){errEl.textContent=e.message||'保存に失敗しました';errEl.style.display='block';}
+}
+
+async function adminDelete(uid){
+  var u=adminUsers.find(function(x){return x.id===uid;});
+  if(!u)return;
+  if(!confirm('「'+u.name+'」を削除しますか？この操作は取り消せません。'))return;
+  try{
+    await api.users.remove(uid);
+    adminUsers=adminUsers.filter(function(x){return x.id!==uid;});
+    adminRender();
+  }catch(e){alert('削除に失敗しました: '+e.message);}
+}
+
+// ══════════════════════════════════════════════
+// アプリ初期化
+// ══════════════════════════════════════════════
+function initApp(){
+  ld();lf();renderFavBtns();renderFavNav();renderQuickLinks();updateDashInqCount();
+  var navAdmin=document.getElementById('nav-admin');
+  if(navAdmin)navAdmin.style.display=window.currentUser&&window.currentUser.role==='admin'?'':'none';
+  var h=location.hash.replace('#','');
+  if(h==='admin'&&(!window.currentUser||window.currentUser.role!=='admin'))h='';
+  go(h&&document.getElementById('view-'+h)?h:'dashboard');
+}
+
+checkAuth();
 </script>
 
 

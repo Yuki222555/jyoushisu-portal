@@ -195,6 +195,15 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     sort_order INTEGER DEFAULT 0,
     created_at TEXT DEFAULT (datetime('now','localtime'))
 );
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL,
+    role TEXT DEFAULT 'user',
+    avatar_color TEXT DEFAULT '#1878c8',
+    created_at TEXT DEFAULT (datetime('now','localtime'))
+);
 """
 
 
@@ -221,6 +230,12 @@ def _init_db():
             conn.execute(sql)
         except Exception:
             pass
+    # Seed default admin user if no users
+    if not conn.execute("SELECT 1 FROM users LIMIT 1").fetchone():
+        conn.execute(
+            "INSERT INTO users (name, email, password, role) VALUES (?,?,?,?)",
+            ("システム管理者", "admin@company.co.jp", "sys5100", "admin")
+        )
     # Seed default kanban columns if empty
     if not conn.execute("SELECT 1 FROM kb_columns LIMIT 1").fetchone():
         defaults = [('未着手', '#6b7280', 0), ('進行中', '#1878c8', 10),
@@ -275,6 +290,8 @@ def create_app():
     from api.smartphones import smartphones_bp
     from api.projects import projects_bp
     from api.kanban import kanban_bp
+    from api.auth import auth_bp
+    from api.users import users_bp
 
     app.register_blueprint(board_bp,       url_prefix="/api/board")
     app.register_blueprint(devices_bp,     url_prefix="/api/devices")
@@ -283,6 +300,8 @@ def create_app():
     app.register_blueprint(smartphones_bp, url_prefix="/api/smartphones")
     app.register_blueprint(projects_bp,    url_prefix="/api/projects")
     app.register_blueprint(kanban_bp,      url_prefix="/api/kb")
+    app.register_blueprint(auth_bp,        url_prefix="/api/auth")
+    app.register_blueprint(users_bp,       url_prefix="/api/users")
 
     @app.errorhandler(400)
     def bad_request(e):

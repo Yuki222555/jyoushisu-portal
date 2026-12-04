@@ -139,5 +139,22 @@ const api = (() => {
     deleteAttachment:  (aid)        => del(`/api/kb/attachments/${aid}`),
   };
 
-  return { board, devices, inquiries, meetings, smartphones, projects, kanban };
+  // ── 認証 ──────────────────────────────────────────────────────────────────
+  const auth = {
+    login:          (email, password) => post("/api/auth/login", { email, password }),
+    me:             ()                => get("/api/auth/me"),
+    logout:         ()                => post("/api/auth/logout"),
+    changePassword: (password)        => put("/api/auth/me/password", { password }),
+    changeColor:    (color)           => put("/api/auth/me/color", { color }),
+  };
+
+  // ── ユーザー管理（管理者のみ） ────────────────────────────────────────────
+  const users = {
+    list:   ()         => get("/api/users"),
+    add:    (data)     => post("/api/users", data),
+    update: (id, data) => put(`/api/users/${id}`, data),
+    remove: (id)       => del(`/api/users/${id}`),
+  };
+
+  return { board, devices, inquiries, meetings, smartphones, projects, kanban, auth, users };
 })();
