@@ -1541,8 +1541,8 @@ function boardWeekHTML(){
       } else {
         right='<b style="color:var(--ac);flex-shrink:0">'+it.hours+'h</b>';
       }
-      return '<div style="font-size:12px;padding:2px 0;display:flex;align-items:center;gap:5px;'+(it.done?'text-decoration:line-through;color:var(--fm)':'')+'">'+
-        '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(it.task)+'</span>'+right+'</div>';
+      return '<div style="font-size:12px;padding:2px 0;display:flex;align-items:center;gap:5px;overflow:hidden;'+(it.done?'text-decoration:line-through;color:var(--fm)':'')+'">'+
+        '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">'+xe(it.task)+'</span>'+right+'</div>';
     }).join('');
     var bar='';
     if(totalH>0){var pct=Math.min(totalH/8,1)*100;var bc=totalH===8?'var(--gr)':totalH<8?'var(--ac)':'var(--or)';
