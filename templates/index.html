@@ -2697,14 +2697,14 @@ function kbShowCtx(e,taskId){
 }
 
 function kbClosePopups(){
-  ['kb-ctx-menu','kb-label-ed','kb-cover-ed','kb-col-color-ed','kb-board-menu','kb-date-ed','kb-assign-ed'].forEach(function(id){
+  ['kb-ctx-menu','kb-label-ed','kb-cover-ed','kb-col-color-ed','kb-board-menu','kb-date-ed','kb-assign-ed','kb-attach-ed'].forEach(function(id){
     var el=document.getElementById(id);if(el)el.remove();
   });
 }
 
 document.addEventListener('click',function(e){
   if(!document.contains(e.target))return;
-  if(!e.target.closest('#kb-ctx-menu')&&!e.target.closest('#kb-label-ed')&&!e.target.closest('#kb-cover-ed')&&!e.target.closest('#kb-col-color-ed')&&!e.target.closest('#kb-board-menu')&&!e.target.closest('#kb-date-ed')&&!e.target.closest('#kb-assign-ed')){
+  if(!e.target.closest('#kb-ctx-menu')&&!e.target.closest('#kb-label-ed')&&!e.target.closest('#kb-cover-ed')&&!e.target.closest('#kb-col-color-ed')&&!e.target.closest('#kb-board-menu')&&!e.target.closest('#kb-date-ed')&&!e.target.closest('#kb-assign-ed')&&!e.target.closest('#kb-attach-ed')){
     kbClosePopups();
   }
 });
@@ -3327,14 +3327,17 @@ async function kbDeleteArchivedTask(taskId){
 }
 
 // ── Task Detail Modal ────────────────────────
-var kbComments=[];
+var kbComments=[];var kbChecklists=[];var kbAttachments=[];
 async function kbOpenModal(taskId){
   kbClosePopups();
   var task=kbTasks.find(function(t){return t.id===taskId;});
   if(!task)return;
   kbOpenTask=task;
+  kbChecklists=[];kbAttachments=[];
   try{kbComments=await api.kanban.getComments(taskId);}catch(e){kbComments=[];}
   kbRenderModal();
+  kbLoadChecklists(taskId);
+  kbLoadAttachments(taskId);
 }
 
 function kbRenderModal(){
@@ -3363,12 +3366,16 @@ function kbRenderModal(){
           '<button class="kb-mo-act-btn" onclick="event.stopPropagation();kbShowAssignEd('+task.id+',event.currentTarget)">👤 メンバーを変更</button>'+
           '<button class="kb-mo-act-btn" onclick="event.stopPropagation();kbShowCoverEd('+task.id+',event.currentTarget)">🎨 カバーを変更</button>'+
           '<button class="kb-mo-act-btn" onclick="event.stopPropagation();kbShowDateEd('+task.id+',event.currentTarget)">📅 日付を編集</button>'+
+          '<button class="kb-mo-act-btn" onclick="kbAddChecklist('+task.id+')">☑ チェックリスト</button>'+
+          '<button class="kb-mo-act-btn" onclick="event.stopPropagation();kbShowAttachModal('+task.id+',event.currentTarget)">📎 添付ファイル</button>'+
           '<button class="kb-mo-act-btn" style="color:var(--re)" onclick="kbArchiveTask('+task.id+');kbCloseModal()">📦 アーカイブ</button>'+
         '</div>'+
         '<div>'+
           '<div class="kb-mo-sec" style="margin-bottom:6px">説明</div>'+
           '<textarea class="kb-mo-desc" id="kb-mo-desc" placeholder="説明を追加…" onblur="kbSaveDesc('+task.id+')">'+xe2(task.description)+'</textarea>'+
         '</div>'+
+        '<div id="kb-mo-checklists" style="margin-top:4px"></div>'+
+        '<div id="kb-mo-attachments" style="margin-top:4px"></div>'+
       '</div>'+
       '<div class="kb-mo-right">'+
         (task.assignee?
@@ -3406,11 +3413,234 @@ function kbCommentHtml(c){
 function kbRefreshModal(){
   if(!kbOpenTask)return;
   kbRenderModal();
+  var cc=document.getElementById('kb-mo-checklists');
+  if(cc)kbRenderAllChecklists(kbChecklists,cc);
+  var ac=document.getElementById('kb-mo-attachments');
+  if(ac)kbRenderAttachmentsList(kbAttachments,ac);
 }
 
 function kbCloseModal(){
   var mo=document.getElementById('kb-modal');if(mo)mo.remove();
-  kbOpenTask=null; kbComments=[];
+  kbOpenTask=null; kbComments=[]; kbChecklists=[]; kbAttachments=[];
+}
+
+// ── Checklist ─────────────────────────────────────────────────
+async function kbLoadChecklists(taskId){
+  var container=document.getElementById('kb-mo-checklists');if(!container)return;
+  try{kbChecklists=await api.kanban.getChecklists(taskId);kbRenderAllChecklists(kbChecklists,container);}
+  catch(e){kbChecklists=[];}
+}
+function kbRenderAllChecklists(checklists,container){
+  if(!checklists||!checklists.length){container.innerHTML='';return;}
+  container.innerHTML=checklists.map(function(cl){return kbChecklistHtml(cl);}).join('');
+}
+function kbChecklistHtml(cl){
+  var items=cl.items||[];
+  var total=items.length;
+  var done=items.filter(function(i){return i.done;}).length;
+  var pct=total===0?0:Math.round(done/total*100);
+  var collapsed=cl.collapsed;
+  return '<div id="kb-cl-'+cl.id+'" style="margin-bottom:12px;border-top:1px solid var(--bd);padding-top:10px">'+
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+
+      '<input type="checkbox" '+(collapsed?'':'checked')+' onchange="kbToggleChecklist('+cl.id+',this.checked)" style="cursor:pointer;width:15px;height:15px;accent-color:var(--ac)" title="'+(collapsed?'展開':'折りたたむ')+'">'+
+      '<span style="font-size:14px;font-weight:700;color:var(--fg);flex:1">'+xe2(cl.title)+'</span>'+
+      '<button onclick="kbDeleteChecklist('+cl.id+')" style="background:none;border:1px solid var(--bd);border-radius:5px;padding:3px 10px;font-size:12px;color:var(--fg);cursor:pointer">削除</button>'+
+    '</div>'+
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+
+      '<span style="font-size:11px;color:var(--fm);min-width:30px;text-align:right">'+pct+'%</span>'+
+      '<div style="flex:1;height:6px;background:var(--al);border-radius:3px;overflow:hidden">'+
+        '<div style="height:100%;width:'+pct+'%;background:var(--ac);border-radius:3px;transition:.3s"></div>'+
+      '</div>'+
+    '</div>'+
+    (!collapsed?
+      '<div id="kb-cl-items-'+cl.id+'">'+
+        items.map(function(item){return kbChecklistItemHtml(item,cl.id);}).join('')+
+      '</div>'+
+      '<div style="margin-top:4px">'+
+        '<div id="kb-cl-add-'+cl.id+'" style="display:none;margin-bottom:6px">'+
+          '<input type="text" id="kb-cl-inp-'+cl.id+'" placeholder="アイテムを追加…" '+
+            'onkeydown="if(event.key===\'Enter\'&&!event.isComposing)kbAddItem('+cl.id+')" '+
+            'style="width:100%;border:1.5px solid var(--ac);border-radius:7px;padding:6px 10px;font:inherit;font-size:13px;background:var(--bg);color:var(--fg);outline:none;box-sizing:border-box">'+
+          '<div style="display:flex;gap:6px;margin-top:4px">'+
+            '<button onclick="kbAddItem('+cl.id+')" style="padding:5px 14px;background:var(--ac);color:#fff;border:none;border-radius:6px;font:600 13px inherit;cursor:pointer">追加</button>'+
+            '<button onclick="kbHideAddItem('+cl.id+')" style="padding:5px 10px;background:none;border:none;font:13px inherit;color:var(--fm);cursor:pointer">キャンセル</button>'+
+          '</div>'+
+        '</div>'+
+        '<button id="kb-cl-add-btn-'+cl.id+'" onclick="kbShowAddItem('+cl.id+')" style="background:none;border:none;padding:5px 8px;font-size:13px;color:var(--fm);cursor:pointer;border-radius:5px">＋ アイテムを追加</button>'+
+      '</div>'
+      : '')+
+  '</div>';
+}
+function kbChecklistItemHtml(item,clId){
+  return '<div class="kb-cl-item" id="kb-cl-item-'+item.id+'" style="display:flex;align-items:center;gap:8px;padding:3px 0">'+
+    '<input type="checkbox" '+(item.done?'checked':'')+' onchange="kbToggleItem('+item.id+',this.checked,'+clId+')" '+
+      'style="cursor:pointer;width:15px;height:15px;accent-color:var(--ac);flex-shrink:0">'+
+    '<span style="flex:1;font-size:13px;color:'+(item.done?'var(--fm)':'var(--fg)')+(item.done?';text-decoration:line-through':'')+';">'+xe2(item.text)+'</span>'+
+    '<button onclick="kbDeleteItem('+item.id+','+clId+')" style="background:none;border:none;cursor:pointer;color:var(--fm);font-size:16px;padding:0 4px;line-height:1;opacity:.5" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.5">×</button>'+
+  '</div>';
+}
+async function kbAddChecklist(taskId){
+  try{
+    var cl=await api.kanban.addChecklist(taskId,{});
+    kbChecklists.push(cl);
+    var container=document.getElementById('kb-mo-checklists');
+    if(container)kbRenderAllChecklists(kbChecklists,container);
+  }catch(e){alert('チェックリスト作成エラー');}
+}
+async function kbDeleteChecklist(clId){
+  try{
+    await api.kanban.deleteChecklist(clId);
+    kbChecklists=kbChecklists.filter(function(c){return c.id!==clId;});
+    var container=document.getElementById('kb-mo-checklists');
+    if(container)kbRenderAllChecklists(kbChecklists,container);
+  }catch(e){}
+}
+async function kbToggleChecklist(clId,expanded){
+  try{
+    var updated=await api.kanban.updateChecklist(clId,{collapsed:expanded?0:1});
+    var idx=kbChecklists.findIndex(function(c){return c.id===clId;});
+    if(idx>=0)kbChecklists[idx]=updated;
+    var container=document.getElementById('kb-mo-checklists');
+    if(container)kbRenderAllChecklists(kbChecklists,container);
+  }catch(e){}
+}
+function kbShowAddItem(clId){
+  var d=document.getElementById('kb-cl-add-'+clId);var b=document.getElementById('kb-cl-add-btn-'+clId);
+  if(d)d.style.display='block';if(b)b.style.display='none';
+  var inp=document.getElementById('kb-cl-inp-'+clId);if(inp)inp.focus();
+}
+function kbHideAddItem(clId){
+  var d=document.getElementById('kb-cl-add-'+clId);var b=document.getElementById('kb-cl-add-btn-'+clId);
+  if(d)d.style.display='none';if(b)b.style.display='block';
+}
+async function kbAddItem(clId){
+  var inp=document.getElementById('kb-cl-inp-'+clId);if(!inp)return;
+  var text=inp.value.trim();if(!text)return;
+  try{
+    var item=await api.kanban.addChecklistItem(clId,{text:text});
+    var idx=kbChecklists.findIndex(function(c){return c.id===clId;});
+    if(idx>=0)kbChecklists[idx].items.push(item);
+    var container=document.getElementById('kb-mo-checklists');
+    if(container)kbRenderAllChecklists(kbChecklists,container);
+    setTimeout(function(){kbShowAddItem(clId);},0);
+  }catch(e){alert('追加エラー');}
+}
+async function kbToggleItem(iid,done,clId){
+  try{
+    var updated=await api.kanban.updateChecklistItem(iid,{done:done?1:0});
+    var ci=kbChecklists.findIndex(function(c){return c.id===clId;});
+    if(ci>=0){var ii=kbChecklists[ci].items.findIndex(function(i){return i.id===iid;});if(ii>=0)kbChecklists[ci].items[ii]=updated;}
+    var container=document.getElementById('kb-mo-checklists');
+    if(container)kbRenderAllChecklists(kbChecklists,container);
+  }catch(e){}
+}
+async function kbDeleteItem(iid,clId){
+  try{
+    await api.kanban.deleteChecklistItem(iid);
+    var ci=kbChecklists.findIndex(function(c){return c.id===clId;});
+    if(ci>=0)kbChecklists[ci].items=kbChecklists[ci].items.filter(function(i){return i.id!==iid;});
+    var container=document.getElementById('kb-mo-checklists');
+    if(container)kbRenderAllChecklists(kbChecklists,container);
+  }catch(e){}
+}
+
+// ── Attachments ────────────────────────────────────────────────
+async function kbLoadAttachments(taskId){
+  var container=document.getElementById('kb-mo-attachments');if(!container)return;
+  try{kbAttachments=await api.kanban.getAttachments(taskId);kbRenderAttachmentsList(kbAttachments,container);}
+  catch(e){kbAttachments=[];}
+}
+function kbRenderAttachmentsList(attachments,container){
+  if(!attachments||!attachments.length){container.innerHTML='';return;}
+  container.innerHTML=
+    '<div style="border-top:1px solid var(--bd);padding-top:10px;margin-bottom:4px">'+
+      '<div class="kb-mo-sec" style="margin-bottom:8px">添付ファイル</div>'+
+      attachments.map(function(a){
+        var icon=a.file_type==='file'?'📄':'🔗';
+        var display=xe2(a.display_text||a.filename||a.url);
+        return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0">'+
+          '<span style="flex-shrink:0;font-size:14px">'+icon+'</span>'+
+          '<a href="'+xe2(a.url)+'" target="_blank" style="flex:1;font-size:13px;color:var(--ac);text-decoration:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+display+'</a>'+
+          '<button onclick="kbDeleteAttach('+a.id+','+a.task_id+')" style="background:none;border:none;cursor:pointer;color:var(--fm);font-size:14px;padding:0 4px;flex-shrink:0;opacity:.6" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.6">×</button>'+
+        '</div>';
+      }).join('')+
+    '</div>';
+}
+function kbShowAttachModal(taskId,anchor){
+  kbClosePopups();
+  var ed=document.createElement('div');
+  ed.id='kb-attach-ed';
+  ed.style.cssText='position:fixed;z-index:1200;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--shl);width:340px;padding:16px';
+  ed.innerHTML=
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">'+
+      '<span style="font-size:14px;font-weight:700;color:var(--fg)">添付</span>'+
+      '<button onclick="kbClosePopups()" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--fm);line-height:1">×</button>'+
+    '</div>'+
+    '<div style="margin-bottom:14px">'+
+      '<div style="font-size:13px;font-weight:600;color:var(--fg);margin-bottom:3px">コンピュータからファイルを添付</div>'+
+      '<div style="font-size:11px;color:var(--fm);margin-bottom:8px">ファイルをドラッグ＆ドロップしてもアップロードが可能です。</div>'+
+      '<input type="file" id="kb-at-file" style="display:none" onchange="kbAttachFileSelected()">'+
+      '<button onclick="document.getElementById(\'kb-at-file\').click()" style="border:1px solid var(--bd);border-radius:6px;padding:6px 12px;font:13px inherit;background:var(--sf);color:var(--fg);cursor:pointer">ファイルを選択</button>'+
+      '<span id="kb-at-fname" style="margin-left:8px;font-size:12px;color:var(--fm)"></span>'+
+    '</div>'+
+    '<div style="margin-bottom:10px">'+
+      '<label style="font-size:12px;font-weight:600;color:var(--fg);display:block;margin-bottom:4px">リンクを検索または貼り付け</label>'+
+      '<input type="text" id="kb-at-url" placeholder="https://..." '+
+        'style="width:100%;border:1.5px solid var(--bd);border-radius:7px;padding:7px 10px;font:inherit;font-size:13px;background:var(--bg);color:var(--fg);outline:none;box-sizing:border-box">'+
+    '</div>'+
+    '<div style="margin-bottom:14px">'+
+      '<label style="font-size:12px;font-weight:600;color:var(--fg);display:block;margin-bottom:4px">表示テキスト（オプション）</label>'+
+      '<input type="text" id="kb-at-label" placeholder="表示するテキスト" '+
+        'style="width:100%;border:1.5px solid var(--bd);border-radius:7px;padding:7px 10px;font:inherit;font-size:13px;background:var(--bg);color:var(--fg);outline:none;box-sizing:border-box">'+
+    '</div>'+
+    '<div style="display:flex;justify-content:flex-end;gap:8px">'+
+      '<button onclick="kbClosePopups()" style="padding:7px 14px;background:none;border:1px solid var(--bd);border-radius:6px;font:13px inherit;cursor:pointer;color:var(--fg)">キャンセル</button>'+
+      '<button onclick="kbSaveAttach('+taskId+')" style="padding:7px 14px;background:var(--ac);color:#fff;border:none;border-radius:6px;font:600 13px inherit;cursor:pointer">挿入</button>'+
+    '</div>';
+  document.body.appendChild(ed);
+  if(anchor){var r=anchor.getBoundingClientRect();ed.style.top=(r.bottom+4)+'px';ed.style.left=r.left+'px';}
+  else{ed.style.top='50%';ed.style.left='50%';ed.style.transform='translate(-50%,-50%)';}
+  requestAnimationFrame(function(){
+    var r=ed.getBoundingClientRect();
+    if(r.right>window.innerWidth-8){ed.style.left=Math.max(8,window.innerWidth-r.width-8)+'px';ed.style.transform='';}
+    if(r.bottom>window.innerHeight-8)ed.style.top=Math.max(8,window.innerHeight-r.height-8)+'px';
+  });
+}
+function kbAttachFileSelected(){
+  var inp=document.getElementById('kb-at-file');var fn=document.getElementById('kb-at-fname');
+  if(inp&&fn&&inp.files[0])fn.textContent=inp.files[0].name;
+}
+async function kbSaveAttach(taskId){
+  var fileInp=document.getElementById('kb-at-file');
+  var urlInp=document.getElementById('kb-at-url');
+  var labelInp=document.getElementById('kb-at-label');
+  var hasFile=fileInp&&fileInp.files&&fileInp.files[0];
+  var url=urlInp?urlInp.value.trim():'';
+  if(!hasFile&&!url){alert('ファイルまたはリンクを指定してください');return;}
+  try{
+    var label=labelInp?labelInp.value.trim():'';
+    var attachment;
+    if(hasFile){
+      var fd=new FormData();fd.append('file',fileInp.files[0]);if(label)fd.append('display_text',label);
+      var res=await fetch('/api/kb/tasks/'+taskId+'/attachments',{method:'POST',body:fd});
+      if(!res.ok){var err=await res.json().catch(function(){return{error:res.statusText};});throw new Error(err.error);}
+      attachment=await res.json();
+    }else{
+      attachment=await api.kanban.addAttachment(taskId,{url:url,display_text:label});
+    }
+    kbAttachments.push(attachment);
+    var container=document.getElementById('kb-mo-attachments');
+    if(container)kbRenderAttachmentsList(kbAttachments,container);
+    kbClosePopups();
+  }catch(e){alert('添付エラー: '+e.message);}
+}
+async function kbDeleteAttach(aid,taskId){
+  try{
+    await api.kanban.deleteAttachment(aid);
+    kbAttachments=kbAttachments.filter(function(a){return a.id!==aid;});
+    var container=document.getElementById('kb-mo-attachments');
+    if(container)kbRenderAttachmentsList(kbAttachments,container);
+  }catch(e){}
 }
 
 function kbTitleKey(e,taskId){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();kbSaveTitle(taskId);}}

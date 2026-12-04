@@ -125,6 +125,18 @@ const api = (() => {
     getComments:   (tid)         => get(`/api/kb/tasks/${tid}/comments`),
     addComment:    (tid, data)   => post(`/api/kb/tasks/${tid}/comments`, data),
     deleteComment: (tid, cid)    => del(`/api/kb/tasks/${tid}/comments/${cid}`),
+
+    getChecklists:      (tid)        => get(`/api/kb/tasks/${tid}/checklists`),
+    addChecklist:       (tid, data)  => post(`/api/kb/tasks/${tid}/checklists`, data),
+    updateChecklist:    (cid, data)  => put(`/api/kb/checklists/${cid}`, data),
+    deleteChecklist:    (cid)        => del(`/api/kb/checklists/${cid}`),
+    addChecklistItem:   (cid, data)  => post(`/api/kb/checklists/${cid}/items`, data),
+    updateChecklistItem:(iid, data)  => put(`/api/kb/checklist-items/${iid}`, data),
+    deleteChecklistItem:(iid)        => del(`/api/kb/checklist-items/${iid}`),
+
+    getAttachments:    (tid)        => get(`/api/kb/tasks/${tid}/attachments`),
+    addAttachment:     (tid, data)  => post(`/api/kb/tasks/${tid}/attachments`, data),
+    deleteAttachment:  (aid)        => del(`/api/kb/attachments/${aid}`),
   };
 
   return { board, devices, inquiries, meetings, smartphones, projects, kanban };

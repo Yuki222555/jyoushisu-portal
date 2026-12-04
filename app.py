@@ -168,6 +168,33 @@ CREATE TABLE IF NOT EXISTS project_task_comments (
     author TEXT DEFAULT '',
     created_at TEXT DEFAULT (datetime('now','localtime'))
 );
+CREATE TABLE IF NOT EXISTS kb_checklists (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL REFERENCES kb_tasks(id) ON DELETE CASCADE,
+    title TEXT DEFAULT 'チェックリスト',
+    collapsed INTEGER DEFAULT 0,
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS kb_checklist_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    checklist_id INTEGER NOT NULL REFERENCES kb_checklists(id) ON DELETE CASCADE,
+    text TEXT NOT NULL DEFAULT '',
+    done INTEGER DEFAULT 0,
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS kb_attachments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL REFERENCES kb_tasks(id) ON DELETE CASCADE,
+    filename TEXT DEFAULT '',
+    url TEXT DEFAULT '',
+    display_text TEXT DEFAULT '',
+    file_type TEXT DEFAULT 'link',
+    file_size INTEGER DEFAULT 0,
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now','localtime'))
+);
 """
 
 
@@ -238,6 +265,7 @@ def create_app():
     _init_db()
     app = Flask(__name__)
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'it-portal-dev-key')
+    app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
     from api.board import board_bp
     from api.devices import devices_bp

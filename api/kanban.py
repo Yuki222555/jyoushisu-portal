@@ -1,6 +1,11 @@
+import os
+import time
 from collections import defaultdict
 from flask import Blueprint, request, jsonify
+from werkzeug.utils import secure_filename
 from db import get_conn
+
+UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'static', 'uploads', 'kanban')
 
 kanban_bp = Blueprint("kanban", __name__)
 
@@ -270,4 +275,150 @@ def add_comment(tid):
 def delete_comment(tid, cid):
     with get_conn() as conn:
         conn.execute("DELETE FROM kb_comments WHERE id=? AND task_id=?", (cid, tid))
+    return "", 204
+
+
+# ── チェックリスト ─────────────────────────────────────────────────
+@kanban_bp.get("/tasks/<int:tid>/checklists")
+def get_checklists(tid):
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM kb_checklists WHERE task_id=? ORDER BY sort_order, id", (tid,)).fetchall()
+        result = []
+        for r in rows:
+            d = dict(r)
+            items = conn.execute("SELECT * FROM kb_checklist_items WHERE checklist_id=? ORDER BY sort_order, id", (d['id'],)).fetchall()
+            d['items'] = [dict(i) for i in items]
+            result.append(d)
+    return jsonify(result)
+
+
+@kanban_bp.post("/tasks/<int:tid>/checklists")
+def add_checklist(tid):
+    data = request.get_json(force=True) or {}
+    with get_conn() as conn:
+        max_order = conn.execute("SELECT COALESCE(MAX(sort_order),0) FROM kb_checklists WHERE task_id=?", (tid,)).fetchone()[0]
+        cur = conn.execute("INSERT INTO kb_checklists (task_id, title, sort_order) VALUES (?,?,?)",
+                           (tid, data.get('title', 'チェックリスト'), max_order + 10))
+        d = dict(conn.execute("SELECT * FROM kb_checklists WHERE id=?", (cur.lastrowid,)).fetchone())
+        d['items'] = []
+    return jsonify(d), 201
+
+
+@kanban_bp.put("/checklists/<int:cid>")
+def update_checklist(cid):
+    data = request.get_json(force=True) or {}
+    fields = {k: v for k, v in data.items() if k in ('title', 'collapsed', 'sort_order')}
+    if not fields:
+        return jsonify(error="no fields"), 400
+    sets = ", ".join(f"{k}=?" for k in fields)
+    with get_conn() as conn:
+        conn.execute(f"UPDATE kb_checklists SET {sets} WHERE id=?", list(fields.values()) + [cid])
+        row = conn.execute("SELECT * FROM kb_checklists WHERE id=?", (cid,)).fetchone()
+        if not row:
+            return jsonify(error="not found"), 404
+        d = dict(row)
+        items = conn.execute("SELECT * FROM kb_checklist_items WHERE checklist_id=? ORDER BY sort_order, id", (cid,)).fetchall()
+        d['items'] = [dict(i) for i in items]
+    return jsonify(d)
+
+
+@kanban_bp.delete("/checklists/<int:cid>")
+def delete_checklist(cid):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM kb_checklists WHERE id=?", (cid,))
+    return "", 204
+
+
+@kanban_bp.post("/checklists/<int:cid>/items")
+def add_checklist_item(cid):
+    data = request.get_json(force=True) or {}
+    text = data.get('text', '').strip()
+    if not text:
+        return jsonify(error="text required"), 400
+    with get_conn() as conn:
+        max_order = conn.execute("SELECT COALESCE(MAX(sort_order),0) FROM kb_checklist_items WHERE checklist_id=?", (cid,)).fetchone()[0]
+        cur = conn.execute("INSERT INTO kb_checklist_items (checklist_id, text, sort_order) VALUES (?,?,?)",
+                           (cid, text, max_order + 10))
+        row = conn.execute("SELECT * FROM kb_checklist_items WHERE id=?", (cur.lastrowid,)).fetchone()
+    return jsonify(dict(row)), 201
+
+
+@kanban_bp.put("/checklist-items/<int:iid>")
+def update_checklist_item(iid):
+    data = request.get_json(force=True) or {}
+    fields = {k: v for k, v in data.items() if k in ('text', 'done', 'sort_order')}
+    if not fields:
+        return jsonify(error="no fields"), 400
+    sets = ", ".join(f"{k}=?" for k in fields)
+    with get_conn() as conn:
+        conn.execute(f"UPDATE kb_checklist_items SET {sets} WHERE id=?", list(fields.values()) + [iid])
+        row = conn.execute("SELECT * FROM kb_checklist_items WHERE id=?", (iid,)).fetchone()
+        if not row:
+            return jsonify(error="not found"), 404
+    return jsonify(dict(row))
+
+
+@kanban_bp.delete("/checklist-items/<int:iid>")
+def delete_checklist_item(iid):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM kb_checklist_items WHERE id=?", (iid,))
+    return "", 204
+
+
+# ── 添付ファイル ─────────────────────────────────────────────────
+@kanban_bp.get("/tasks/<int:tid>/attachments")
+def get_attachments(tid):
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM kb_attachments WHERE task_id=? ORDER BY sort_order, id", (tid,)).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@kanban_bp.post("/tasks/<int:tid>/attachments")
+def add_attachment(tid):
+    if 'file' in request.files:
+        f = request.files['file']
+        if not f.filename:
+            return jsonify(error="no file"), 400
+        os.makedirs(UPLOAD_DIR, exist_ok=True)
+        fname = f"{int(time.time())}_{secure_filename(f.filename)}"
+        path = os.path.join(UPLOAD_DIR, fname)
+        f.save(path)
+        url = f"/static/uploads/kanban/{fname}"
+        display = request.form.get('display_text', '') or f.filename
+        fsize = os.path.getsize(path)
+        with get_conn() as conn:
+            max_order = conn.execute("SELECT COALESCE(MAX(sort_order),0) FROM kb_attachments WHERE task_id=?", (tid,)).fetchone()[0]
+            cur = conn.execute(
+                "INSERT INTO kb_attachments (task_id, filename, url, display_text, file_type, file_size, sort_order) VALUES (?,?,?,?,?,?,?)",
+                (tid, f.filename, url, display, 'file', fsize, max_order + 10)
+            )
+            row = conn.execute("SELECT * FROM kb_attachments WHERE id=?", (cur.lastrowid,)).fetchone()
+        return jsonify(dict(row)), 201
+    else:
+        data = request.get_json(force=True) or {}
+        url = data.get('url', '').strip()
+        if not url:
+            return jsonify(error="url required"), 400
+        display = data.get('display_text', '') or url
+        with get_conn() as conn:
+            max_order = conn.execute("SELECT COALESCE(MAX(sort_order),0) FROM kb_attachments WHERE task_id=?", (tid,)).fetchone()[0]
+            cur = conn.execute(
+                "INSERT INTO kb_attachments (task_id, filename, url, display_text, file_type, sort_order) VALUES (?,?,?,?,?,?)",
+                (tid, '', url, display, 'link', max_order + 10)
+            )
+            row = conn.execute("SELECT * FROM kb_attachments WHERE id=?", (cur.lastrowid,)).fetchone()
+        return jsonify(dict(row)), 201
+
+
+@kanban_bp.delete("/attachments/<int:aid>")
+def delete_attachment(aid):
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM kb_attachments WHERE id=?", (aid,)).fetchone()
+        if row:
+            d = dict(row)
+            if d.get('file_type') == 'file' and d.get('url'):
+                path = os.path.join(UPLOAD_DIR, os.path.basename(d['url']))
+                if os.path.exists(path):
+                    os.remove(path)
+        conn.execute("DELETE FROM kb_attachments WHERE id=?", (aid,))
     return "", 204
