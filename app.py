@@ -184,6 +184,10 @@ def _init_db():
         "ALTER TABLE inquiries ADD COLUMN solution TEXT DEFAULT ''",
         "ALTER TABLE inquiries ADD COLUMN faq INTEGER DEFAULT 0",
         "ALTER TABLE project_tasks ADD COLUMN tags TEXT DEFAULT ''",
+        "ALTER TABLE kb_tasks ADD COLUMN start_date TEXT DEFAULT ''",
+        "ALTER TABLE kb_tasks ADD COLUMN due_time TEXT DEFAULT ''",
+        "ALTER TABLE kb_tasks ADD COLUMN repeat_rule TEXT DEFAULT '送信しない'",
+        "ALTER TABLE kb_tasks ADD COLUMN reminder TEXT DEFAULT ''",
     ]:
         try:
             conn.execute(sql)

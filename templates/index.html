@@ -2697,14 +2697,14 @@ function kbShowCtx(e,taskId){
 }
 
 function kbClosePopups(){
-  ['kb-ctx-menu','kb-label-ed','kb-cover-ed','kb-col-color-ed','kb-board-menu'].forEach(function(id){
+  ['kb-ctx-menu','kb-label-ed','kb-cover-ed','kb-col-color-ed','kb-board-menu','kb-date-ed','kb-assign-ed'].forEach(function(id){
     var el=document.getElementById(id);if(el)el.remove();
   });
 }
 
 document.addEventListener('click',function(e){
   if(!document.contains(e.target))return;
-  if(!e.target.closest('#kb-ctx-menu')&&!e.target.closest('#kb-label-ed')&&!e.target.closest('#kb-cover-ed')&&!e.target.closest('#kb-col-color-ed')&&!e.target.closest('#kb-board-menu')){
+  if(!e.target.closest('#kb-ctx-menu')&&!e.target.closest('#kb-label-ed')&&!e.target.closest('#kb-cover-ed')&&!e.target.closest('#kb-col-color-ed')&&!e.target.closest('#kb-board-menu')&&!e.target.closest('#kb-date-ed')&&!e.target.closest('#kb-assign-ed')){
     kbClosePopups();
   }
 });
@@ -2883,11 +2883,37 @@ async function kbLpDelete(labelId,taskId){
 }
 
 // ── Assignee editor ──────────────────────────
-function kbShowAssignEd(taskId){
+async function kbShowAssignEd(taskId,anchor){
+  kbClosePopups();
   var task=kbTasks.find(function(t){return t.id===taskId;});
-  var name=prompt('担当者名',task?task.assignee:'');
-  if(name===null)return;
-  kbUpdateTaskField(taskId,{assignee:name.trim()});
+  var persons=[];
+  try{var pd=await api.board.getPersons();persons=pd.map(function(p){return p.name;});}
+  catch(e){persons=boardPersons.slice();}
+  var ed=document.createElement('div');
+  ed.id='kb-assign-ed';
+  ed.style.cssText='position:fixed;z-index:1200;background:var(--sf);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--shl);padding:14px;width:230px';
+  var opts='<option value="">（なし）</option>'+persons.map(function(p){return '<option value="'+xe2(p)+'"'+((task&&p===task.assignee)?' selected':'')+'>'+xe2(p)+'</option>';}).join('');
+  ed.innerHTML=
+    '<div style="font-size:13px;font-weight:700;color:var(--fg);margin-bottom:10px">👤 メンバーを変更</div>'+
+    '<select id="kb-assign-sel" style="width:100%;border:1.5px solid var(--bd);border-radius:7px;padding:7px 9px;font:inherit;font-size:13px;color:var(--fg);background:var(--bg);outline:none;margin-bottom:10px">'+opts+'</select>'+
+    '<div style="display:flex;gap:6px">'+
+      '<button onclick="event.stopPropagation();kbAssignSave('+taskId+')" style="flex:1;padding:7px 0;background:var(--ac);color:#fff;border:none;border-radius:7px;font:600 13px inherit;cursor:pointer">保存</button>'+
+      '<button onclick="kbClosePopups()" style="flex:1;padding:7px 0;background:var(--sf);color:var(--fg);border:1.5px solid var(--bd);border-radius:7px;font:13px inherit;cursor:pointer">キャンセル</button>'+
+    '</div>';
+  document.body.appendChild(ed);
+  if(anchor){var r=anchor.getBoundingClientRect();ed.style.top=(r.bottom+4)+'px';ed.style.left=r.left+'px';}
+  else{ed.style.top='50%';ed.style.left='50%';ed.style.transform='translate(-50%,-50%)';}
+  requestAnimationFrame(function(){
+    var r=ed.getBoundingClientRect();
+    if(r.right>window.innerWidth-8)ed.style.left=Math.max(8,window.innerWidth-r.width-8)+'px';
+    if(r.bottom>window.innerHeight-8)ed.style.top=Math.max(8,window.innerHeight-r.height-8)+'px';
+    ed.style.transform='';
+  });
+}
+async function kbAssignSave(taskId){
+  var sel=document.getElementById('kb-assign-sel');
+  if(!sel)return;
+  await kbUpdateTaskField(taskId,{assignee:sel.value});
 }
 
 // ── Cover color editor ───────────────────────
@@ -2907,11 +2933,209 @@ function kbShowCoverEd(taskId,anchor){
 function kbSaveCover(taskId,color){kbUpdateTaskField(taskId,{coverColor:color});}
 
 // ── Date editor ──────────────────────────────
-function kbShowDateEd(taskId){
+function kbShowDateEd(taskId,anchor){
+  kbClosePopups();
   var task=kbTasks.find(function(t){return t.id===taskId;});
-  var val=prompt('期限日 (YYYY-MM-DD)',task?task.dueDate:'');
-  if(val===null)return;
-  kbUpdateTaskField(taskId,{dueDate:val.trim()});
+  var curDue=(task&&task.dueDate)?task.dueDate.replace(/-/g,'/'):'';
+  var curStart=(task&&task.startDate)?task.startDate.replace(/-/g,'/'):'';
+  var curTime=(task&&task.dueTime)?task.dueTime:'10:00';
+  var curRepeat=(task&&task.repeatRule)?task.repeatRule:'送信しない';
+  var curReminder=(task&&task.reminder)?task.reminder:'';
+  var now=new Date();
+  var calY=now.getFullYear(),calM=now.getMonth()+1;
+  if(curDue){var p=curDue.split('/');calY=parseInt(p[0]);calM=parseInt(p[1]);}
+  var modal=document.createElement('div');
+  modal.id='kb-date-ed';
+  modal.style.cssText='position:fixed;z-index:1200;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--shl);width:310px;overflow-y:auto;max-height:95vh';
+  modal.dataset.taskId=taskId;
+  modal.dataset.year=calY;modal.dataset.month=calM;
+  modal.dataset.due=curDue;modal.dataset.start=curStart;
+  modal.dataset.time=curTime;modal.dataset.repeat=curRepeat;modal.dataset.reminder=curReminder;
+  modal.dataset.hasDue=curDue?'1':'0';modal.dataset.hasStart=curStart?'1':'0';
+  document.body.appendChild(modal);
+  kbRenderDateModal();
+  if(anchor){var r=anchor.getBoundingClientRect();modal.style.top=(r.bottom+4)+'px';modal.style.left=r.left+'px';}
+  else{modal.style.top='50px';modal.style.left='50%';modal.style.transform='translateX(-50%)';}
+  requestAnimationFrame(function(){
+    var r=modal.getBoundingClientRect();
+    if(r.right>window.innerWidth-8){modal.style.left=Math.max(8,window.innerWidth-r.width-8)+'px';modal.style.transform='';}
+    if(r.bottom>window.innerHeight-8)modal.style.top=Math.max(8,window.innerHeight-r.height-8)+'px';
+  });
+}
+
+function kbRenderDateModal(){
+  var modal=document.getElementById('kb-date-ed');if(!modal)return;
+  var year=parseInt(modal.dataset.year),month=parseInt(modal.dataset.month);
+  var selDue=modal.dataset.due,selStart=modal.dataset.start;
+  var selTime=modal.dataset.time,selRepeat=modal.dataset.repeat,selReminder=modal.dataset.reminder;
+  var hasDue=modal.dataset.hasDue==='1',hasStart=modal.dataset.hasStart==='1';
+  var now=new Date();var todY=now.getFullYear(),todM=now.getMonth()+1,todD=now.getDate();
+  var firstDow=new Date(year,month-1,1).getDay();
+  var totalDays=new Date(year,month,0).getDate();
+  var btnSt='background:none;border:none;cursor:pointer;font-size:14px;color:var(--fm);padding:3px 7px;border-radius:5px';
+  var dayHdr=['日','月','火','水','木','金','土'].map(function(d,i){
+    var c=i===0?'var(--re)':i===6?'var(--ac)':'var(--fm)';
+    return '<div style="text-align:center;font-size:11px;font-weight:600;color:'+c+';padding:3px 0">'+d+'</div>';
+  }).join('');
+  var cells='';var cd=1;
+  for(var i=0;i<42;i++){
+    if(i<firstDow||cd>totalDays){cells+='<div></div>';}
+    else{
+      var ds=year+'/'+String(month).padStart(2,'0')+'/'+String(cd).padStart(2,'0');
+      var dow=i%7;
+      var isToday=(year===todY&&month===todM&&cd===todD);
+      var isDue=(ds===selDue&&hasDue);
+      var textC=dow===0?'var(--re)':dow===6?'var(--ac)':'var(--fg)';
+      var cellBg=isDue?'background:var(--ac)':'';
+      var cellBd=(!isDue&&isToday)?'outline:2px solid var(--ac)':'';
+      var cellC=isDue?'#fff':textC;
+      var cellFw=isDue||isToday?'font-weight:700':'';
+      cells+='<div onclick="kbDateSelDay(\''+ds+'\')" style="text-align:center;font-size:12.5px;padding:5px 2px;cursor:pointer;border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;'+cellBg+';'+cellBd+';color:'+cellC+';'+cellFw+';transition:.1s;user-select:none">'+cd+'</div>';
+      cd++;
+    }
+  }
+  var timeOpts='';
+  for(var h=0;h<24;h++){for(var mi=0;mi<60;mi+=30){var t=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');timeOpts+='<option value="'+t+'"'+(t===selTime?' selected':'')+'>'+t+'</option>';}}
+  var repeatOpts=['送信しない','毎日','毎週','毎月','毎年'].map(function(r){return '<option value="'+r+'"'+(r===selRepeat?' selected':'')+'>'+r+'</option>';}).join('');
+  var reminderVals=['','1日前','2日前','3日前','1週間前','2週間前'];
+  var reminderOpts=reminderVals.map(function(r){return '<option value="'+r+'"'+(r===selReminder?' selected':'')+'>'+(r||'なし')+'</option>';}).join('');
+  var inputSt='border:1.5px solid var(--bd);border-radius:7px;padding:5px 8px;font:inherit;font-size:12.5px;outline:none;';
+  modal.innerHTML=
+    '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;border-bottom:1px solid var(--bd)">'+
+      '<span style="font-size:14px;font-weight:700;color:var(--fg)">日付</span>'+
+      '<button onclick="kbClosePopups()" style="'+btnSt+'">×</button>'+
+    '</div>'+
+    '<div style="padding:10px 14px 4px">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'+
+        '<div style="display:flex;gap:2px">'+
+          '<button onclick="kbDateNav(-12)" style="'+btnSt+'">«</button>'+
+          '<button onclick="kbDateNav(-1)" style="'+btnSt+'"><</button>'+
+        '</div>'+
+        '<span style="font-size:13px;font-weight:700;color:var(--fg)">'+month+'月 '+year+'</span>'+
+        '<div style="display:flex;gap:2px">'+
+          '<button onclick="kbDateNav(1)" style="'+btnSt+'">></button>'+
+          '<button onclick="kbDateNav(12)" style="'+btnSt+'">»</button>'+
+        '</div>'+
+      '</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-bottom:3px">'+dayHdr+'</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:8px">'+cells+'</div>'+
+    '</div>'+
+    '<div style="padding:0 14px 8px">'+
+      '<div style="font-size:11.5px;font-weight:700;color:var(--fm);margin-bottom:5px">開始日</div>'+
+      '<div style="display:flex;align-items:center;gap:8px">'+
+        '<input type="checkbox" id="kb-dt-hs"'+(hasStart?' checked':'')+' onchange="kbDateToggleStart(this.checked)" style="width:16px;height:16px;accent-color:var(--ac);cursor:pointer">'+
+        '<input type="date" id="kb-dt-start" value="'+(selStart?selStart.replace(/\//g,'-'):'')+'"'+(hasStart?'':' disabled')+
+          ' onchange="kbDateSetStart(this.value)" placeholder="年/月/日"'+
+          ' style="'+inputSt+'flex:1;color:'+(hasStart?'var(--fg)':'var(--fm)')+';background:'+(hasStart?'var(--bg)':'var(--al)')+'">'+
+      '</div>'+
+    '</div>'+
+    '<div style="padding:0 14px 8px">'+
+      '<div style="font-size:11.5px;font-weight:700;color:var(--fm);margin-bottom:5px">期限</div>'+
+      '<div style="display:flex;align-items:center;gap:6px">'+
+        '<input type="checkbox" id="kb-dt-hd"'+(hasDue?' checked':'')+' onchange="kbDateToggleDue(this.checked)" style="width:16px;height:16px;accent-color:var(--ac);cursor:pointer">'+
+        '<input type="date" id="kb-dt-due" value="'+(selDue?selDue.replace(/\//g,'-'):'')+'"'+(hasDue?'':' disabled')+
+          ' onchange="kbDateSetDue(this.value)"'+
+          ' style="'+inputSt+'flex:1;color:'+(hasDue?'var(--fg)':'var(--fm)')+';background:'+(hasDue?'var(--bg)':'var(--al)')+'">'+
+        '<select id="kb-dt-time"'+(hasDue?'':' disabled')+
+          ' onchange="document.getElementById(\'kb-date-ed\').dataset.time=this.value"'+
+          ' style="'+inputSt+'color:'+(hasDue?'var(--fg)':'var(--fm)')+';background:var(--bg);min-width:70px">'+timeOpts+'</select>'+
+      '</div>'+
+    '</div>'+
+    '<div style="padding:0 14px 8px">'+
+      '<div style="font-size:11.5px;font-weight:700;color:var(--fm);margin-bottom:5px">繰り返し</div>'+
+      '<select id="kb-dt-repeat" onchange="document.getElementById(\'kb-date-ed\').dataset.repeat=this.value"'+
+        ' style="'+inputSt+'width:100%;color:var(--fg);background:var(--bg)">'+repeatOpts+'</select>'+
+    '</div>'+
+    (hasDue?
+      '<div style="padding:0 14px 8px">'+
+        '<div style="font-size:11.5px;font-weight:700;color:var(--re);margin-bottom:5px">リマインダーの設定</div>'+
+        '<select id="kb-dt-reminder" onchange="document.getElementById(\'kb-date-ed\').dataset.reminder=this.value"'+
+          ' style="'+inputSt+'width:100%;color:var(--fg);background:var(--bg);border-color:var(--re)">'+reminderOpts+'</select>'+
+        '<div style="font-size:11px;color:var(--fm);margin-top:5px;line-height:1.5">このカードのすべてのメンバー、およびフォロワーにリマインダーが送信されます。</div>'+
+      '</div>':'')+
+    '<div style="padding:8px 14px 14px;display:flex;flex-direction:column;gap:7px">'+
+      '<button onclick="kbDateSave()" style="width:100%;padding:9px 0;background:var(--ac);color:#fff;border:none;border-radius:8px;font:600 13.5px inherit;cursor:pointer">保存</button>'+
+      '<button onclick="kbDateDelete()" style="width:100%;padding:9px 0;background:var(--sf);color:var(--fg);border:1.5px solid var(--bd);border-radius:8px;font:13.5px inherit;cursor:pointer">削除</button>'+
+    '</div>';
+}
+
+function kbDateNav(delta){
+  var modal=document.getElementById('kb-date-ed');if(!modal)return;
+  var y=parseInt(modal.dataset.year),m=parseInt(modal.dataset.month);
+  m+=delta;
+  while(m>12){m-=12;y++;}while(m<1){m+=12;y--;}
+  modal.dataset.year=y;modal.dataset.month=m;
+  kbRenderDateModal();
+}
+
+function kbDateSelDay(ds){
+  var modal=document.getElementById('kb-date-ed');if(!modal)return;
+  modal.dataset.due=ds;modal.dataset.hasDue='1';
+  var p=ds.split('/');modal.dataset.year=p[0];modal.dataset.month=parseInt(p[1]);
+  kbRenderDateModal();
+}
+
+function kbDateToggleStart(checked){
+  var modal=document.getElementById('kb-date-ed');if(!modal)return;
+  modal.dataset.hasStart=checked?'1':'0';
+  if(!checked)modal.dataset.start='';
+  kbRenderDateModal();
+}
+
+function kbDateToggleDue(checked){
+  var modal=document.getElementById('kb-date-ed');if(!modal)return;
+  modal.dataset.hasDue=checked?'1':'0';
+  if(!checked)modal.dataset.due='';
+  kbRenderDateModal();
+}
+
+function kbDateSetStart(val){
+  var modal=document.getElementById('kb-date-ed');if(!modal)return;
+  if(val){var p=val.split('-');modal.dataset.start=p[0]+'/'+p[1]+'/'+p[2];}
+  else modal.dataset.start='';
+}
+
+function kbDateSetDue(val){
+  var modal=document.getElementById('kb-date-ed');if(!modal)return;
+  if(val){var p=val.split('-');modal.dataset.due=p[0]+'/'+p[1]+'/'+p[2];modal.dataset.year=p[0];modal.dataset.month=parseInt(p[1]);kbRenderDateModal();}
+  else modal.dataset.due='';
+}
+
+async function kbDateSave(){
+  var modal=document.getElementById('kb-date-ed');if(!modal)return;
+  var taskId=parseInt(modal.dataset.taskId);
+  var hasDue=modal.dataset.hasDue==='1',hasStart=modal.dataset.hasStart==='1';
+  var dueIn=document.getElementById('kb-dt-due');
+  var startIn=document.getElementById('kb-dt-start');
+  if(dueIn&&dueIn.value){var p=dueIn.value.split('-');modal.dataset.due=p[0]+'/'+p[1]+'/'+p[2];}
+  if(startIn&&startIn.value){var sp=startIn.value.split('-');modal.dataset.start=sp[0]+'/'+sp[1]+'/'+sp[2];}
+  var timeEl=document.getElementById('kb-dt-time');
+  var repeatEl=document.getElementById('kb-dt-repeat');
+  var reminderEl=document.getElementById('kb-dt-reminder');
+  var dueDate=hasDue?modal.dataset.due:'';
+  var startDate=hasStart?modal.dataset.start:'';
+  var dueTime=hasDue?(timeEl?timeEl.value:modal.dataset.time):'';
+  var repeatRule=repeatEl?repeatEl.value:modal.dataset.repeat;
+  var reminder=reminderEl?reminderEl.value:modal.dataset.reminder;
+  try{
+    var updated=await api.kanban.updateTask(taskId,{dueDate:dueDate,startDate:startDate,dueTime:dueTime,repeatRule:repeatRule,reminder:reminder});
+    var idx=kbTasks.findIndex(function(t){return t.id===taskId;});
+    if(idx>=0)kbTasks[idx]=updated;
+    kbClosePopups();kbRenderBoard();kbRenderInbox();
+    if(kbOpenTask&&kbOpenTask.id===taskId){kbOpenTask=updated;kbRefreshModal();}
+  }catch(err){alert('保存エラー: '+err.message);}
+}
+
+async function kbDateDelete(){
+  var modal=document.getElementById('kb-date-ed');if(!modal)return;
+  var taskId=parseInt(modal.dataset.taskId);
+  try{
+    var updated=await api.kanban.updateTask(taskId,{dueDate:'',startDate:'',dueTime:'',repeatRule:'送信しない',reminder:''});
+    var idx=kbTasks.findIndex(function(t){return t.id===taskId;});
+    if(idx>=0)kbTasks[idx]=updated;
+    kbClosePopups();kbRenderBoard();kbRenderInbox();
+    if(kbOpenTask&&kbOpenTask.id===taskId){kbOpenTask=updated;kbRefreshModal();}
+  }catch(err){alert('削除エラー: '+err.message);}
 }
 
 // ── Generic field update ─────────────────────
@@ -3131,9 +3355,9 @@ function kbRenderModal(){
         '</div>'+
         '<div class="kb-mo-actions">'+
           '<button class="kb-mo-act-btn" onclick="event.stopPropagation();kbShowLabelEd('+task.id+',event.currentTarget)">🏷 ラベルを編集</button>'+
-          '<button class="kb-mo-act-btn" onclick="kbShowAssignEd('+task.id+')">👤 メンバーを変更</button>'+
+          '<button class="kb-mo-act-btn" onclick="event.stopPropagation();kbShowAssignEd('+task.id+',event.currentTarget)">👤 メンバーを変更</button>'+
           '<button class="kb-mo-act-btn" onclick="event.stopPropagation();kbShowCoverEd('+task.id+',event.currentTarget)">🎨 カバーを変更</button>'+
-          '<button class="kb-mo-act-btn" onclick="kbShowDateEd('+task.id+')">📅 日付を編集</button>'+
+          '<button class="kb-mo-act-btn" onclick="event.stopPropagation();kbShowDateEd('+task.id+',event.currentTarget)">📅 日付を編集</button>'+
           '<button class="kb-mo-act-btn" style="color:var(--re)" onclick="kbArchiveTask('+task.id+');kbCloseModal()">📦 アーカイブ</button>'+
         '</div>'+
         '<div>'+
@@ -3143,11 +3367,14 @@ function kbRenderModal(){
       '</div>'+
       '<div class="kb-mo-right">'+
         (task.assignee?
-          '<div><div class="kb-mo-side-label">担当者</div>'+
+          '<div><div class="kb-mo-side-label">メンバー</div>'+
           '<div style="font-size:13px;color:var(--fg)">'+xe2(task.assignee)+'</div></div>':'')+
+        (task.startDate?
+          '<div><div class="kb-mo-side-label">開始日</div>'+
+          '<div style="font-size:13px;color:var(--fg)">'+xe2(task.startDate)+'</div></div>':'')+
         (task.dueDate?
           '<div><div class="kb-mo-side-label">期限日</div>'+
-          '<div style="font-size:13px;color:var(--fg)">'+xe2(task.dueDate)+'</div></div>':'')+
+          '<div style="font-size:13px;color:var(--fg)">'+xe2(task.dueDate)+(task.dueTime?' '+xe2(task.dueTime):'')+'</div></div>':'')+
         '<div>'+
           '<div class="kb-mo-sec" style="margin-bottom:8px">コメント</div>'+
           '<div class="kb-mo-comments" id="kb-mo-comments">'+

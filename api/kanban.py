@@ -19,6 +19,10 @@ def _task(row):
         "archived": bool(d["archived"]), "sortOrder": d["sort_order"],
         "createdAt": d["created_at"], "updatedAt": d["updated_at"],
         "labels": [],
+        "startDate": d["start_date"] if "start_date" in d.keys() else "",
+        "dueTime": d["due_time"] if "due_time" in d.keys() else "",
+        "repeatRule": d["repeat_rule"] if "repeat_rule" in d.keys() else "送信しない",
+        "reminder": d["reminder"] if "reminder" in d.keys() else "",
     }
 
 
@@ -135,11 +139,14 @@ def add_task():
 
 
 TASK_COLS = {"column_id", "title", "description", "assignee", "due_date",
-             "cover_color", "archived", "sort_order"}
+             "cover_color", "archived", "sort_order", "start_date", "due_time",
+             "repeat_rule", "reminder"}
 
 _KEY_MAP = {
     "columnId": "column_id", "dueDate": "due_date",
     "coverColor": "cover_color", "sortOrder": "sort_order",
+    "startDate": "start_date", "dueTime": "due_time",
+    "repeatRule": "repeat_rule",
 }
 
 
