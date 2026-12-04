@@ -2703,6 +2703,7 @@ function kbClosePopups(){
 }
 
 document.addEventListener('click',function(e){
+  if(!document.contains(e.target))return;
   if(!e.target.closest('#kb-ctx-menu')&&!e.target.closest('#kb-label-ed')&&!e.target.closest('#kb-cover-ed')&&!e.target.closest('#kb-col-color-ed')&&!e.target.closest('#kb-board-menu')){
     kbClosePopups();
   }
