@@ -1138,7 +1138,7 @@ async function boardLoad(){
     var dateStr=p.date.replace(/-/g,'/');
     var dk=personName+'||'+dateStr;
     if(!boardPlanData[dk])boardPlanData[dk]=[];
-    boardPlanData[dk].push({id:p.id,task:p.taskName,hours:p.hours,done:p.done});
+    boardPlanData[dk].push({id:p.id,task:p.taskName,hours:p.hours,done:p.done,actualHours:p.actualHours});
   });
 }
 async function boardExportCSV(year,month){
@@ -1301,11 +1301,15 @@ function boardDailyHTML(){
   if(boardWeekView)return boardWeekHTML();
   var dk=boardPerson+'||'+boardDate;
   var items=boardPlanData[dk]||[];
-  var totalH=Math.round(items.reduce(function(s,i){return s+(parseFloat(i.hours)||0);},0)*10)/10;
-  var diff=Math.round((8-totalH)*10)/10;
-  var pct=Math.min(totalH/8,1)*100;
-  var barColor=totalH===8?'var(--gr)':totalH<8?'var(--ac)':'var(--or)';
-  var diffText=totalH===8?'<span style="color:var(--gr);font-weight:700">✓ ちょうど8h</span>':diff>0?'<span style="color:var(--ac)">残り '+diff+'h</span>':'<span style="color:var(--or)">超過 '+Math.abs(diff)+'h</span>';
+  var plannedTotal=Math.round(items.filter(function(i){return i.hours>0;}).reduce(function(s,i){return s+(parseFloat(i.hours)||0);},0)*10)/10;
+  var hasActual=items.some(function(i){return i.actualHours!==null&&i.actualHours!==undefined;});
+  var actualTotal=Math.round(items.reduce(function(s,i){return s+(i.actualHours!==null&&i.actualHours!==undefined?parseFloat(i.actualHours)||0:0);},0)*10)/10;
+  var unplannedCount=items.filter(function(i){return !i.hours||i.hours===0;}).length;
+  var overtime=Math.max(0,Math.round((actualTotal-plannedTotal)*10)/10);
+  var diff=Math.round((8-plannedTotal)*10)/10;
+  var pct=Math.min(plannedTotal/8,1)*100;
+  var barColor=plannedTotal===8?'var(--gr)':plannedTotal<8?'var(--ac)':'var(--or)';
+  var diffText=plannedTotal===8?'<span style="color:var(--gr);font-weight:700">✓ ちょうど8h</span>':diff>0?'<span style="color:var(--ac)">残り '+diff+'h</span>':'<span style="color:var(--or)">超過 '+Math.abs(diff)+'h</span>';
   var viewBtns='<div style="display:flex;gap:3px">'+
     boardDayBtn('日',!boardWeekView&&!boardShowCal,'boardWeekView=false;boardShowCal=false;boardRender()')+
     boardDayBtn('週',boardWeekView,'boardWeekView=true;boardShowCal=false;boardRender()')+
@@ -1317,31 +1321,74 @@ function boardDailyHTML(){
     '<button onclick="boardDate=schDateShift(boardDate,1);boardRender()" style="width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">›</button>'+
     (boardDate===schToday()?'<span class="badge gr" style="font-size:11px">今日</span>':'<button onclick="boardDate=schToday();boardRender()" class="btn2" style="font-size:11px;padding:2px 7px">今日</button>')+
     '</div>';
+  var thead='<thead><tr style="border-bottom:2px solid var(--bd)">'+
+    '<th style="padding:5px 10px;width:26px;font-weight:400"></th>'+
+    '<th style="padding:5px 10px;text-align:left;font-size:11.5px;color:var(--fm);font-weight:600">タスク</th>'+
+    '<th style="padding:5px 10px;text-align:right;font-size:11.5px;color:var(--fm);font-weight:600">予定</th>'+
+    '<th style="padding:5px 10px;text-align:right;font-size:11.5px;color:var(--fm);font-weight:600">実績</th>'+
+    '<th style="padding:5px 10px;text-align:right;font-size:11.5px;color:var(--fm);font-weight:600">差分</th>'+
+    '<th style="padding:5px 10px"></th></tr></thead>';
   var rows='';
   items.forEach(function(item){
-    if(boardEditPlanId===item.id){rows+='<tr><td colspan="4" style="padding:3px 8px">'+boardPlanFormHTML(item)+'</td></tr>';return;}
+    if(boardEditPlanId===item.id){rows+='<tr><td colspan="6" style="padding:3px 8px">'+boardPlanFormHTML(item)+'</td></tr>';return;}
+    var isUnplanned=!item.hours||item.hours===0;
+    var actualVal=item.actualHours!==null&&item.actualHours!==undefined?String(item.actualHours):'';
+    var actualBorderColor='var(--bd)';
+    var diffCell='<span style="color:var(--bd)">—</span>';
+    if(isUnplanned){
+      diffCell='<span style="font-size:11px;color:var(--or);font-weight:600">予定外</span>';
+    } else if(actualVal!==''){
+      var dh=Math.round((parseFloat(actualVal)-(parseFloat(item.hours)||0))*10)/10;
+      if(dh>0){actualBorderColor='var(--re)';diffCell='<span style="color:var(--re);font-weight:700">+'+dh+'h ↑</span>';}
+      else if(dh<0){actualBorderColor='var(--gr)';diffCell='<span style="color:var(--gr);font-weight:700">−'+Math.abs(dh)+'h ↓</span>';}
+      else{diffCell='<span style="color:var(--fm)">0h</span>';}
+    }
+    var unplannedBadge=isUnplanned?'&nbsp;<span style="font-size:10px;padding:1px 5px;border-radius:4px;background:var(--al);color:var(--or);border:1px solid var(--or)">予定外</span>':'';
+    var taskCell='<span style="'+(item.done?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(item.task)+'</span>'+unplannedBadge;
     rows+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
       '<td style="padding:7px 10px;width:26px"><input type="checkbox" '+(item.done?'checked':'')+' onchange="boardTogglePlan('+item.id+')" style="cursor:pointer;width:15px;height:15px;accent-color:var(--ac)"></td>'+
-      '<td style="padding:7px 10px;'+(item.done?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(item.task)+'</td>'+
-      '<td style="padding:7px 10px;white-space:nowrap;text-align:right;font-weight:700;color:var(--ac)">'+xe(String(item.hours))+'h</td>'+
+      '<td style="padding:7px 10px">'+taskCell+'</td>'+
+      '<td style="padding:7px 10px;white-space:nowrap;text-align:right;color:var(--fm);font-size:12.5px">'+(isUnplanned?'<span style="color:var(--fm)">—</span>':'<strong style="color:var(--ac)">'+xe(String(item.hours))+'h</strong>')+'</td>'+
+      '<td style="padding:5px 8px;white-space:nowrap;text-align:right"><input type="number" step="0.5" min="0" max="24" value="'+actualVal+'" placeholder="—" onchange="boardUpdateActualHours('+item.id+',this.value)" style="width:52px;font-size:12px;padding:4px 5px;border-radius:4px;border:1.5px solid '+actualBorderColor+';background:var(--sf);color:var(--fg);text-align:right;box-sizing:border-box"></td>'+
+      '<td style="padding:7px 8px;white-space:nowrap;text-align:right;min-width:60px">'+diffCell+'</td>'+
       '<td style="padding:7px 10px;white-space:nowrap">'+
       '<button onclick="boardEditPlanId='+item.id+';boardRender()" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button> '+
       '<button onclick="boardDeletePlan('+item.id+')" style="font-size:11px;padding:2px 6px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button></td></tr>';
   });
   var quickRow='<tr style="border-top:2px solid var(--bd)">'+
-    '<td style="padding:5px 10px"></td>'+
-    '<td style="padding:5px 10px"><input id="bpf-qtask" class="fi2" placeholder="タスクを入力…（Enter で追加）" style="width:100%;font-size:12.5px;padding:5px 7px;box-sizing:border-box" onkeydown="if(event.key===\'Enter\')boardQuickAddPlan()"></td>'+
-    '<td style="padding:5px 10px;white-space:nowrap;text-align:right"><input id="bpf-qhours" class="fi2" type="number" step="0.5" min="0.5" max="12" value="1" style="width:50px;font-size:12.5px;padding:5px 6px;text-align:right" onkeydown="if(event.key===\'Enter\')boardQuickAddPlan()">h</td>'+
+    '<td style="padding:5px 8px"></td>'+
+    '<td style="padding:5px 10px"><div style="position:relative">'+
+    '<input id="bpf-qtask" class="fi2" placeholder="タスクを入力…（Enter で追加）" style="width:100%;font-size:12.5px;padding:5px 7px;box-sizing:border-box" oninput="boardShowSuggestions(this.value)" onblur="setTimeout(function(){var l=document.getElementById(\'bpf-suggest\');if(l)l.style.display=\'none\';},200)" onkeydown="if(event.key===\'Enter\')boardQuickAddPlan()">'+
+    '<div id="bpf-suggest" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);border:1px solid var(--bd);border-top:none;border-radius:0 0 6px 6px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;max-height:200px;overflow-y:auto"></div>'+
+    '</div></td>'+
+    '<td style="padding:5px 10px;white-space:nowrap;text-align:right"><input id="bpf-qhours" class="fi2" type="number" step="0.5" min="0" max="12" value="1" style="width:50px;font-size:12.5px;padding:5px 6px;text-align:right" onkeydown="if(event.key===\'Enter\')boardQuickAddPlan()">h</td>'+
+    '<td style="padding:5px 8px;text-align:center"><span style="font-size:10px;color:var(--fm)">追加後に<br>入力</span></td>'+
+    '<td></td>'+
     '<td style="padding:5px 10px"><button onclick="boardQuickAddPlan()" class="btn" style="font-size:12px;padding:4px 10px">＋</button></td></tr>';
+  var actualColor=!hasActual?'var(--fm)':actualTotal>plannedTotal?'var(--or)':'var(--gr)';
+  var summaryCards='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px 14px 8px">'+
+    '<div style="background:var(--sf);border:1px solid var(--bd);border-radius:7px;padding:8px 10px;text-align:center">'+
+    '<div style="font-size:10.5px;color:var(--fm);margin-bottom:3px">予定合計</div>'+
+    '<div style="font-size:14px;font-weight:700;color:var(--ac)">'+plannedTotal+'h</div></div>'+
+    '<div style="background:var(--sf);border:1px solid var(--bd);border-radius:7px;padding:8px 10px;text-align:center">'+
+    '<div style="font-size:10.5px;color:var(--fm);margin-bottom:3px">実績合計</div>'+
+    '<div style="font-size:14px;font-weight:700;color:'+actualColor+'">'+actualTotal+'h</div></div>'+
+    '<div style="background:var(--sf);border:1px solid var(--bd);border-radius:7px;padding:8px 10px;text-align:center">'+
+    '<div style="font-size:10.5px;color:var(--fm);margin-bottom:3px">超過</div>'+
+    '<div style="font-size:14px;font-weight:700;color:'+(overtime>0?'var(--re)':'var(--fm)')+'">'+(overtime>0?'+'+overtime+'h':'—')+'</div></div>'+
+    '<div style="background:var(--sf);border:1px solid var(--bd);border-radius:7px;padding:8px 10px;text-align:center">'+
+    '<div style="font-size:10.5px;color:var(--fm);margin-bottom:3px">予定外</div>'+
+    '<div style="font-size:14px;font-weight:700;color:'+(unplannedCount>0?'var(--or)':'var(--fm)')+'">'+(unplannedCount>0?unplannedCount+'件':'—')+'</div></div></div>';
   return '<div class="sc" style="margin:0 18px 16px">'+
     '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'+
     '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📅</span><strong style="font-size:14px">今日のスケジュール</strong></div>'+
     '<div style="display:flex;align-items:center;gap:8px">'+viewBtns+dateNav+'</div></div></div>'+
     (boardShowCal?boardCalHTML():'')+
-    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>'+rows+quickRow+'</tbody></table></div>'+
-    '<div style="padding:10px 14px 4px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">'+
-    '<span style="color:var(--fm)">合計 <strong style="color:var(--fg)">'+totalH+'h</strong> / 8h</span>'+diffText+'</div>'+
-    '<div style="height:9px;border-radius:5px;background:var(--bd);overflow:hidden">'+
+    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">'+thead+'<tbody>'+rows+quickRow+'</tbody></table></div>'+
+    summaryCards+
+    '<div style="padding:0 14px 10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">'+
+    '<span style="color:var(--fm)">予定 <strong style="color:var(--fg)">'+plannedTotal+'h</strong> / 8h</span>'+diffText+'</div>'+
+    '<div style="height:8px;border-radius:5px;background:var(--bd);overflow:hidden">'+
     '<div style="height:100%;width:'+pct+'%;background:'+barColor+';border-radius:5px;transition:width .3s"></div></div></div></div>';
 }
 function boardDailyAllHTML(){
@@ -1376,41 +1423,48 @@ function boardDailyAllHTML(){
 async function boardQuickAddPlan(){
   var taskEl=document.getElementById('bpf-qtask'),hoursEl=document.getElementById('bpf-qhours');
   if(!taskEl)return;var task=taskEl.value.trim();if(!task)return;
-  var hours=Math.round((parseFloat(hoursEl?hoursEl.value:1)||1)*10)/10;
+  var hoursRaw=parseFloat(hoursEl?hoursEl.value:1);
+  var hours=isNaN(hoursRaw)?1:Math.round(hoursRaw*10)/10;
   var pid=boardPersonIdMap[boardPerson];
   var apiDate=boardDate.replace(/\//g,'-');
   var r=await api.board.addPlan({personId:pid,date:apiDate,taskName:task,hours:hours,done:false,sortOrder:0});
   var dk=boardPerson+'||'+boardDate;
   if(!boardPlanData[dk])boardPlanData[dk]=[];
-  boardPlanData[dk].push({id:r.id,task:task,hours:hours,done:false});
+  boardPlanData[dk].push({id:r.id,task:task,hours:hours,done:false,actualHours:null});
   boardRender();
   setTimeout(function(){var el=document.getElementById('bpf-qtask');if(el){el.focus();el.value='';}},50);
 }
 function boardPlanFormHTML(item){
   var v=item;
+  var actualVal=v.actualHours!==null&&v.actualHours!==undefined?String(v.actualHours):'';
   return '<div style="background:var(--al);border-radius:8px;padding:10px 12px;margin:4px 0">'+
-    '<div style="display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:end">'+
+    '<div style="display:grid;grid-template-columns:1fr 85px 85px;gap:8px;align-items:end">'+
     '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">タスク名</div><input id="bpf-task" class="fi2" value="'+xe(v.task)+'" style="width:100%;font-size:13px;padding:5px 7px;box-sizing:border-box"></div>'+
-    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">時間 (h)</div><input id="bpf-hours" class="fi2" type="number" step="0.5" min="0.5" max="12" value="'+xe(String(v.hours||1))+'" style="width:100%;font-size:13px;padding:5px 7px;box-sizing:border-box"></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">予定 (h)</div><input id="bpf-hours" class="fi2" type="number" step="0.5" min="0" max="12" value="'+xe(String(v.hours!==null&&v.hours!==undefined?v.hours:1))+'" style="width:100%;font-size:13px;padding:5px 7px;box-sizing:border-box"></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:2px">実績 (h)</div><input id="bpf-ahours" class="fi2" type="number" step="0.5" min="0" max="24" value="'+actualVal+'" placeholder="—" style="width:100%;font-size:13px;padding:5px 7px;box-sizing:border-box"></div>'+
     '</div><div style="display:flex;gap:8px;margin-top:7px">'+
     '<button onclick="boardSavePlan('+item.id+')" class="btn" style="font-size:12px;padding:4px 11px">更新する</button>'+
     '<button onclick="boardEditPlanId=null;boardRender()" class="btn2" style="font-size:12px;padding:4px 9px">キャンセル</button></div></div>';
 }
 async function boardSavePlan(editId){
   var taskEl=document.getElementById('bpf-task'),hoursEl=document.getElementById('bpf-hours');
+  var ahoursEl=document.getElementById('bpf-ahours');
   if(!taskEl)return;var task=taskEl.value.trim();
   if(!task){alert('タスク名を入力してください');return;}
-  var hours=Math.round((parseFloat(hoursEl?hoursEl.value:1)||1)*10)/10;
-  await api.board.updatePlan(editId,{taskName:task,hours:hours});
+  var hoursRaw=parseFloat(hoursEl?hoursEl.value:1);
+  var hours=isNaN(hoursRaw)?1:Math.round(hoursRaw*10)/10;
+  var actualHours=null;
+  if(ahoursEl&&ahoursEl.value!==''){var ah=parseFloat(ahoursEl.value);if(!isNaN(ah))actualHours=Math.round(ah*10)/10;}
+  await api.board.updatePlan(editId,{taskName:task,hours:hours,actualHours:actualHours});
   var dk=boardPerson+'||'+boardDate;if(!boardPlanData[dk])boardPlanData[dk]=[];
-  boardPlanData[dk]=boardPlanData[dk].map(function(i){return i.id===editId?{id:editId,task:task,hours:hours,done:i.done}:i;});
+  boardPlanData[dk]=boardPlanData[dk].map(function(i){return i.id===editId?{id:editId,task:task,hours:hours,done:i.done,actualHours:actualHours}:i;});
   boardEditPlanId=null;boardRender();
 }
 async function boardTogglePlan(id){
   var dk=boardPerson+'||'+boardDate;if(!boardPlanData[dk])return;
   var item=boardPlanData[dk].find(function(i){return i.id===id;});if(!item)return;
   await api.board.updatePlan(id,{done:!item.done});
-  boardPlanData[dk]=boardPlanData[dk].map(function(i){return i.id!==id?i:{id:i.id,task:i.task,hours:i.hours,done:!i.done};});
+  boardPlanData[dk]=boardPlanData[dk].map(function(i){return i.id!==id?i:{id:i.id,task:i.task,hours:i.hours,done:!i.done,actualHours:i.actualHours};});
   boardRender();
 }
 async function boardDeletePlan(id){
@@ -1418,6 +1472,38 @@ async function boardDeletePlan(id){
   var dk=boardPerson+'||'+boardDate;if(!boardPlanData[dk])return;
   boardPlanData[dk]=boardPlanData[dk].filter(function(i){return i.id!==id;});
   boardRender();
+}
+async function boardUpdateActualHours(id,val){
+  var v=(val===''||val===null||val===undefined)?null:Math.round((parseFloat(val)||0)*10)/10;
+  if(v!==null&&isNaN(v))v=null;
+  await api.board.updatePlan(id,{actualHours:v});
+  var dk=boardPerson+'||'+boardDate;
+  if(boardPlanData[dk]){
+    boardPlanData[dk]=boardPlanData[dk].map(function(i){return i.id===id?Object.assign({},i,{actualHours:v}):i;});
+  }
+  boardRender();
+}
+function boardShowSuggestions(val){
+  var list=document.getElementById('bpf-suggest');
+  if(!list)return;
+  if(!val){list.style.display='none';return;}
+  var v=val.toLowerCase();
+  var matches=boardTaskData.filter(function(t){return t.name&&t.name.toLowerCase().indexOf(v)>=0;}).slice(0,8);
+  if(!matches.length){list.style.display='none';return;}
+  var statusColors={'未着手':'var(--fm)','進行中':'var(--ac)','完了':'var(--gr)'};
+  list.innerHTML=matches.map(function(t){
+    var sc=statusColors[t.status]||'var(--fm)';
+    return '<div data-name="'+xe(t.name)+'" onclick="boardSelectSuggest(this.dataset.name)" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;font-size:12.5px" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
+      '<span style="flex:1">'+xe(t.name)+'</span>'+
+      '<span style="font-size:11px;padding:1px 5px;border-radius:4px;background:var(--sf);color:'+sc+';border:1px solid var(--bd)">'+xe(t.status)+'</span></div>';
+  }).join('');
+  list.style.display='block';
+}
+function boardSelectSuggest(name){
+  var el=document.getElementById('bpf-qtask');
+  if(el){el.value=name;el.focus();}
+  var list=document.getElementById('bpf-suggest');
+  if(list)list.style.display='none';
 }
 function boardDateObj(s){var p=s.split('/');return new Date(+p[0],+p[1]-1,+p[2]);}
 function boardDateFmt(d){var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'/'+(m<10?'0':'')+m+'/'+(dd<10?'0':'')+dd;}

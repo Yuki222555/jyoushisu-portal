@@ -19,6 +19,7 @@ _TASK_COLS = {
 _PLAN_COLS = {
     "taskName": "task_name", "hours": "hours", "done": "done",
     "sortOrder": "sort_order", "date": "date",
+    "actualHours": "actual_hours",
 }
 
 
@@ -40,6 +41,7 @@ def _plan(row):
         "personName": d.get("person_name", ""),
         "date": d["date"], "taskName": d["task_name"],
         "hours": d["hours"], "done": bool(d["done"]), "sortOrder": d["sort_order"],
+        "actualHours": d.get("actual_hours"),
     }
 
 
@@ -179,9 +181,10 @@ def add_plan():
         return jsonify(error="personId and taskName are required"), 400
     with get_conn() as conn:
         cur = conn.execute(
-            "INSERT INTO board_plans (person_id, date, task_name, hours, done, sort_order) VALUES (?,?,?,?,?,?)",
+            "INSERT INTO board_plans (person_id, date, task_name, hours, actual_hours, done, sort_order) VALUES (?,?,?,?,?,?,?)",
             (pid, data.get("date", ""), task_name,
-             data.get("hours", 1.0), int(data.get("done", False)), data.get("sortOrder", 0))
+             data.get("hours", 1.0), data.get("actualHours"),
+             int(data.get("done", False)), data.get("sortOrder", 0))
         )
         row = conn.execute(_PLAN_JOIN + " WHERE bp2.id=?", (cur.lastrowid,)).fetchone()
     return jsonify(_plan(row)), 201
