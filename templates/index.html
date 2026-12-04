@@ -36,7 +36,7 @@ body{display:flex;background:var(--bg);color:var(--fg);font-size:14px;line-heigh
 .nd{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--re);border:2px solid var(--sf)}
 .av{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#1878c8,#0d5a9e);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .view{display:none;flex:1;flex-direction:column}
-.view.active{display:flex}
+.view.active{display:flex;overflow-y:auto}
 .page{padding:24px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));flex:1;display:flex;flex-direction:column;gap:20px}
 .ph{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .ptw{display:flex;align-items:center;gap:10px}
@@ -1246,7 +1246,7 @@ function boardTaskSearchInput(ev){
   if(e){e.focus();e.setSelectionRange(cp,cp);}
 }
 function boardRender(){
-  var _sy=window.scrollY;
+  var _vb=document.getElementById('view-board');var _sy=_vb?_vb.scrollTop:0;
   var allP=boardPersons.concat(['全体']);
   var pH=allP.map(function(p){var a=p===boardPerson,isAll=p==='全体';
     return '<button onclick="boardPerson=\''+p+'\';boardEditPlanId=null;boardEditTaskId=null;boardAddTask=false;boardRender()" style="padding:7px 18px;border-radius:7px;border:1.5px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:'+(isAll?'500':'600')+' 13.5px sans-serif;cursor:pointer;transition:.15s">'+p+'</button>';
@@ -1290,7 +1290,7 @@ function boardRender(){
     '<div style="display:flex;gap:8px;padding:14px 18px 10px;align-items:center;flex-wrap:wrap">'+pH+gearBtn+'</div>'+
     managePanel+exportPanel+boardMeetingReviewHTML()+boardDailyHTML();
   renderFavBtns();
-  window.scrollTo(0,_sy);
+  var _vb2=document.getElementById('view-board');if(_vb2)_vb2.scrollTop=_sy;
 }
 /* -- Daily schedule -- */
 function boardDayBtn(label,active,click){
