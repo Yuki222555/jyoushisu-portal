@@ -1423,8 +1423,8 @@ function boardDailyAllHTML(){
 async function boardQuickAddPlan(){
   var taskEl=document.getElementById('bpf-qtask'),hoursEl=document.getElementById('bpf-qhours');
   if(!taskEl)return;var task=taskEl.value.trim();if(!task)return;
-  var hoursRaw=parseFloat(hoursEl?hoursEl.value:1);
-  var hours=isNaN(hoursRaw)?1:Math.round(hoursRaw*10)/10;
+  var hoursStr=(hoursEl?hoursEl.value:'').trim();
+  var hours=hoursStr===''?0:Math.round((parseFloat(hoursStr)||0)*10)/10;
   var pid=boardPersonIdMap[boardPerson];
   var apiDate=boardDate.replace(/\//g,'-');
   var r=await api.board.addPlan({personId:pid,date:apiDate,taskName:task,hours:hours,done:false,sortOrder:0});
@@ -1451,8 +1451,8 @@ async function boardSavePlan(editId){
   var ahoursEl=document.getElementById('bpf-ahours');
   if(!taskEl)return;var task=taskEl.value.trim();
   if(!task){alert('タスク名を入力してください');return;}
-  var hoursRaw=parseFloat(hoursEl?hoursEl.value:1);
-  var hours=isNaN(hoursRaw)?1:Math.round(hoursRaw*10)/10;
+  var hoursStr=(hoursEl?hoursEl.value:'').trim();
+  var hours=hoursStr===''?0:Math.round((parseFloat(hoursStr)||0)*10)/10;
   var actualHours=null;
   if(ahoursEl&&ahoursEl.value!==''){var ah=parseFloat(ahoursEl.value);if(!isNaN(ah))actualHours=Math.round(ah*10)/10;}
   await api.board.updatePlan(editId,{taskName:task,hours:hours,actualHours:actualHours});
