@@ -3057,6 +3057,11 @@ function kbRenderDateModal(){
       '<button onclick="kbDateSave()" style="width:100%;padding:9px 0;background:var(--ac);color:#fff;border:none;border-radius:8px;font:600 13.5px inherit;cursor:pointer">保存</button>'+
       '<button onclick="kbDateDelete()" style="width:100%;padding:9px 0;background:var(--sf);color:var(--fg);border:1.5px solid var(--bd);border-radius:8px;font:13.5px inherit;cursor:pointer">削除</button>'+
     '</div>';
+  requestAnimationFrame(function(){
+    var r=modal.getBoundingClientRect();
+    if(r.right>window.innerWidth-8){modal.style.left=Math.max(8,window.innerWidth-r.width-8)+'px';modal.style.transform='';}
+    if(r.bottom>window.innerHeight-8)modal.style.top=Math.max(8,window.innerHeight-r.height-8)+'px';
+  });
 }
 
 function kbDateNav(delta){
