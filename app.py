@@ -174,6 +174,7 @@ CREATE TABLE IF NOT EXISTS project_task_comments (
 def _init_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.commit()
     conn.executescript(_DDL)
