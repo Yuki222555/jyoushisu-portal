@@ -257,7 +257,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .kb-mo-comment-add textarea:focus{border-color:var(--ac)}
 .kb-mo-comment-add button{padding:6px 11px;background:var(--ac);color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;align-self:flex-end}
 /* label picker (Trello style) */
-.kb-label-ed{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);z-index:1100;width:265px;overflow:hidden}
+.kb-label-ed{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);z-index:1100;width:280px;overflow-y:auto;max-height:85vh}
 .kb-lp-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px;font-size:13px;font-weight:700;color:var(--fg);border-bottom:1px solid var(--bd)}
 .kb-lp-search{width:calc(100% - 24px);margin:8px 12px 4px;border:1.5px solid var(--bd);border-radius:7px;padding:5px 9px;font:inherit;font-size:12.5px;color:var(--fg);background:var(--bg);outline:none;box-sizing:border-box}
 .kb-lp-search:focus{border-color:var(--ac)}
@@ -1288,7 +1288,7 @@ function boardRender(){
   document.getElementById('boardp').innerHTML=
     '<div class="ph"><div><div class="ptw"><div class="pt">スケジュール管理</div><button class="fbtn" id="fb-board" onclick="toggleFav(\'board\',\'スケジュール管理\')">☆</button></div><div class="ps" style="margin-top:4px">作業予定・スケジュール管理（担当者管理）</div></div></div>'+
     '<div style="display:flex;gap:8px;padding:14px 18px 10px;align-items:center;flex-wrap:wrap">'+pH+gearBtn+'</div>'+
-    managePanel+exportPanel+boardMeetingReviewHTML()+boardDailyHTML()+boardTaskHTML();
+    managePanel+exportPanel+boardMeetingReviewHTML()+boardDailyHTML();
   renderFavBtns();
   window.scrollTo(0,_sy);
 }
@@ -1432,36 +1432,38 @@ function boardWeekHTML(){
   var mon=new Date(d);mon.setDate(d.getDate()+delta);
   var daysJP=['月','火','水','木','金','土','日'];
   var today=schToday();
-  var cols='';
+  var rows='';
   for(var i=0;i<7;i++){
     var nd=new Date(mon);nd.setDate(mon.getDate()+i);
     var ds=boardDateFmt(nd);
-    var dk=(boardPerson==='全体'?'ALL':boardPerson)+'||'+ds;
     var items=boardPlanData[boardPerson+'||'+ds]||[];
     var totalH=Math.round(items.reduce(function(s,it){return s+(parseFloat(it.hours)||0);},0)*10)/10;
     var isToday=ds===today,isSel=ds===boardDate;
     var dateColor=i===6?'var(--re)':i===5?'var(--ac)':'var(--fg)';
-    var itemsH=items.map(function(it){
-      return '<div style="font-size:11px;padding:2px 0;border-bottom:1px solid var(--bd);'+(it.done?'text-decoration:line-through;color:var(--fm)':'')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(it.task)+' <b style="color:var(--ac)">'+it.hours+'h</b></div>';
+    var itemsHtml=items.map(function(it){
+      return '<div style="font-size:12px;padding:1px 0;'+(it.done?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(it.task)+' <b style="color:var(--ac)">'+it.hours+'h</b></div>';
     }).join('');
-    var bar='';if(totalH>0){var pct=Math.min(totalH/8,1)*100;var bc=totalH===8?'var(--gr)':totalH<8?'var(--ac)':'var(--or)';
-      bar='<div style="height:5px;border-radius:3px;background:var(--bd);overflow:hidden;margin-top:4px"><div style="height:100%;width:'+pct+'%;background:'+bc+'"></div></div>';}
-    cols+='<div onclick="boardDate=\''+ds+'\';boardWeekView=false;boardRender()" style="flex:1;min-width:0;cursor:pointer;padding:8px 10px;border-radius:8px;border:2px solid '+(isSel?'var(--ac)':isToday?'var(--al)':'transparent')+';background:'+(isToday?'var(--al)':'var(--sf)')+';transition:.15s" title="'+ds+'に移動">'+
-      '<div style="display:flex;align-items:center;gap:3px;margin-bottom:5px">'+
-      '<span style="font-size:12.5px;font-weight:700;color:'+dateColor+'">'+daysJP[i]+'</span>'+
-      '<span style="font-size:11px;color:var(--fm)">'+nd.getDate()+'</span>'+
-      (isToday?'<span style="font-size:9px;background:var(--ac);color:#fff;border-radius:3px;padding:0 3px">今日</span>':'')+
+    var bar='';
+    if(totalH>0){var pct=Math.min(totalH/8,1)*100;var bc=totalH===8?'var(--gr)':totalH<8?'var(--ac)':'var(--or)';
+      bar='<div style="width:36px;height:4px;border-radius:2px;background:var(--bd);overflow:hidden;margin-top:3px;margin-left:auto"><div style="height:100%;width:'+pct+'%;background:'+bc+'"></div></div>';}
+    rows+='<div onclick="boardDate=\''+ds+'\';boardWeekView=false;boardRender()" style="display:flex;align-items:flex-start;gap:10px;padding:8px 10px;cursor:pointer;border-radius:8px;border:2px solid '+(isSel?'var(--ac)':isToday?'var(--al)':'transparent')+';background:'+(isToday?'var(--al)':'transparent')+';margin-bottom:4px;transition:.15s" title="'+ds+'に移動">'+
+      '<div style="min-width:36px;text-align:center;padding-top:2px">'+
+        '<div style="font-size:15px;font-weight:800;color:'+dateColor+'">'+daysJP[i]+'</div>'+
+        '<div style="font-size:12px;color:var(--fm);font-weight:600">'+nd.getDate()+'</div>'+
+        (isToday?'<div style="font-size:9px;background:var(--ac);color:#fff;border-radius:3px;padding:0 3px;margin-top:1px">今日</div>':'')+
       '</div>'+
-      (itemsH||'<div style="font-size:11px;color:var(--bd)">-</div>')+
-      (totalH>0?'<div style="font-size:11px;color:var(--fm);margin-top:3px">'+totalH+'h</div>'+bar:'')+
-      '</div>';
+      '<div style="flex:1;min-width:0;border-left:2px solid '+(isSel?'var(--ac)':isToday?'var(--ac)':'var(--bd)')+';padding-left:10px">'+
+        (itemsHtml||'<div style="font-size:12px;color:var(--bd);padding:4px 0">なし</div>')+
+      '</div>'+
+      (totalH>0?'<div style="text-align:right;min-width:40px;padding-top:2px"><div style="font-size:12px;font-weight:700;color:var(--fm)">'+totalH+'h</div>'+bar+'</div>':'')+
+    '</div>';
   }
   var prevDs=boardDateFmt(new Date(mon.getTime()-7*86400000));
   var nextDs=boardDateFmt(new Date(mon.getTime()+7*86400000));
   var monthLabel=(mon.getMonth()+1)+'月 / '+(new Date(mon.getTime()+6*86400000).getMonth()+1)+'月';
   return '<div class="sc" style="margin:0 18px 16px">'+
     '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'+
-    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📅</span><strong style="font-size:14px">今日のスケジュール</strong></div>'+
+    '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📅</span><strong style="font-size:14px">今週のスケジュール</strong></div>'+
     '<div style="display:flex;align-items:center;gap:8px">'+viewBtns+
     '<div style="display:flex;align-items:center;gap:5px">'+
     '<button onclick="boardDate=\''+prevDs+'\';boardRender()" style="width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">‹</button>'+
@@ -1469,7 +1471,7 @@ function boardWeekHTML(){
     '<button onclick="boardDate=\''+nextDs+'\';boardRender()" style="width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">›</button>'+
     '<button onclick="boardDate=schToday();boardRender()" class="btn2" style="font-size:11px;padding:2px 7px">今週</button>'+
     '</div></div></div></div>'+
-    '<div style="display:flex;gap:5px;padding:10px 14px;overflow-x:auto">'+cols+'</div></div>';
+    '<div style="padding:8px 14px 10px">'+rows+'</div></div>';
 }
 function boardCalHTML(){
   var y=boardCalYear,m=boardCalMonth;
@@ -2310,7 +2312,7 @@ document.getElementById('pcm').addEventListener('click',function(e){if(e.target=
 //  タスクボード (kanban)
 // ══════════════════════════════════════════════
 var kbCols=[], kbTasks=[], kbLabels=[], kbDragId=null, kbDragSrc=null, kbCtxTask=null, kbOpenTask=null, kbColDragId=null;
-var kbLabelColors=['#1878c8','#1a9444','#c97010','#b83030','#2a5aaa','#9a7200','#6b7280','#7c3aed'];
+var kbLabelColors=['#61bd4f','#f2d600','#ff9f1a','#eb5a46','#c377e0','#0cb750','#e6c60d','#e09f00','#de350b','#9f8fef','#00703c','#a39200','#bf5f02','#ae1f04','#5e4db2','#0079bf','#00c2e0','#51e898','#ff78cb','#344563','#1878c8','#2a5aaa','#1a9444','#c97010','#b83030','#6b7280','#9ca3af','#374151'];
 var kbCoverColors=['#dbeafe','#dcfce7','#fef9c3','#fee2e2','#ede9fe','#f3f4f6','#fed7aa','#fbcfe8'];
 var kbFilterLabelId=null;
 var kbColColors=['#6b7280','#1878c8','#1a9444','#c97010','#b83030','#9a7200','#2a5aaa','#7c3aed'];
@@ -2337,7 +2339,7 @@ function kbRenderLayout(){
     '<div class="ph"><div><div class="ptw"><div class="pt">タスクボード</div></div></div></div>'+
     '<div class="kb-layout" style="flex:1;min-height:0">'+
       '<div class="kb-inbox" id="kb-inbox"></div>'+
-      '<div style="flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden">'+
+      '<div style="flex:1;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden">'+
         '<div class="kb-board-toolbar">'+
           '<div class="kb-filter-bar" id="kb-filter-bar"></div>'+
           '<button class="kb-menu-btn" onclick="kbShowBoardMenu(event)" title="メニュー">···</button>'+
@@ -2733,46 +2735,78 @@ function kbShowLabelEd(taskId,anchor){
 
 function kbRenderLabelPicker(ed,task,editLabelId){
   var taskLabelIds=(task?task.labels||[]:[]).map(function(l){return l.id;});
+  var tid=task?task.id:0;
+  if(editLabelId!==null&&editLabelId!==undefined){
+    var isNew=editLabelId==='new';
+    var lb=isNew?null:kbLabels.find(function(l){return l.id===editLabelId;});
+    var selColor=lb?lb.color:'';
+    ed.innerHTML=
+      '<div class="kb-lp-head">'+
+        '<button onclick="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+tid+';}),null)" style="background:none;border:none;cursor:pointer;font-size:17px;color:var(--fm);line-height:1;padding:0 4px">←</button>'+
+        '<span style="flex:1;text-align:center">'+(isNew?'ラベルを作成':'ラベルを編集')+'</span>'+
+        '<button onclick="kbClosePopups()" style="background:none;border:none;cursor:pointer;font-size:17px;color:var(--fm);line-height:1">×</button>'+
+      '</div>'+
+      '<div id="kb-lp-preview" style="margin:8px 10px 10px;height:36px;border-radius:6px;background:'+(selColor?xe2(selColor):'var(--bd)')+';transition:background .15s"></div>'+
+      '<div style="padding:0 10px 6px">'+
+        '<div style="font-size:11px;color:var(--fm);margin-bottom:3px;font-weight:600">タイトル</div>'+
+        '<input type="text" id="kb-lp-ef-name" placeholder="" maxlength="30" value="'+xe2(lb?lb.name:'')+'" style="width:100%;border:1.5px solid var(--bd);border-radius:7px;padding:5px 9px;font:inherit;font-size:12.5px;color:var(--fg);background:var(--bg);outline:none;box-sizing:border-box">'+
+      '</div>'+
+      '<div style="padding:0 10px 4px">'+
+        '<div style="font-size:11px;color:var(--fm);margin-bottom:5px;font-weight:600">色を選択</div>'+
+        '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px">'+
+          kbLabelColors.map(function(c){
+            var isSel=c===selColor;
+            return '<div class="kb-lp-color'+(isSel?' sel':'')+'" style="height:28px;border-radius:4px;cursor:pointer;background:'+c+';border:3px solid '+(isSel?'var(--fg)':'transparent')+';position:relative;transition:.1s" data-c="'+c+'" onclick="kbLpColorSel(this)">'+
+              (isSel?'<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.5)">✓</span>':'')+
+            '</div>';
+          }).join('')+
+        '</div>'+
+        '<button onclick="document.querySelectorAll(\'#kb-label-ed .kb-lp-color\').forEach(function(x){x.classList.remove(\'sel\');x.style.borderColor=\'transparent\';x.innerHTML=\'\'});var p=document.getElementById(\'kb-lp-preview\');if(p)p.style.background=\'var(--bd)\'" style="margin-top:8px;width:100%;padding:5px 0;border:1.5px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--fm);font:inherit;font-size:12px;cursor:pointer">× カラーを削除</button>'+
+      '</div>'+
+      '<div style="padding:6px 10px 10px">'+
+        (isNew
+          ?'<button onclick="kbLpCreate('+tid+')" style="width:100%;padding:7px 0;background:var(--ac);color:#fff;border:none;border-radius:7px;font:600 13px inherit;cursor:pointer">作成</button>'
+          :'<div style="display:flex;gap:6px"><button onclick="kbLpSaveEdit('+editLabelId+','+tid+')" style="flex:1;padding:7px 0;background:var(--ac);color:#fff;border:none;border-radius:7px;font:600 13px inherit;cursor:pointer">保存</button><button onclick="kbLpDelete('+editLabelId+','+tid+')" style="padding:7px 14px;background:var(--sf);color:var(--re);border:1.5px solid var(--bd);border-radius:7px;font:600 13px inherit;cursor:pointer">削除</button></div>'
+        )+
+      '</div>';
+    requestAnimationFrame(function(){
+      var r=ed.getBoundingClientRect();
+      if(r.right>window.innerWidth-8)ed.style.left=Math.max(8,window.innerWidth-r.width-8)+'px';
+      if(r.bottom>window.innerHeight-8)ed.style.top=Math.max(8,window.innerHeight-r.height-8)+'px';
+    });
+    return;
+  }
   var q=(ed.querySelector('.kb-lp-search')?ed.querySelector('.kb-lp-search').value:'').toLowerCase();
   var filtered=kbLabels.filter(function(lb){return !q||lb.name.toLowerCase().indexOf(q)>=0||lb.color.toLowerCase().indexOf(q)>=0;});
-  var editForm='';
-  if(editLabelId==='new'){
-    editForm='<div class="kb-lp-editform">'+
-      '<input type="text" id="kb-lp-ef-name" placeholder="ラベル名（省略可）" maxlength="30">'+
-      '<div class="kb-lp-colors">'+kbLabelColors.map(function(c){return '<div class="kb-lp-color" style="background:'+c+'" data-c="'+c+'" onclick="kbLpColorSel(this)"></div>';}).join('')+'</div>'+
-      '<div class="kb-lp-editbtns"><button class="save" onclick="kbLpCreate('+task.id+')">作成</button><button onclick="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+task.id+';}),null)" style="background:var(--bg);border:1.5px solid var(--bd);color:var(--fm)">キャンセル</button></div>'+
-    '</div>';
-  }else if(editLabelId){
-    var lb=kbLabels.find(function(l){return l.id===editLabelId;});
-    editForm='<div class="kb-lp-editform">'+
-      '<input type="text" id="kb-lp-ef-name" placeholder="ラベル名" maxlength="30" value="'+xe2(lb?lb.name:'')+'">'+
-      '<div class="kb-lp-colors">'+kbLabelColors.map(function(c){return '<div class="kb-lp-color'+(lb&&lb.color===c?' sel':'')+'" style="background:'+c+'" data-c="'+c+'" onclick="kbLpColorSel(this)"></div>';}).join('')+'</div>'+
-      '<div class="kb-lp-editbtns"><button class="save" onclick="kbLpSaveEdit('+editLabelId+','+task.id+')">保存</button><button class="del" onclick="kbLpDelete('+editLabelId+','+task.id+')">削除</button></div>'+
-    '</div>';
-  }
   ed.innerHTML=
     '<div class="kb-lp-head"><span>ラベル</span><button onclick="kbClosePopups()" style="background:none;border:none;cursor:pointer;font-size:17px;color:var(--fm);line-height:1">×</button></div>'+
-    '<input class="kb-lp-search" placeholder="ラベルを検索..." oninput="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+task.id+';}),null)" value="'+xe2(q)+'">'+
+    '<input class="kb-lp-search" placeholder="ラベルを検索..." oninput="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+tid+';}),null)" value="'+xe2(q)+'">'+
     '<div class="kb-lp-sec">ラベル</div>'+
     '<div class="kb-lp-list">'+
       filtered.map(function(lb){
         var chk=taskLabelIds.indexOf(lb.id)>=0;
         return '<div class="kb-lp-item">'+
-          '<input type="checkbox" class="kb-lp-cb"'+(chk?' checked':'')+' onchange="kbToggleLabel('+task.id+','+lb.id+',this.checked)">'+
-          '<div class="kb-lp-bar" style="background:'+xe2(lb.color)+'" onclick="kbToggleLabel('+task.id+','+lb.id+','+(!chk)+')" >'+xe2(lb.name)+'</div>'+
-          '<button class="kb-lp-edit" onclick="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+task.id+';}),'+lb.id+')" title="編集">✏</button>'+
+          '<input type="checkbox" class="kb-lp-cb"'+(chk?' checked':'')+' onchange="kbToggleLabel('+tid+','+lb.id+',this.checked)">'+
+          '<div class="kb-lp-bar" style="background:'+xe2(lb.color)+'" onclick="kbToggleLabel('+tid+','+lb.id+','+(!chk)+')">'+xe2(lb.name)+'</div>'+
+          '<button class="kb-lp-edit" onclick="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+tid+';}),'+lb.id+')" title="編集">✏</button>'+
         '</div>';
       }).join('')+
     '</div>'+
     '<div class="kb-lp-actions">'+
-      '<button class="kb-lp-new" onclick="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+task.id+';}),\'new\')">＋ 新しいラベルを作成</button>'+
-    '</div>'+
-    editForm;
+      '<button class="kb-lp-new" onclick="kbRenderLabelPicker(document.getElementById(\'kb-label-ed\'),kbTasks.find(function(t){return t.id==='+tid+';}),\'new\')">＋ 新しいラベルを作成</button>'+
+    '</div>';
+  if(q){var inp=ed.querySelector('.kb-lp-search');if(inp)inp.focus();}
 }
 
 function kbLpColorSel(el){
-  el.closest('.kb-lp-editform').querySelectorAll('.kb-lp-color').forEach(function(x){x.classList.remove('sel');});
+  document.querySelectorAll('#kb-label-ed .kb-lp-color').forEach(function(x){
+    x.classList.remove('sel');x.style.borderColor='transparent';x.innerHTML='';
+  });
   el.classList.add('sel');
+  el.style.borderColor='var(--fg)';
+  el.innerHTML='<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.5)">✓</span>';
+  var preview=document.getElementById('kb-lp-preview');
+  if(preview)preview.style.background=el.getAttribute('data-c');
 }
 
 async function kbToggleLabel(taskId,labelId,checked){
@@ -2793,9 +2827,8 @@ async function kbToggleLabel(taskId,labelId,checked){
 }
 
 async function kbLpCreate(taskId){
-  var ef=document.querySelector('.kb-lp-editform');if(!ef)return;
-  var name=document.getElementById('kb-lp-ef-name').value.trim();
-  var selEl=ef.querySelector('.kb-lp-color.sel');
+  var name=(document.getElementById('kb-lp-ef-name')||{value:''}).value.trim();
+  var selEl=document.querySelector('#kb-label-ed .kb-lp-color.sel');
   var color=selEl?selEl.getAttribute('data-c'):kbLabelColors[0];
   try{
     var lb=await api.kanban.addLabel({name:name,color:color});
@@ -2814,9 +2847,8 @@ async function kbLpCreate(taskId){
 }
 
 async function kbLpSaveEdit(labelId,taskId){
-  var ef=document.querySelector('.kb-lp-editform');if(!ef)return;
-  var name=document.getElementById('kb-lp-ef-name').value.trim();
-  var selEl=ef.querySelector('.kb-lp-color.sel');
+  var name=(document.getElementById('kb-lp-ef-name')||{value:''}).value.trim();
+  var selEl=document.querySelector('#kb-label-ed .kb-lp-color.sel');
   var lb=kbLabels.find(function(l){return l.id===labelId;});
   var color=selEl?selEl.getAttribute('data-c'):(lb?lb.color:kbLabelColors[0]);
   try{
