@@ -208,6 +208,17 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .mt{display:none}
 .sidebar{transition:transform .25s,width .25s}.sidebar.collapsed{transform:translateX(-220px)}.main{transition:margin-left .25s}.main.sidebar-collapsed{margin-left:0}.sb-toggle{width:36px;height:36px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--fm);font-size:16px;transition:background .15s;flex-shrink:0}.sb-toggle:hover{background:var(--sf2)}
 /* ── タスクボード (kanban) ───────────────────────── */
+.kb-col-arc-btn{padding:0 4px;background:none;border:none;cursor:pointer;color:var(--fm);font-size:13px;line-height:1;opacity:.6}
+.kb-col-arc-btn:hover{opacity:1;color:var(--at)}
+.kb-search-inp{padding:5px 10px 5px 28px;border:1.5px solid var(--bd);border-radius:20px;background:var(--sf);font:inherit;font-size:12.5px;color:var(--fg);outline:none;width:170px;transition:border-color .15s}
+.kb-search-inp:focus{border-color:var(--ac);width:220px}
+.kb-search-wrap{position:relative;display:flex;align-items:center}
+.kb-search-wrap::before{content:'🔍';position:absolute;left:8px;font-size:11px;pointer-events:none}
+.kb-assignees{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.kb-av{width:20px;height:20px;border-radius:50%;color:#fff;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1.5px solid var(--sf)}
+.kb-assign-checks{display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto;margin-bottom:10px}
+.kb-assign-check-row{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:6px;cursor:pointer;transition:.12s}
+.kb-assign-check-row:hover{background:var(--al)}
 .kb-layout{display:flex;height:100%;overflow:hidden}
 .kb-inbox{width:280px;min-width:280px;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:14px}
 .kb-inbox-title{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:var(--fg);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--bd)}
@@ -2745,6 +2756,7 @@ var kbLabelColors=['#61bd4f','#f2d600','#ff9f1a','#eb5a46','#c377e0','#0cb750','
 var kbCoverColors=['#dbeafe','#dcfce7','#fef9c3','#fee2e2','#ede9fe','#f3f4f6','#fed7aa','#fbcfe8'];
 var kbFilterLabelId=null;
 var kbColSortState={};  // colId -> 'default'|'title'|'assignee'|'dueDate'
+var kbSearchText='';
 var kbColColors=['#6b7280','#1878c8','#1a9444','#c97010','#b83030','#9a7200','#2a5aaa','#7c3aed'];
 
 function xe2(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -2770,6 +2782,7 @@ function kbRenderLayout(){
       '<div class="kb-inbox" id="kb-inbox"></div>'+
       '<div style="flex:1;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden">'+
         '<div class="kb-board-toolbar">'+
+          '<div class="kb-search-wrap"><input class="kb-search-inp" id="kb-search-inp" type="text" placeholder="カードを検索…" value="'+xe2(kbSearchText)+'" oninput="kbSetSearch(this.value)"></div>'+
           '<div class="kb-filter-bar" id="kb-filter-bar"></div>'+
           '<button class="kb-menu-btn" onclick="kbShowBoardMenu(event)" title="メニュー">···</button>'+
         '</div>'+
@@ -2781,9 +2794,11 @@ function kbRenderLayout(){
   kbRenderFilterBar();
 }
 
-function kbInboxTasks(){return kbTasks.filter(function(t){return !t.columnId&&!t.archived&&(!kbFilterLabelId||(t.labels||[]).some(function(l){return l.id===kbFilterLabelId;}));});}
+function kbMatchSearch(t){if(!kbSearchText)return true;var q=kbSearchText.toLowerCase();return (t.title||'').toLowerCase().includes(q)||(t.assignee||'').toLowerCase().includes(q);}
+function kbInboxTasks(){return kbTasks.filter(function(t){return !t.columnId&&!t.archived&&(!kbFilterLabelId||(t.labels||[]).some(function(l){return l.id===kbFilterLabelId;}))&&kbMatchSearch(t);});}
+function kbSetSearch(v){kbSearchText=(v||'').trim();kbRenderBoard();kbRenderInbox();}
 function kbColTasks(cid){
-  var tasks=kbTasks.filter(function(t){return t.columnId===cid&&!t.archived&&(!kbFilterLabelId||(t.labels||[]).some(function(l){return l.id===kbFilterLabelId;}));});
+  var tasks=kbTasks.filter(function(t){return t.columnId===cid&&!t.archived&&(!kbFilterLabelId||(t.labels||[]).some(function(l){return l.id===kbFilterLabelId;}))&&kbMatchSearch(t);});
   var s=kbColSortState[cid]||'default';
   if(s==='title')tasks.sort(function(a,b){return (a.title||'').localeCompare(b.title||'','ja');});
   else if(s==='assignee')tasks.sort(function(a,b){return (a.assignee||'').localeCompare(b.assignee||'','ja');});
@@ -2792,6 +2807,20 @@ function kbColTasks(cid){
   return tasks;
 }
 function kbSetColSort(colId,val){kbColSortState[colId]=val;kbRenderBoard();}
+async function kbArchiveColTasks(colId){
+  var tasks=kbTasks.filter(function(t){return t.columnId===colId&&!t.archived;});
+  if(!tasks.length){alert('アーカイブするカードがありません');return;}
+  var col=kbCols.find(function(c){return c.id===colId;});
+  if(!confirm((col?xe2(col.name):'このカラム')+'の全カード（'+tasks.length+'件）をアーカイブしますか？'))return;
+  for(var i=0;i<tasks.length;i++){
+    try{
+      var updated=await api.kanban.updateTask(tasks[i].id,{archived:1});
+      var idx=kbTasks.findIndex(function(t){return t.id===updated.id;});
+      if(idx>=0)kbTasks[idx]=updated;
+    }catch(err){}
+  }
+  kbRenderBoard(); kbRenderInbox();
+}
 
 function kbRenderInbox(){
   var el=document.getElementById('kb-inbox');
@@ -2842,6 +2871,7 @@ function kbColHtml(col){
         '<option value="assignee"'+(kbColSortState[col.id]==='assignee'?' selected':'')+'">担当</option>'+
         '<option value="dueDate"'+(kbColSortState[col.id]==='dueDate'?' selected':'')+'">期限</option>'+
       '</select>'+
+      '<button class="kb-col-arc-btn" onclick="event.stopPropagation();kbArchiveColTasks('+col.id+')" title="全カードを一括アーカイブ">📦</button>'+
       '<button class="kb-col-del-btn" onclick="kbDelColumn('+col.id+')" title="削除">✕</button>'+
     '</div>'+
     '<div class="kb-col-cards" id="kb-cards-'+col.id+'"'+
@@ -2855,11 +2885,20 @@ function kbColHtml(col){
   '</div>';
 }
 
+var _kbAvatarColors=['#1878c8','#1a9444','#c97010','#b83030','#7c3aed','#0e7a9e','#9a7200','#1a7a7a','#c43030','#2a5aaa'];
+function kbMemberColor(name){var h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))|0;return _kbAvatarColors[Math.abs(h)%_kbAvatarColors.length];}
+function kbAssigneesHtml(assignee){
+  if(!assignee)return '';
+  var members=assignee.split(',').map(function(s){return s.trim();}).filter(Boolean);
+  if(!members.length)return '';
+  if(members.length===1)return '<span style="font-size:11px;color:var(--fm)">👤 '+xe2(members[0])+'</span>';
+  return '<div class="kb-assignees">'+members.slice(0,4).map(function(m){return '<span class="kb-av" style="background:'+kbMemberColor(m)+'" title="'+xe2(m)+'">'+xe2(m.charAt(0))+'</span>';}).join('')+(members.length>4?'<span style="font-size:10px;color:var(--fm);margin-left:1px">+'+(members.length-4)+'</span>':'')+  '</div>';
+}
 function kbCardHtml(t){
   var cover=t.coverColor?'<div class="kb-card-cover" style="background:'+xe2(t.coverColor)+'"></div>':'';
   var lbls=(t.labels||[]);
   var labelHtml=lbls.length?'<div class="kb-card-labels">'+lbls.map(function(lb){return lb.name?'<span class="kb-card-label" style="background:'+xe2(lb.color)+'22;color:'+xe2(lb.color)+'">'+xe2(lb.name)+'</span>':'<span class="kb-card-label-bar" style="background:'+xe2(lb.color)+'"></span>';}).join('')+'</div>':'';
-  var assigneeHtml=t.assignee?'<span style="font-size:11px;color:var(--fm)">👤 '+xe2(t.assignee)+'</span>':'';
+  var assigneeHtml=kbAssigneesHtml(t.assignee);
   var dueHtml=t.dueDate?'<span class="kb-card-due">📅 '+xe2(t.dueDate)+'</span>':'';
   return '<div class="kb-card" id="kb-card-'+t.id+'" data-id="'+t.id+'"'+
     ' draggable="true"'+
@@ -3331,17 +3370,26 @@ async function kbLpDelete(labelId,taskId){
 async function kbShowAssignEd(taskId,anchor){
   kbClosePopups();
   var task=kbTasks.find(function(t){return t.id===taskId;});
+  var current=(task&&task.assignee)?task.assignee.split(',').map(function(s){return s.trim();}).filter(Boolean):[];
   var persons=[];
   try{var pd=await api.board.getPersons();persons=pd.map(function(p){return p.name;});}
   catch(e){persons=boardPersons.slice();}
   var ed=document.createElement('div');
   ed.id='kb-assign-ed';
-  ed.style.cssText='position:fixed;z-index:1200;background:var(--sf);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--shl);padding:14px;width:230px';
-  var opts='<option value="">（なし）</option>'+persons.map(function(p){return '<option value="'+xe2(p)+'"'+((task&&p===task.assignee)?' selected':'')+'>'+xe2(p)+'</option>';}).join('');
+  ed.style.cssText='position:fixed;z-index:1200;background:var(--sf);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--shl);padding:14px;width:240px';
+  var rows=persons.map(function(p){
+    var chk=current.indexOf(p)>=0;
+    var col=kbMemberColor(p);
+    return '<label class="kb-assign-check-row">'+
+      '<span class="kb-av" style="background:'+col+'">'+xe2(p.charAt(0))+'</span>'+
+      '<span style="flex:1;font-size:13px">'+xe2(p)+'</span>'+
+      '<input type="checkbox" value="'+xe2(p)+'"'+(chk?' checked':'')+' style="width:16px;height:16px;accent-color:var(--ac)">'+
+    '</label>';
+  }).join('');
   ed.innerHTML=
     '<div style="font-size:13px;font-weight:700;color:var(--fg);margin-bottom:10px">👤 メンバーを変更</div>'+
-    '<select id="kb-assign-sel" style="width:100%;border:1.5px solid var(--bd);border-radius:7px;padding:7px 9px;font:inherit;font-size:13px;color:var(--fg);background:var(--bg);outline:none;margin-bottom:10px">'+opts+'</select>'+
-    '<div style="display:flex;gap:6px">'+
+    '<div class="kb-assign-checks" id="kb-assign-checks">'+rows+'</div>'+
+    '<div style="display:flex;gap:6px;margin-top:10px">'+
       '<button onclick="event.stopPropagation();kbAssignSave('+taskId+')" style="flex:1;padding:7px 0;background:var(--ac);color:#fff;border:none;border-radius:7px;font:600 13px inherit;cursor:pointer">保存</button>'+
       '<button onclick="kbClosePopups()" style="flex:1;padding:7px 0;background:var(--sf);color:var(--fg);border:1.5px solid var(--bd);border-radius:7px;font:13px inherit;cursor:pointer">キャンセル</button>'+
     '</div>';
@@ -3356,9 +3404,10 @@ async function kbShowAssignEd(taskId,anchor){
   });
 }
 async function kbAssignSave(taskId){
-  var sel=document.getElementById('kb-assign-sel');
-  if(!sel)return;
-  await kbUpdateTaskField(taskId,{assignee:sel.value});
+  var container=document.getElementById('kb-assign-checks');
+  if(!container)return;
+  var checked=Array.from(container.querySelectorAll('input[type=checkbox]:checked')).map(function(c){return c.value;});
+  await kbUpdateTaskField(taskId,{assignee:checked.join(',')});
 }
 
 // ── Cover color editor ───────────────────────
@@ -3825,7 +3874,7 @@ function kbRenderModal(){
       '<div class="kb-mo-right">'+
         (task.assignee?
           '<div><div class="kb-mo-side-label">メンバー</div>'+
-          '<div style="font-size:13px;color:var(--fg)">'+xe2(task.assignee)+'</div></div>':'')+
+          kbAssigneesHtml(task.assignee)+'</div>':'')+
         (task.startDate?
           '<div><div class="kb-mo-side-label">開始日</div>'+
           '<div style="font-size:13px;color:var(--fg)">'+xe2(task.startDate)+'</div></div>':'')+
@@ -4108,7 +4157,8 @@ async function kbAddComment(taskId){
   var content=inp.value.trim();if(!content)return;
   inp.value='';
   try{
-    var c=await api.kanban.addComment(taskId,{content:content,author:window.pjMyName||'匿名'});
+    var lastName=(window.currentUser&&window.currentUser.name||'').split(/[\s　]/)[0]||'匿名';
+    var c=await api.kanban.addComment(taskId,{content:content,author:lastName});
     kbComments.push(c);
     var commentsEl=document.getElementById('kb-mo-comments');
     if(commentsEl)commentsEl.insertAdjacentHTML('beforeend',kbCommentHtml(c));
