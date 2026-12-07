@@ -225,6 +225,7 @@ def _init_db():
         "ALTER TABLE kb_tasks ADD COLUMN repeat_rule TEXT DEFAULT '送信しない'",
         "ALTER TABLE kb_tasks ADD COLUMN reminder TEXT DEFAULT ''",
         "ALTER TABLE board_plans ADD COLUMN actual_hours REAL DEFAULT NULL",
+        "ALTER TABLE board_plans ADD COLUMN category TEXT DEFAULT ''",
     ]:
         try:
             conn.execute(sql)
