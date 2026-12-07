@@ -525,6 +525,7 @@ function savePC(){
 }
 function delPC(id){if(!confirm('「'+id+'」を削除しますか？'))return;pcd=pcd.filter(x=>x.id!==id);sv();renderPC()}
 function go(v){
+  if(window.currentUser&&window.currentUser.role!=='admin'&&v!=='inquiries'){v='inquiries';}
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
   const el=document.getElementById('view-'+v);if(el)el.classList.add('active');
@@ -2219,7 +2220,7 @@ async function loadDashBoardStats(){
 }
 /* ===== INQUIRIES ===== */
 var inqData=[],inqFilter='全て',inqAdding=false,inqEditId=null,inqTab='list';
-var INQ_CATS={'依頼系':['アカウント発行・変更','PC・機器の設定','ソフトウェアインストール','その他依頼'],'トラブル系':['PC・ハード障害','メール・Teams','Officeアプリ','ネットワーク・VPN','その他トラブル']};
+var INQ_CATS={'PC・ハードウェア':['設定・セットアップ','障害・不具合','データ移行','その他PC'],'メール・Outlook':['受信・送信エラー','容量・設定','Outlook設定','その他メール'],'アカウント・パスワード':['新規発行','パスワードリセット','権限変更','その他アカウント'],'AiiPo関連':['Q&A機能','データ管理','仕様変更','その他AiiPo'],'WaWa関連':['支払申請','掲示板','その他WaWa'],'ネットワーク・接続':['VPN','Wi-Fi','その他ネットワーク'],'スマートフォン':['初期設定','アプリ・Lanscope','その他スマホ'],'その他':['その他']};
 var INQ_ST_CLS={'未対応':'re','対応中':'or','解決済':'gr'};
 async function renderInquiries(){
   var rows=await api.inquiries.list();
@@ -2242,7 +2243,7 @@ function inqRender(){
       shown.forEach(function(r){
         if(inqEditId===r.id){html+='<tr><td colspan="7" style="padding:4px 8px">'+inqFormHTML(r)+'</td></tr>';return;}
         var catLabel=xe(r.category||'')+(r.subcategory?'<br><span style="font-size:10.5px;color:var(--fm)">'+xe(r.subcategory)+'</span>':'');
-        var faqBadge=(r.faq&&r.category==='トラブル系')?'<span style="margin-left:4px;font-size:10px;padding:1px 5px;border-radius:3px;background:#fef3c7;color:#92400e">FAQ</span>':'';
+        var faqBadge=r.faq?'<span style="margin-left:4px;font-size:10px;padding:1px 5px;border-radius:3px;background:#fef3c7;color:#92400e">FAQ</span>':'';
         html+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
           '<td style="padding:9px 12px;white-space:nowrap;font-size:11.5px">'+catLabel+'</td>'+
           '<td style="padding:9px 12px;max-width:220px"><span style="font-weight:600">'+xe(r.title)+'</span>'+faqBadge+(r.content?'<br><span style="font-size:11.5px;color:var(--fm)">'+xe(r.content.slice(0,60))+(r.content.length>60?'…':'')+'</span>':'')+'</td>'+
@@ -2262,7 +2263,7 @@ function inqRender(){
   renderFavBtns();
 }
 function inqFaqHTML(){
-  var faqs=inqData.filter(function(r){return r.faq&&r.status==='解決済'&&r.category==='トラブル系';});
+  var faqs=inqData.filter(function(r){return r.faq&&r.status==='解決済';});
   if(faqs.length===0){return '<div class="sc" style="margin:14px 18px"><div style="padding:40px;text-align:center;color:var(--fm)">❓<br><br>FAQ候補がまだありません。<br>トラブル対応を「解決済」にしてFAQ候補にチェックを入れると自動で掲載されます。</div></div>';}
   var groups={};
   faqs.forEach(function(r){var key=r.subcategory||'その他';if(!groups[key])groups[key]=[];groups[key].push(r);});
@@ -2279,28 +2280,38 @@ function inqFaqHTML(){
 }
 function inqFormHTML(r){
   var isNew=!r;
-  var v=r||{title:'',content:'',requester:'',assignee:'',status:'未対応',priority:'普通',notes:'',category:'依頼系',subcategory:'その他依頼',solution:'',faq:false};
+  var isAdmin=window.currentUser&&window.currentUser.role==='admin';
+  var autoReq=isNew&&window.currentUser?(window.currentUser.name||'').split('　')[0].split(' ')[0]:'';
+  var v=r||{title:'',content:'',requester:autoReq,assignee:'',status:'未対応',priority:'普通',notes:'',category:'PC・ハードウェア',subcategory:'設定・セットアップ',solution:'',faq:false};
   var catOpts=Object.keys(INQ_CATS).map(function(c){return '<option value="'+c+'"'+(v.category===c?' selected':'')+'>'+c+'</option>';}).join('');
-  var subOpts=(INQ_CATS[v.category||'依頼系']||[]).map(function(s){return '<option value="'+s+'"'+(v.subcategory===s?' selected':'')+'>'+s+'</option>';}).join('');
+  var subOpts=(INQ_CATS[v.category||'PC・ハードウェア']||[]).map(function(s){return '<option value="'+s+'"'+(v.subcategory===s?' selected':'')+'>'+s+'</option>';}).join('');
   var stOpts=['未対応','対応中','解決済'].map(function(s){return '<option value="'+s+'"'+(v.status===s?' selected':'')+'>'+s+'</option>';}).join('');
   var prOpts=['低','普通','高'].map(function(p){return '<option value="'+p+'"'+(v.priority===p?' selected':'')+'>'+p+'</option>';}).join('');
-  var isTrouble=v.category==='トラブル系';
+  var asgnField=isAdmin?
+    '<input id="inqf-asgn" class="fi2" value="'+xe(v.assignee)+'" placeholder="花木" style="width:100%;font-size:12.5px;padding:7px 8px;box-sizing:border-box">':
+    '<span style="font-size:12.5px;padding:7px 0;display:block">'+xe(v.assignee||'（未割当）')+'</span><input type="hidden" id="inqf-asgn" value="'+xe(v.assignee)+'">';
+  var priField=isAdmin?
+    '<select id="inqf-pri" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px">'+prOpts+'</select>':
+    '<span style="font-size:12.5px;padding:7px 0;display:block">'+xe(v.priority||'普通')+'</span><input type="hidden" id="inqf-pri" value="'+xe(v.priority||'普通')+'">';
+  var stField=isAdmin?
+    '<select id="inqf-st" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px">'+stOpts+'</select>':
+    '<span style="font-size:12.5px;padding:7px 0;display:block">'+xe(v.status||'未対応')+'</span><input type="hidden" id="inqf-st" value="'+xe(v.status||'未対応')+'">';
   return '<div style="background:var(--al);border-radius:8px;padding:14px 16px;margin:8px 12px">'+
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end">'+
     '<div style="grid-column:1/-1"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">件名<span style="color:var(--re)">*</span></div><input id="inqf-title" class="fi2" value="'+xe(v.title)+'" placeholder="Excelが開けない" style="width:100%;font-size:12.5px;padding:7px 8px;box-sizing:border-box"></div>'+
     '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">カテゴリ</div><select id="inqf-cat" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px" onchange="inqUpdateSubcat(this.value)">'+catOpts+'</select></div>'+
     '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">サブカテゴリ</div><select id="inqf-sub" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px">'+subOpts+'</select></div>'+
     '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">依頼者</div><input id="inqf-req" class="fi2" value="'+xe(v.requester)+'" placeholder="山田さん" style="width:100%;font-size:12.5px;padding:7px 8px;box-sizing:border-box"></div>'+
-    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">担当</div><input id="inqf-asgn" class="fi2" value="'+xe(v.assignee)+'" placeholder="花木" style="width:100%;font-size:12.5px;padding:7px 8px;box-sizing:border-box"></div>'+
-    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">優先度</div><select id="inqf-pri" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px">'+prOpts+'</select></div>'+
-    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">ステータス</div><select id="inqf-st" class="fi2" style="width:100%;font-size:12.5px;padding:7px 8px">'+stOpts+'</select></div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">担当'+(isAdmin?'':'<span style="font-size:10px;color:var(--fm);margin-left:4px">（管理者のみ）</span>')+'</div>'+asgnField+'</div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">優先度'+(isAdmin?'':'<span style="font-size:10px;color:var(--fm);margin-left:4px">（管理者のみ）</span>')+'</div>'+priField+'</div>'+
+    '<div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">ステータス'+(isAdmin?'':'<span style="font-size:10px;color:var(--fm);margin-left:4px">（管理者のみ）</span>')+'</div>'+stField+'</div>'+
     '</div>'+
     '<div style="margin-top:8px"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">内容（詳細）</div><textarea id="inqf-cont" class="fi2" placeholder="詳細内容" style="width:100%;font-size:12.5px;padding:7px 8px;min-height:60px;resize:vertical;box-sizing:border-box">'+xe(v.content)+'</textarea></div>'+
-    '<div id="inqf-sol-wrap" style="margin-top:8px'+(isTrouble?'':';display:none')+'"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">解決方法</div><textarea id="inqf-sol" class="fi2" placeholder="どのように解決したか記載してください" style="width:100%;font-size:12.5px;padding:7px 8px;min-height:60px;resize:vertical;box-sizing:border-box">'+xe(v.solution||'')+'</textarea></div>'+
+    '<div id="inqf-sol-wrap" style="margin-top:8px"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">解決方法</div><textarea id="inqf-sol" class="fi2" placeholder="どのように解決したか記載してください" style="width:100%;font-size:12.5px;padding:7px 8px;min-height:60px;resize:vertical;box-sizing:border-box">'+xe(v.solution||'')+'</textarea></div>'+
     '<div style="display:flex;align-items:center;gap:16px;margin-top:10px">'+
     '<button onclick="inqSaveForm('+(isNew?'null':r.id)+')" class="btn" style="font-size:12px;padding:6px 14px">'+(isNew?'追加する':'更新する')+'</button>'+
     '<button onclick="inqAdding=false;inqEditId=null;inqRender()" class="btn2" style="font-size:12px;padding:6px 12px">キャンセル</button>'+
-    '<div id="inqf-faq-wrap" style="display:'+(isTrouble?'flex':'none')+';align-items:center;gap:5px;font-size:12.5px"><input type="checkbox" id="inqf-faq"'+(v.faq?' checked':'')+' style="cursor:pointer"><label for="inqf-faq" style="cursor:pointer">FAQ候補にする</label></div>'+
+    '<div style="display:flex;align-items:center;gap:5px;font-size:12.5px"><input type="checkbox" id="inqf-faq"'+(v.faq?' checked':'')+' style="cursor:pointer"><label for="inqf-faq" style="cursor:pointer">FAQ候補にする</label></div>'+
     '</div></div>';
 }
 function inqUpdateSubcat(cat){
@@ -2308,16 +2319,15 @@ function inqUpdateSubcat(cat){
   var solWrap=document.getElementById('inqf-sol-wrap');
   var faqWrap=document.getElementById('inqf-faq-wrap');
   if(sub){sub.innerHTML=(INQ_CATS[cat]||[]).map(function(s){return '<option>'+s+'</option>';}).join('');}
-  var isTrouble=cat==='トラブル系';
-  if(solWrap)solWrap.style.display=isTrouble?'':'none';
-  if(faqWrap)faqWrap.style.display=isTrouble?'flex':'none';
+  if(solWrap)solWrap.style.display='';
+  if(faqWrap)faqWrap.style.display='flex';
 }
 async function inqSaveForm(editId){
   function gv(id){var el=document.getElementById(id);return el?el.value.trim():'';}
   var title=gv('inqf-title');
   if(!title){alert('件名を入力してください');return;}
   var faqEl=document.getElementById('inqf-faq');
-  var data={title:title,content:gv('inqf-cont'),requester:gv('inqf-req'),assignee:gv('inqf-asgn'),status:gv('inqf-st')||'未対応',priority:gv('inqf-pri')||'普通',category:gv('inqf-cat')||'依頼系',subcategory:gv('inqf-sub'),solution:gv('inqf-sol'),faq:(faqEl&&faqEl.checked)?1:0,notes:''};
+  var data={title:title,content:gv('inqf-cont'),requester:gv('inqf-req'),assignee:gv('inqf-asgn'),status:gv('inqf-st')||'未対応',priority:gv('inqf-pri')||'普通',category:gv('inqf-cat')||'PC・ハードウェア',subcategory:gv('inqf-sub'),solution:gv('inqf-sol'),faq:(faqEl&&faqEl.checked)?1:0,notes:''};
   try{
     if(editId===null){var r=await api.inquiries.add(data);inqData.unshift(r);}
     else{var r=await api.inquiries.update(editId,data);inqData=inqData.map(function(x){return x.id===editId?r:x;});}
@@ -3986,7 +3996,13 @@ function updateUserAvatar(){
   av.textContent=window.currentUser.name?window.currentUser.name.charAt(0):'?';
   av.style.background=window.currentUser.avatarColor||'#1878c8';
   var navAdmin=document.getElementById('nav-admin');
-  if(navAdmin)navAdmin.style.display=window.currentUser.role==='admin'?'':'none';
+  var isAdm=window.currentUser.role==='admin';
+  if(navAdmin)navAdmin.style.display=isAdm?'':'none';
+  document.querySelectorAll('.ni[data-v]').forEach(function(el){
+    var dv=el.getAttribute('data-v');
+    el.style.display=(!isAdm&&dv!=='inquiries')?'none':'';
+  });
+  document.querySelectorAll('.snl').forEach(function(el){el.style.display=isAdm?'':'none';});
 }
 
 async function doLogin(){
@@ -4145,13 +4161,18 @@ function adminEdit(uid){var u=adminUsers.find(function(x){return x.id===uid;});i
 
 function adminShowModal(u){
   var isEdit=!!u;
+  var nameParts=isEdit?(u.name||'').split('　'):['',''];
+  if(nameParts.length<2&&isEdit){nameParts=(u.name||'').split(' ');}
+  var editSei=isEdit?xe2(nameParts[0]):'';
+  var editMei=isEdit?xe2(nameParts.slice(1).join('　')):'';
   var mo=document.createElement('div');
   mo.className='mo open';mo.id='admin-mo';
   mo.innerHTML=
     '<div class="mw" style="max-width:460px" onclick="event.stopPropagation()">'+
     '<div class="mh"><div class="mt2">'+(isEdit?'ユーザー編集':'ユーザー追加')+'</div><button class="mc" onclick="document.getElementById(\'admin-mo\').remove()">✕</button></div>'+
     '<div class="mb"><div class="fg">'+
-    '<div class="fg2"><label class="fl2">氏名</label><input class="fi2" id="am-name" placeholder="山田 太郎" value="'+(isEdit?xe2(u.name):'')+'" style="width:100%"></div>'+
+    '<div class="fg2"><label class="fl2">苗字</label><input class="fi2" id="am-sei" placeholder="山田" value="'+editSei+'" style="width:100%"></div>'+
+    '<div class="fg2"><label class="fl2">名前</label><input class="fi2" id="am-mei" placeholder="太郎" value="'+editMei+'" style="width:100%"></div>'+
     '<div class="fg2"><label class="fl2">権限</label><select class="fs" id="am-role">'+
     '<option value="user"'+((!isEdit||u.role==='user')?' selected':'')+'>一般</option>'+
     '<option value="admin"'+((isEdit&&u.role==='admin')?' selected':'')+'>管理者</option>'+
@@ -4169,12 +4190,14 @@ function adminShowModal(u){
 }
 
 async function adminSave(uid){
-  var name=document.getElementById('am-name').value.trim();
+  var sei=document.getElementById('am-sei').value.trim();
+  var mei=document.getElementById('am-mei').value.trim();
+  var name=sei+(mei?'　'+mei:'');
   var email=document.getElementById('am-email').value.trim();
   var role=document.getElementById('am-role').value;
   var pw=document.getElementById('am-pw').value.trim();
   var errEl=document.getElementById('am-err');
-  if(!name||!email){errEl.textContent='氏名とメールアドレスは必須です';errEl.style.display='block';return;}
+  if(!sei||!email){errEl.textContent='苗字とメールアドレスは必須です';errEl.style.display='block';return;}
   var payload={name:name,email:email,role:role};
   if(pw)payload.password=pw;
   if(uid===null&&!pw)payload.password='sys5100';
@@ -4203,11 +4226,13 @@ async function adminDelete(uid){
 // ══════════════════════════════════════════════
 function initApp(){
   ld();lf();renderFavBtns();renderFavNav();renderQuickLinks();updateDashInqCount();
+  var isAdm=window.currentUser&&window.currentUser.role==='admin';
   var navAdmin=document.getElementById('nav-admin');
-  if(navAdmin)navAdmin.style.display=window.currentUser&&window.currentUser.role==='admin'?'':'none';
+  if(navAdmin)navAdmin.style.display=isAdm?'':'none';
   var h=location.hash.replace('#','');
-  if(h==='admin'&&(!window.currentUser||window.currentUser.role!=='admin'))h='';
-  go(h&&document.getElementById('view-'+h)?h:'dashboard');
+  if(!isAdm){h='inquiries';}
+  else if(h==='admin'&&!isAdm){h='';}
+  go(h&&document.getElementById('view-'+h)?h:(isAdm?'dashboard':'inquiries'));
 }
 
 checkAuth();
