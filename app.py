@@ -201,6 +201,12 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     sort_order INTEGER DEFAULT 0,
     created_at TEXT DEFAULT (datetime('now','localtime'))
 );
+CREATE TABLE IF NOT EXISTS manual_pages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    page_key TEXT NOT NULL UNIQUE,
+    data_json TEXT NOT NULL,
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -359,6 +365,7 @@ def create_app():
     from api.auth import auth_bp
     from api.users import users_bp
     from api.setup_config import setup_config_bp
+    from api.manuals import manuals_bp
 
     app.register_blueprint(board_bp,        url_prefix="/api/board")
     app.register_blueprint(devices_bp,      url_prefix="/api/devices")
@@ -370,6 +377,7 @@ def create_app():
     app.register_blueprint(auth_bp,         url_prefix="/api/auth")
     app.register_blueprint(users_bp,        url_prefix="/api/users")
     app.register_blueprint(setup_config_bp, url_prefix="/api/setup-config")
+    app.register_blueprint(manuals_bp,      url_prefix="/api/manuals")
 
     @app.errorhandler(400)
     def bad_request(e):

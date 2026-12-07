@@ -144,6 +144,12 @@ const api = (() => {
     deleteAttachment:  (aid)        => del(`/api/kb/attachments/${aid}`),
   };
 
+  // ── マニュアルページ ──────────────────────────────────────────────────────
+  const manuals = {
+    get:    (key)       => get(`/api/manuals/${key}`),
+    update: (key, data) => put(`/api/manuals/${key}`, data),
+  };
+
   // ── セットアップ設定値 ────────────────────────────────────────────────────
   const setupConfig = {
     list:   ()         => get("/api/setup-config"),
@@ -169,5 +175,5 @@ const api = (() => {
     remove: (id)       => del(`/api/users/${id}`),
   };
 
-  return { board, devices, inquiries, meetings, smartphones, projects, kanban, auth, users, setupConfig };
+  return { board, devices, inquiries, meetings, smartphones, projects, kanban, auth, users, setupConfig, manuals };
 })();

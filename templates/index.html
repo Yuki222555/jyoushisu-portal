@@ -179,6 +179,13 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .sub-note{font-size:11.5px;color:#d97706;margin-top:2px;line-height:1.5}
 .sub-cond{font-size:11px;color:var(--fm);background:var(--sf2);border:1px solid var(--bd);padding:1px 6px;border-radius:4px;margin-top:3px;display:inline-block}
 /* ── セットアップタブ ── */
+/* Manual edit mode */
+.m-edit-bar{position:sticky;top:0;z-index:50;background:#fef3c7;border-bottom:1.5px solid #fde68a;padding:9px 16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#92400e}
+.m-edit-inp{width:100%;border:1.5px solid var(--ac);border-radius:6px;padding:5px 8px;font:inherit;font-size:13px;color:var(--fg);background:var(--bg);box-sizing:border-box}
+.m-edit-ta{width:100%;border:1.5px solid var(--bd);border-radius:6px;padding:5px 8px;font:inherit;font-size:12.5px;color:var(--fm);background:var(--bg);resize:vertical;min-height:38px;box-sizing:border-box}
+.m-edit-row{background:var(--al);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;position:relative}
+.m-edit-del{position:absolute;top:8px;right:8px;border:1.5px solid var(--re);border-radius:6px;background:none;color:var(--re);cursor:pointer;font-size:12px;padding:2px 7px;line-height:1.4}
+.m-edit-del:hover{background:var(--re);color:#fff}
 .setup-tabs{display:flex;gap:6px;padding:4px 0 0}
 .setup-tab{padding:8px 20px;border-radius:8px 8px 0 0;border:1.5px solid var(--bd);border-bottom:none;background:var(--sf2);font:600 13.5px inherit;color:var(--fm);cursor:pointer;transition:background .12s,color .12s;margin-bottom:-1px;position:relative}
 .setup-tab.active{background:var(--sf);color:var(--fg);border-color:var(--bd)}
@@ -881,10 +888,21 @@ function switchSetupTab(tab){
   cp.style.display=tab==='config'?'':'none';
   if(tab==='config')renderSetupConfigPanel();
 }
-function renderSetup(){
+async function renderSetup(){
+  var d=await mLoad('pcsetup');
+  var sdData=d||SD;
+  var isAdmin=window.currentUser&&window.currentUser.role==='admin';
+  var isEdit=!!_mEdit.pcsetup;
   const p=document.getElementById('psp');
   const pcname=setupKey==='default'?'':setupKey;
-  let html=`
+  var editBar=isEdit?
+    '<div class="m-edit-bar">✏ 編集モード'+
+    '<button class="btn" onclick="sdSave(\'pc\')" style="padding:5px 14px;font-size:13px">保存する</button>'+
+    '<button class="btn2" onclick="_mEdit.pcsetup=false;renderSetup()" style="padding:5px 10px;font-size:13px">キャンセル</button>'+
+    '<span style="font-size:12px;color:#92400e">※ステップ名・補足説明・注意事項を編集できます</span></div>':'';
+  var editBtn=(!isEdit&&isAdmin)?
+    '<button class="btn2" onclick="_mEdit.pcsetup=true;renderSetup()" style="padding:5px 10px;font-size:12px">✏ 編集</button>':'';
+  let html=editBar+`
 <div class="ph">
   <div>
     <div class="ptw">
@@ -894,7 +912,10 @@ function renderSetup(){
     </div>
     <div class="ps">Excel手順書（PC設定マニュアル_初期設定）に基づくインタラクティブチェックリスト</div>
   </div>
-  <button class="btn2" onclick="if(confirm('チェック状態をリセットしますか？')){setupState={};setupSave();renderSetup()}">リセット</button>
+  <div style="display:flex;gap:6px;align-items:center">
+    ${editBtn}
+    <button class="btn2" onclick="if(confirm('チェック状態をリセットしますか？')){setupState={};setupSave();renderSetup()}">リセット</button>
+  </div>
 </div>
 <div class="setup-tabs">
   <button class="setup-tab ${_setupTab==='checklist'?'active':''}" data-tab="checklist" onclick="switchSetupTab('checklist')">📋 チェックリスト</button>
@@ -917,53 +938,92 @@ function renderSetup(){
 </div>`;
 
   let curGroup='';
-  SD.forEach((e,idx)=>{
+  sdData.forEach(function(e,idx){
     if(e[0]==='G'){
-      if(curGroup)html+='</div>'; // close previous group
-      html+=`<div class="sp-grp"><div class="sp-gh"><span class="sp-step">STEP ${e[1]}</span><span class="sp-gtitle">${e[2]}</span></div>`;
+      if(curGroup)html+='</div>';
+      html+='<div class="sp-grp"><div class="sp-gh"><span class="sp-step">STEP '+xe2(e[1])+'</span><span class="sp-gtitle">'+xe2(e[2])+'</span></div>';
       curGroup=e[1];
       return;
     }
-    const[sno,title,allStaff,subs]=e;
-    const tgtLabel=allStaff?'全員':'条件付き';
-    const tgtClass=allStaff?'all':'cond';
-    // count done for this step
-    const done=subs.filter(s=>{const st=setupState[ckId(sno,s[0])]||0;return st===1||st===2}).length;
-    const stepDone=done===subs.length?'<span style="color:var(--gr);font-size:12px">✓</span>':'';
-    html+=`<div class="sp-item">
-      <div class="sp-ih" onclick="toggleStep(${sno})">
-        <span class="sp-ino">工程${sno}</span>
-        <span class="sp-ititle">${title}</span>
-        <span class="sp-tgt ${tgtClass}">${tgtLabel}</span>
-        <span class="sp-mini">${done}/${subs.length} ${stepDone}</span>
-        <span class="sp-tog" id="spt-${sno}">▼</span>
-      </div>
-      <div class="sp-ib" id="spb-${sno}">`;
-    subs.forEach(s=>{
-      const[n,task,det,note,cond]=s;
-      const st=setupState[ckId(sno,n)]||0;
-      const L=['未','済','対象外'],C=['','done','skip'];
-      const condBadge=cond?'<span class="sub-cond">条件付き</span>':'';
-      html+=`<div class="sub-row${cond?' cond':''}">
-        <button class="ck-btn${C[st]?' '+C[st]:''}" id="ck-${ckId(sno,n)}" onclick="cycleCheck(${sno},'${n}')">${L[st]}</button>
-        <span class="sub-num">${n}</span>
-        <div class="sub-body">
-          <div class="sub-task">${task}</div>
-          ${det?`<div class="sub-det">${det.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`:''}
-          ${note?`<div class="sub-note">⚠ ${note}</div>`:''}
-          ${condBadge}
-        </div>
-      </div>`;
+    var sno=e[0],title=e[1],allStaff=e[2],subs=e[3];
+    var tgtLabel=allStaff?'全員':'条件付き',tgtClass=allStaff?'all':'cond';
+    var done=subs.filter(function(s){var st=setupState[ckId(sno,s[0])]||0;return st===1||st===2;}).length;
+    var stepDone=done===subs.length?'<span style="color:var(--gr);font-size:12px">✓</span>':'';
+    html+='<div class="sp-item">'+
+      '<div class="sp-ih" onclick="toggleStep('+sno+')">'+
+      '<span class="sp-ino">工程'+sno+'</span>'+
+      (isEdit?'<input class="m-edit-inp" data-sno="'+sno+'" data-f="title" value="'+xe2(title)+'" onclick="event.stopPropagation()" style="max-width:360px;padding:3px 6px">':
+        '<span class="sp-ititle">'+xe2(title)+'</span>')+
+      '<span class="sp-tgt '+tgtClass+'">'+tgtLabel+'</span>'+
+      '<span class="sp-mini">'+done+'/'+subs.length+' '+stepDone+'</span>'+
+      '<span class="sp-tog" id="spt-'+sno+'">▼</span>'+
+      '</div>'+
+      '<div class="sp-ib" id="spb-'+sno+'">';
+    subs.forEach(function(s){
+      var n=s[0],task=s[1],det=s[2],note=s[3],cond=s[4];
+      var st=setupState[ckId(sno,n)]||0;
+      var L=['未','済','対象外'],C=['','done','skip'];
+      var condBadge=cond?'<span class="sub-cond">条件付き</span>':'';
+      if(isEdit){
+        html+='<div class="sub-row'+(cond?' cond':'')+'" style="align-items:flex-start">'+
+          '<span class="sub-num" style="margin-top:5px">'+n+'</span>'+
+          '<div class="sub-body" style="display:flex;flex-direction:column;gap:4px;flex:1" data-sno="'+sno+'" data-subn="'+n+'">'+
+          '<input class="m-edit-inp sd-task-inp" placeholder="ステップ名" value="'+xe2(task)+'">'+
+          '<textarea class="m-edit-ta sd-det-inp" placeholder="補足説明">'+xe2(det||'')+'</textarea>'+
+          '<input class="m-edit-inp sd-note-inp" placeholder="注意事項" value="'+xe2(note||'')+'" style="font-size:12px">'+
+          condBadge+
+          '</div></div>';
+      }else{
+        html+='<div class="sub-row'+(cond?' cond':'')+'">'+
+          '<button class="ck-btn'+(C[st]?' '+C[st]:'')+'" id="ck-'+ckId(sno,n)+'" onclick="cycleCheck('+sno+',\''+n+'\')">'+L[st]+'</button>'+
+          '<span class="sub-num">'+n+'</span>'+
+          '<div class="sub-body">'+
+          '<div class="sub-task">'+xe2(task)+'</div>'+
+          (det?'<div class="sub-det">'+xe2(det)+'</div>':'')+
+          (note?'<div class="sub-note">⚠ '+xe2(note)+'</div>':'')+
+          condBadge+
+          '</div></div>';
+      }
     });
     html+='</div></div>';
   });
-  if(curGroup)html+='</div>'; // close last group
-  html+='</div>'; // close setup-checklist-panel
-  html+=`<div class="setup-panel" id="setup-config-panel" style="display:${_setupTab==='config'?'':'none'}"><div style="padding:40px;text-align:center;color:var(--fm)">読み込み中…</div></div>`;
+  if(curGroup)html+='</div>';
+  html+='</div>';
+  html+='<div class="setup-panel" id="setup-config-panel" style="display:'+(_setupTab==='config'?'':'none')+'"><div style="padding:40px;text-align:center;color:var(--fm)">読み込み中…</div></div>';
   p.innerHTML=html;
   renderFavBtns();
-  updateProgress();
+  if(!isEdit){updateProgress();}
   if(_setupTab==='config')renderSetupConfigPanel();
+}
+async function sdSave(type){
+  var orig=JSON.parse(JSON.stringify(type==='pc'?(_mCache.pcsetup||SD):(_mCache.phonesetup||SDP)));
+  // Update step titles
+  document.querySelectorAll('[data-sno][data-f="title"]').forEach(function(inp){
+    var sno=type==='pc'?parseInt(inp.dataset.sno):inp.dataset.sno;
+    var step=orig.find(function(e){return e[0]!=='G'&&e[0]===sno;});
+    if(step)step[1]=inp.value;
+  });
+  // Update sub-step fields
+  document.querySelectorAll('[data-subn]').forEach(function(body){
+    var sno=type==='pc'?parseInt(body.dataset.sno):body.dataset.sno;
+    var subn=parseInt(body.dataset.subn);
+    var step=orig.find(function(e){return e[0]!=='G'&&e[0]===sno;});
+    if(!step)return;
+    var sub=step[3].find(function(s){return s[0]===subn;});
+    if(!sub)return;
+    var ti=body.querySelector('.sd-task-inp');
+    var di=body.querySelector('.sd-det-inp');
+    var ni=body.querySelector('.sd-note-inp');
+    if(ti)sub[1]=ti.value;
+    if(di)sub[2]=di.value;
+    if(ni)sub[3]=ni.value;
+  });
+  try{
+    var key=type==='pc'?'pcsetup':'phonesetup';
+    await mSave(key,orig);
+    _mEdit[key]=false;
+    if(type==='pc')renderSetup();else renderPhoneSetup();
+  }catch(e){alert('保存に失敗しました：'+e.message);}
 }
 function onPCKeyChange(v){
   setupLoad(v.trim()||'default');
@@ -988,6 +1048,17 @@ function onPCKeyChange(v){
 }
 
 /* ===== SETUP CONFIG PANEL ===== */
+var _mCache={};  // {pageKey: data|null}
+var _mEdit={};   // {pageKey: boolean}
+async function mLoad(key){
+  if(key in _mCache)return _mCache[key];
+  try{_mCache[key]=await api.manuals.get(key);}catch(e){_mCache[key]=null;}
+  return _mCache[key];
+}
+async function mSave(key,data){
+  await api.manuals.update(key,data);
+  _mCache[key]=data;
+}
 var _scEditId=null,_scItems=[];
 async function renderSetupConfigPanel(){
   const panel=document.getElementById('setup-config-panel');
@@ -2512,21 +2583,77 @@ var TF_STEPS=[
 ['アプリをインストールする','テスト対象アプリの「インストール」ボタンをタップします。インストール完了後、ホーム画面からアプリを起動できます。'],
 ['アプリを起動して利用開始','インストールしたアプリを起動して操作・検証してください。不具合・改善点は開発者までご連絡ください。'],
 ];
-function renderTestFlight(){
-  document.getElementById('tfp').innerHTML=
-    '<div class="ph"><div><div class="ptw"><button class="btn2" onclick="go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
-    '<div class="pt" style="margin-left:8px">TestFlight テストアプリのインストール手順</div></div>'+
-    '<div class="ps" style="margin-top:4px">開発中のアプリをiPhone・iPadでインストール・テストする手順</div></div></div>'+
-    '<div class="sc"><div class="sh2"><div class="sti">📱 インストール手順（6ステップ）</div><span class="vt">v1.0</span></div>'+
-    TF_STEPS.map(function(s,i){return(
+async function renderTestFlight(){
+  var d=await mLoad('testflight');
+  var steps=d||TF_STEPS;
+  var isAdmin=window.currentUser&&window.currentUser.role==='admin';
+  var isEdit=!!_mEdit.testflight;
+  var editBar=isEdit?
+    '<div class="m-edit-bar">✏ 編集モード'+
+    '<button class="btn" onclick="tfSave()" style="padding:5px 14px;font-size:13px">保存する</button>'+
+    '<button class="btn2" onclick="_mEdit.testflight=false;renderTestFlight()" style="padding:5px 10px;font-size:13px">キャンセル</button></div>':'';
+  var editBtn=(!isEdit&&isAdmin)?
+    '<button class="btn2" onclick="_mEdit.testflight=true;renderTestFlight()" style="padding:5px 10px;font-size:12px">✏ 編集</button>':'';
+  var stepsHtml;
+  if(isEdit){
+    stepsHtml='<div id="tf-edit-list">'+
+      steps.map(function(s,i){return(
+        '<div class="tf-edit-row" style="display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid var(--bd);align-items:flex-start">'+
+        '<div style="width:28px;height:28px;border-radius:50%;background:var(--bd);color:var(--fm);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;margin-top:3px">'+(i+1)+'</div>'+
+        '<div style="flex:1;display:flex;flex-direction:column;gap:5px">'+
+        '<input class="m-edit-inp" placeholder="ステップ名" value="'+xe2(s[0])+'">'+
+        '<textarea class="m-edit-ta" placeholder="詳細説明">'+xe2(s[1])+'</textarea>'+
+        '</div>'+
+        '<button class="m-edit-del" onclick="this.closest(\'.tf-edit-row\').remove()">削除</button>'+
+        '</div>'
+      );}).join('')+
+      '</div>'+
+      '<div style="padding:12px 18px">'+
+      '<button class="btn2" onclick="tfAddStep()" style="font-size:13px">＋ ステップを追加</button>'+
+      '</div>';
+  }else{
+    stepsHtml=steps.map(function(s,i){return(
       '<div style="display:flex;gap:16px;padding:16px 20px;border-bottom:1px solid var(--bd)">'+
       '<div style="width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;margin-top:1px">'+(i+1)+'</div>'+
-      '<div><div style="font-size:13.5px;font-weight:700;margin-bottom:4px">'+s[0]+'</div>'+
-      '<div style="font-size:13px;color:var(--fm);line-height:1.6">'+s[1]+'</div></div></div>'
-    );}).join('')+
-    '<div style="padding:16px 20px;background:var(--yl);border-top:1px solid #fde68a;font-size:12.5px;color:#92400e">'+
-    '⚠ 招待メールを受け取っただけではアプリは自動インストールされません。TestFlightから「インストール」をタップしてください。新バージョンが公開されたらTestFlightからアップデートしてください。'+
-    '</div></div>';
+      '<div><div style="font-size:13.5px;font-weight:700;margin-bottom:4px">'+xe2(s[0])+'</div>'+
+      '<div style="font-size:13px;color:var(--fm);line-height:1.6">'+xe2(s[1])+'</div></div></div>'
+    );}).join('');
+  }
+  document.getElementById('tfp').innerHTML=
+    editBar+
+    '<div class="ph"><div><div class="ptw"><button class="btn2" onclick="go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
+    '<div class="pt" style="margin-left:8px">TestFlight テストアプリのインストール手順</div></div>'+
+    '<div class="ps" style="margin-top:4px">開発中のアプリをiPhone・iPadでインストール・テストする手順</div></div>'+editBtn+'</div>'+
+    '<div class="sc"><div class="sh2"><div class="sti">📱 インストール手順（'+steps.length+'ステップ）</div></div>'+
+    stepsHtml+
+    (isEdit?'':
+      '<div style="padding:16px 20px;background:var(--yl);border-top:1px solid #fde68a;font-size:12.5px;color:#92400e">'+
+      '⚠ 招待メールを受け取っただけではアプリは自動インストールされません。TestFlightから「インストール」をタップしてください。新バージョンが公開されたらTestFlightからアップデートしてください。'+
+      '</div>')+
+    '</div>';
+}
+function tfAddStep(){
+  var list=document.getElementById('tf-edit-list');
+  var i=list.querySelectorAll('.tf-edit-row').length+1;
+  var div=document.createElement('div');
+  div.className='tf-edit-row';
+  div.style.cssText='display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid var(--bd);align-items:flex-start';
+  div.innerHTML='<div style="width:28px;height:28px;border-radius:50%;background:var(--bd);color:var(--fm);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;margin-top:3px">'+i+'</div>'+
+    '<div style="flex:1;display:flex;flex-direction:column;gap:5px"><input class="m-edit-inp" placeholder="ステップ名" value=""><textarea class="m-edit-ta" placeholder="詳細説明"></textarea></div>'+
+    '<button class="m-edit-del" onclick="this.closest(\'.tf-edit-row\').remove()">削除</button>';
+  list.appendChild(div);
+}
+async function tfSave(){
+  var rows=document.querySelectorAll('#tf-edit-list .tf-edit-row');
+  var steps=Array.from(rows).map(function(row){
+    var el=row.querySelectorAll('input,textarea');
+    return[el[0].value.trim(),el[1].value.trim()];
+  }).filter(function(s){return s[0];});
+  try{
+    await mSave('testflight',steps);
+    _mEdit.testflight=false;
+    renderTestFlight();
+  }catch(e){alert('保存に失敗しました：'+e.message);}
 }
 
 /* ===== PHONE SETUP ===== */
@@ -2560,9 +2687,10 @@ var SDP=[
 ['G','C','仕上げ'],
 ['C1','保護シート（ガラスフィルム）を貼る',1,[[1,'保護シートを貼る','','必ず一番最後に行う']]],
 ];
+function sdpGetData(){return _mCache.phonesetup||SDP;}
 function getPhoneProgress(){
   var total=0,done=0;
-  SDP.forEach(function(e){if(e[0]==='G')return;e[3].forEach(function(s){total++;var st=phoneState[pkId(e[0],s[0])]||0;if(st===1||st===2)done++;});});
+  sdpGetData().forEach(function(e){if(e[0]==='G')return;e[3].forEach(function(s){total++;var st=phoneState[pkId(e[0],s[0])]||0;if(st===1||st===2)done++;});});
   return{total:total,done:done};
 }
 function updatePhoneProgress(){
@@ -2580,20 +2708,33 @@ function cyclePhone(sno,n){
   if(btn){btn.textContent=L[phoneState[id]];btn.className='ck-btn'+(C[phoneState[id]]?' '+C[phoneState[id]]:'');}
   updatePhoneProgress();
 }
-function renderPhoneSetup(){
+async function renderPhoneSetup(){
+  var d=await mLoad('phonesetup');
+  var sdpData=d||SDP;
+  var isAdmin=window.currentUser&&window.currentUser.role==='admin';
+  var isEdit=!!_mEdit.phonesetup;
   phoneLoad(document.getElementById('ph-pckey')&&document.getElementById('ph-pckey').value||phoneKey);
   var C=['','done','skip'],L=['未','済','対象外'];
   var groups=[],curGroup=null;
-  SDP.forEach(function(e){
+  sdpData.forEach(function(e){
     if(e[0]==='G'){curGroup={letter:e[1],title:e[2],steps:[]};groups.push(curGroup);}
     else if(curGroup){curGroup.steps.push(e);}
   });
   var prog=getPhoneProgress(),pct=prog.total?Math.round(prog.done/prog.total*100):0;
-  var html='<div class="ph"><div><div class="ptw">'+
+  var editBar=isEdit?
+    '<div class="m-edit-bar">✏ 編集モード'+
+    '<button class="btn" onclick="sdSave(\'phone\')" style="padding:5px 14px;font-size:13px">保存する</button>'+
+    '<button class="btn2" onclick="_mEdit.phonesetup=false;renderPhoneSetup()" style="padding:5px 10px;font-size:13px">キャンセル</button></div>':'';
+  var editBtn=(!isEdit&&isAdmin)?
+    '<button class="btn2" onclick="_mEdit.phonesetup=true;renderPhoneSetup()" style="padding:5px 10px;font-size:12px">✏ 編集</button>':'';
+  var html=editBar+
+    '<div class="ph"><div><div class="ptw">'+
     '<button class="btn2" onclick="go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
     '<div class="pt" style="margin-left:8px">スマホ（iPhone）新規セットアップ手順</div></div>'+
     '<div class="ps" style="margin-top:4px">会社用iPhoneの初期設定チェックリスト</div></div>'+
-    '<button class="btn2" onclick="if(confirm(\'チェック状態をリセットしますか？\')){phoneState={};phoneSave();renderPhoneSetup()}">リセット</button></div>'+
+    '<div style="display:flex;gap:6px;align-items:center">'+editBtn+
+    '<button class="btn2" onclick="if(confirm(\'チェック状態をリセットしますか？\')){phoneState={};phoneSave();renderPhoneSetup()}">リセット</button>'+
+    '</div></div>'+
     '<div class="sp-info"><div class="sp-field"><div class="sp-label">端末管理番号（任意）</div>'+
     '<input class="sp-input" id="ph-pckey" placeholder="SM-001" value="'+(phoneKey==='default'?'':phoneKey)+'" onchange="phoneLoad(this.value.trim()||\'default\');renderPhoneSetup()"></div>'+
     '<div style="font-size:12px;color:#92400e">端末ごとに進捗が保存されます</div></div>'+
@@ -2601,28 +2742,40 @@ function renderPhoneSetup(){
     '<span id="php-ptext" style="font-size:13px;color:var(--fm)">'+prog.done+' / '+prog.total+' 完了 ('+pct+'%)</span></div>'+
     '<div class="sp-pbar"><div class="sp-pfill" id="php-pfill" style="width:'+pct+'%"></div></div></div>';
   groups.forEach(function(g){
-    html+='<div class="sp-grp"><div class="sp-gh"><span class="sp-step">STEP '+g.letter+'</span><span class="sp-gtitle">'+g.title+'</span></div>';
+    html+='<div class="sp-grp"><div class="sp-gh"><span class="sp-step">STEP '+xe2(g.letter)+'</span><span class="sp-gtitle">'+xe2(g.title)+'</span></div>';
     g.steps.forEach(function(e){
       var sno=e[0],title=e[1],allStaff=e[2],subs=e[3];
       var sdone=subs.filter(function(s){var st=phoneState[pkId(sno,s[0])]||0;return st===1||st===2;}).length;
-      html+='<div class="sp-item"><div class="sp-ih" onclick="document.getElementById(\'phb-'+sno+'\').classList.toggle(\'hidden\')">'+
-        '<span class="sp-ino">'+sno+'</span>'+
-        '<span class="sp-ititle">'+title+'</span>'+
+      html+='<div class="sp-item"><div class="sp-ih" onclick="document.getElementById(\'phb-'+xe2(sno)+'\').classList.toggle(\'hidden\')">'+
+        '<span class="sp-ino">'+xe2(sno)+'</span>'+
+        (isEdit?'<input class="m-edit-inp" data-sno="'+xe2(sno)+'" data-f="title" value="'+xe2(title)+'" onclick="event.stopPropagation()" style="max-width:360px;padding:3px 6px">':
+          '<span class="sp-ititle">'+xe2(title)+'</span>')+
         '<span class="sp-tgt '+(allStaff?'all':'cond')+'">'+(allStaff?'全員':'条件付き')+'</span>'+
         '<span class="sp-mini">'+sdone+'/'+subs.length+(sdone===subs.length?' ✓':'')+'</span>'+
         '<span class="sp-tog">▼</span></div>'+
-        '<div class="sp-ib hidden" id="phb-'+sno+'">';
+        '<div class="sp-ib hidden" id="phb-'+xe2(sno)+'">';
       subs.forEach(function(s){
         var st=phoneState[pkId(sno,s[0])]||0;
         var isCond=s[4]===1;
-        html+='<div class="sub-row'+(isCond?' cond':'')+'">'+
-          '<button class="ck-btn'+(C[st]?' '+C[st]:'')+'" id="phck-'+pkId(sno,s[0])+'" onclick="cyclePhone(\''+sno+'\',\''+s[0]+'\')">'+L[st]+'</button>'+
-          '<span class="sub-num">'+s[0]+'</span>'+
-          '<div class="sub-body"><div class="sub-task">'+s[1]+'</div>'+
-          (s[2]?'<div class="sub-det">'+s[2]+'</div>':'')+
-          (s[3]?'<div class="sub-note">⚠ '+s[3]+'</div>':'')+
-          (isCond?'<span class="sub-cond">条件付き</span>':'')+
-          '</div></div>';
+        if(isEdit){
+          html+='<div class="sub-row'+(isCond?' cond':'')+'" style="align-items:flex-start">'+
+            '<span class="sub-num" style="margin-top:5px">'+s[0]+'</span>'+
+            '<div class="sub-body" style="display:flex;flex-direction:column;gap:4px;flex:1" data-sno="'+xe2(sno)+'" data-subn="'+s[0]+'">'+
+            '<input class="m-edit-inp sd-task-inp" placeholder="ステップ名" value="'+xe2(s[1]||'')+'">'+
+            '<textarea class="m-edit-ta sd-det-inp" placeholder="補足説明">'+xe2(s[2]||'')+'</textarea>'+
+            '<input class="m-edit-inp sd-note-inp" placeholder="注意事項" value="'+xe2(s[3]||'')+'" style="font-size:12px">'+
+            (isCond?'<span class="sub-cond">条件付き</span>':'')+
+            '</div></div>';
+        }else{
+          html+='<div class="sub-row'+(isCond?' cond':'')+'">'+
+            '<button class="ck-btn'+(C[st]?' '+C[st]:'')+'" id="phck-'+pkId(sno,s[0])+'" onclick="cyclePhone(\''+xe2(sno)+'\',\''+s[0]+'\')">'+L[st]+'</button>'+
+            '<span class="sub-num">'+s[0]+'</span>'+
+            '<div class="sub-body"><div class="sub-task">'+xe2(s[1])+'</div>'+
+            (s[2]?'<div class="sub-det">'+xe2(s[2])+'</div>':'')+
+            (s[3]?'<div class="sub-note">⚠ '+xe2(s[3])+'</div>':'')+
+            (isCond?'<span class="sub-cond">条件付き</span>':'')+
+            '</div></div>';
+        }
       });
       html+='</div></div>';
     });
@@ -2675,34 +2828,99 @@ var OM={
 ]},
 };
 function omSave(){try{localStorage.setItem('it-ops',JSON.stringify({type:omType,state:omState}))}catch(e){}}
-function omLoad(){try{var s=localStorage.getItem('it-ops');if(s){var d=JSON.parse(s);omType=d.type&&OM[d.type]?d.type:omType;omState=d.state||{}}}catch(e){}}
-function renderOpsManual(){
+function omLoad(){try{var s=localStorage.getItem('it-ops');if(s){var d=JSON.parse(s);omType=d.type&&omGetData()[d.type]?d.type:omType;omState=d.state||{}}}catch(e){}}
+function omGetData(){return _mCache.opsmanual||OM;}
+async function renderOpsManual(){
+  await mLoad('opsmanual');
   omLoad();
+  var omData=omGetData();
+  var isAdmin=window.currentUser&&window.currentUser.role==='admin';
+  var isEdit=!!_mEdit.opsmanual;
   var L=['未','済','対象外'],C=['','done','skip'];
-  var typeKeys=Object.keys(OM);
-  var items=OM[omType].items,icon=OM[omType].icon;
+  var typeKeys=Object.keys(omData);
+  if(!omData[omType])omType=typeKeys[0]||'入社時';
+  var items=omData[omType].items||[],icon=omData[omType].icon||'📋';
+  var editBar=isEdit?
+    '<div class="m-edit-bar">✏ 編集モード（'+xe2(omType)+'）'+
+    '<button class="btn" onclick="omEditSave()" style="padding:5px 14px;font-size:13px">保存する</button>'+
+    '<button class="btn2" onclick="_mEdit.opsmanual=false;renderOpsManual()" style="padding:5px 10px;font-size:13px">キャンセル</button></div>':'';
+  var editBtn=(!isEdit&&isAdmin)?
+    '<button class="btn2" onclick="_mEdit.opsmanual=true;renderOpsManual()" style="padding:5px 10px;font-size:12px">✏ 編集</button>':'';
   var tabHtml=typeKeys.map(function(t){
     var active=t===omType;
-    return '<button onclick="omType=\''+t+'\';omSave();renderOpsManual()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:7px;border:1.5px solid '+(active?'var(--ac)':'var(--bd)')+';background:'+(active?'var(--ac)':'var(--sf)')+';color:'+(active?'#fff':'var(--fg)')+';font:600 13px sans-serif;cursor:pointer;transition:all .15s">'+OM[t].icon+' '+t+'</button>';
+    return '<button onclick="omType=\''+xe2(t)+'\';omSave();renderOpsManual()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:7px;border:1.5px solid '+(active?'var(--ac)':'var(--bd)')+';background:'+(active?'var(--ac)':'var(--sf)')+';color:'+(active?'#fff':'var(--fg)')+';font:600 13px sans-serif;cursor:pointer;transition:all .15s">'+xe2(omData[t].icon)+' '+xe2(t)+'</button>';
   }).join('');
-  var listHtml=items.map(function(item,i){
-    var key=omType+'_'+i,st=omState[key]||0;
-    var isCond=item[2]===1;
-    return '<div class="sr">'+
-      '<button class="ck-btn'+(C[st]?' '+C[st]:'')+'" onclick="omState[\''+omType+'_'+i+'\']=((omState[\''+omType+'_'+i+'\']||0)+1)%3;omSave();renderOpsManual()">'+L[st]+'</button>'+
-      '<div class="sc2">'+item[0]+
-      (item[1]?'<div style="font-size:11.5px;color:var(--fm)">'+item[1]+'</div>':'')+
-      '</div>'+(isCond?'<span class="badge gy" style="font-size:10.5px">条件付き</span>':'')+
+  var listHtml;
+  if(isEdit){
+    listHtml='<div id="om-edit-list" style="display:flex;flex-direction:column;gap:6px;padding:10px 18px">'+
+      items.map(function(item,i){return(
+        '<div class="m-edit-row">'+
+        '<button class="m-edit-del" onclick="this.closest(\'.m-edit-row\').remove()">削除</button>'+
+        '<input class="m-edit-inp" placeholder="作業内容" value="'+xe2(item[0]||'')+'">'+
+        '<input class="m-edit-ta" placeholder="備考（任意）" value="'+xe2(item[1]||'')+'" style="font-size:12.5px;padding:4px 8px;border-color:var(--bd)">'+
+        '<label style="display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--fm)"><input type="checkbox"'+(item[2]===1?' checked':'')+' style="width:14px;height:14px"> 条件付き</label>'+
+        '</div>'
+      );}).join('')+
+      '</div>'+
+      '<div style="padding:10px 18px">'+
+      '<button class="btn2" onclick="omAddItem()" style="font-size:13px">＋ 項目を追加</button>'+
       '</div>';
-  }).join('');
+  }else{
+    listHtml=items.map(function(item,i){
+      var key=omType+'_'+i,st=omState[key]||0;
+      var isCond=item[2]===1;
+      return '<div class="sr">'+
+        '<button class="ck-btn'+(C[st]?' '+C[st]:'')+'" onclick="omState[\''+omType+'_'+i+'\']=((omState[\''+omType+'_'+i+'\']||0)+1)%3;omSave();renderOpsManual()">'+L[st]+'</button>'+
+        '<div class="sc2">'+xe2(item[0])+
+        (item[1]?'<div style="font-size:11.5px;color:var(--fm)">'+xe2(item[1])+'</div>':'')+
+        '</div>'+(isCond?'<span class="badge gy" style="font-size:10.5px">条件付き</span>':'')+
+        '</div>';
+    }).join('');
+  }
   document.getElementById('omp').innerHTML=
+    editBar+
     '<div class="ph"><div><div class="ptw"><button class="btn2" onclick="go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
     '<div class="pt" style="margin-left:8px">情報システム課 作業別マニュアル</div></div>'+
     '<div class="ps" style="margin-top:4px">入社・異動・退職など、作業種別ごとのチェックリスト</div></div>'+
-    '<button class="btn2" onclick="Object.keys(omState).forEach(function(k){if(k.indexOf(omType+\'_\')===0)delete omState[k]});omSave();renderOpsManual()" style="font-size:12px;padding:5px 10px">リセット</button></div>'+
+    (isEdit?'':
+      '<button class="btn2" onclick="Object.keys(omState).forEach(function(k){if(k.indexOf(omType+\'_\')===0)delete omState[k]});omSave();renderOpsManual()" style="font-size:12px;padding:5px 10px">リセット</button>')+
+    editBtn+'</div>'+
     '<div class="sc" style="padding:14px 18px"><div style="display:flex;gap:8px;flex-wrap:wrap">'+tabHtml+'</div></div>'+
-    '<div class="sc"><div class="sh2"><div class="sti">'+icon+' '+omType+'の作業チェックリスト</div></div>'+
+    '<div class="sc"><div class="sh2"><div class="sti">'+xe2(icon)+' '+xe2(omType)+'の作業チェックリスト</div></div>'+
     listHtml+'</div>';
+}
+function omAddItem(){
+  var list=document.getElementById('om-edit-list');
+  var div=document.createElement('div');
+  div.className='m-edit-row';
+  div.innerHTML=
+    '<button class="m-edit-del" onclick="this.closest(\'.m-edit-row\').remove()">削除</button>'+
+    '<input class="m-edit-inp" placeholder="作業内容" value="">'+
+    '<input class="m-edit-ta" placeholder="備考（任意）" value="" style="font-size:12.5px;padding:4px 8px;border-color:var(--bd)">'+
+    '<label style="display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--fm)"><input type="checkbox" style="width:14px;height:14px"> 条件付き</label>';
+  list.appendChild(div);
+}
+async function omEditSave(){
+  var omData=JSON.parse(JSON.stringify(omGetData()));
+  var rows=document.querySelectorAll('#om-edit-list .m-edit-row');
+  var newItems=Array.from(rows).map(function(row){
+    var inputs=row.querySelectorAll('input[type=text],input.m-edit-inp,input.m-edit-ta,input:not([type=checkbox])');
+    var chk=row.querySelector('input[type=checkbox]');
+    var text=(inputs[0]||{}).value||'';
+    var note=(inputs[1]||{}).value||'';
+    var cond=chk&&chk.checked?1:0;
+    if(!text)return null;
+    var item=[text];
+    if(note||cond){item.push(note);}
+    if(cond){item.push(cond);}
+    return item;
+  }).filter(Boolean);
+  omData[omType].items=newItems;
+  try{
+    await mSave('opsmanual',omData);
+    _mEdit.opsmanual=false;
+    renderOpsManual();
+  }catch(e){alert('保存に失敗しました：'+e.message);}
 }
 
 function renderQuickLinks(){
