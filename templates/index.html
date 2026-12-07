@@ -1168,22 +1168,28 @@ async function boardExportCSV(year,month){
   var daysInMonth=new Date(year,month,0).getDate();
   var wb=XLSX.utils.book_new();
   boardPersons.forEach(function(person){
-    var activeTasks=boardTaskData.filter(function(t){return t.person===person&&t.status!=='完了';});
-    var taskLines=activeTasks.map(function(t){
-      return t.name+' ('+t.status+'・'+(t.percent||0)+'%)'+(t.dueDate?'　期限:'+t.dueDate:'');
-    });
-    var sd=[['タスク・予定管理表　担当：'+person,'','']];
-    sd.push(['日付','予定・想定時間','進行中のタスク']);
+    var sd=[['スケジュール管理　担当：'+person,'','','','','']];
+    sd.push(['日付','タスク名','予定時間(h)','実績時間(h)','カテゴリ','完了']);
     for(var d=1;d<=daysInMonth;d++){
-      var dateStr=ymStr+'-'+String(d).padStart(2,'0');
+      // boardPlanData keys use slashes: "YYYY/MM/DD"
+      var dateStr=year+'/'+String(month).padStart(2,'0')+'/'+String(d).padStart(2,'0');
       var dk=person+'||'+dateStr;
       var items=boardPlanData[dk]||[];
-      var sched=items.map(function(i){return i.task+'：'+i.hours+'時間'+(i.done?'（完）':'');}).join('\n');
-      sd.push([d+'日',sched,d===1?taskLines.join('\n'):'']);
+      items.forEach(function(item){
+        sd.push([
+          dateStr,
+          item.task||'',
+          item.hours!=null?item.hours:'',
+          item.actualHours!=null?item.actualHours:'',
+          item.category||'',
+          item.done?'完了':''
+        ]);
+      });
     }
+    if(sd.length<=2){sd.push(['データなし','','','','','']);}
     var ws=XLSX.utils.aoa_to_sheet(sd);
-    ws['!cols']=[{wch:8},{wch:55},{wch:45}];
-    ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:2}}];
+    ws['!cols']=[{wch:14},{wch:40},{wch:12},{wch:12},{wch:18},{wch:8}];
+    ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:5}}];
     XLSX.utils.book_append_sheet(wb,ws,person);
   });
   var wbout=XLSX.write(wb,{bookType:'xlsx',type:'array'});
@@ -1297,7 +1303,7 @@ function boardRender(){
   }).join('');
   var gearBtn='<button onclick="boardManagePersons=!boardManagePersons;boardManageCats=false;boardEditPersonIdx=-1;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManagePersons?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="担当者管理">⚙</button>'+
     '<button onclick="boardManageCats=!boardManageCats;boardManagePersons=false;boardEditCatId=null;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManageCats?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="カテゴリ管理">🏷</button>'+
-    '<button onclick="boardExportOpen=!boardExportOpen;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardExportOpen?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="CSV出力">📥</button>';
+    '<button onclick="boardExportOpen=!boardExportOpen;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardExportOpen?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="Excel出力">📥</button>';
   var managePanel='';
   if(boardManagePersons){
     var pRows=boardPersons.map(function(p,i){
@@ -1362,7 +1368,7 @@ function boardRender(){
     var now=new Date();var ey=now.getFullYear(),em=now.getMonth()+1;
     var ymOpts='';for(var yy=ey;yy>=ey-1;yy--){for(var mm=12;mm>=1;mm--){if(yy===ey&&mm>em)continue;var ys=yy+'-'+String(mm).padStart(2,'0');ymOpts+='<option value="'+ys+'"'+(yy===ey&&mm===em?' selected':'')+'>'+yy+'年'+mm+'月</option>';}}
     exportPanel='<div style="margin:0 18px 12px;padding:12px 14px;background:var(--al);border-radius:8px">'+
-      '<div style="font-size:12px;font-weight:700;color:var(--fm);margin-bottom:10px">📥 CSV出力</div>'+
+      '<div style="font-size:12px;font-weight:700;color:var(--fm);margin-bottom:10px">📥 Excel出力</div>'+
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
       '<select id="bex-ym" class="fi2" style="font-size:13px;padding:5px 8px">'+ymOpts+'</select>'+
       '<button onclick="var v=document.getElementById(\'bex-ym\').value;boardExportCSV(v.split(\'-\')[0],parseInt(v.split(\'-\')[1]))" class="btn" style="font-size:12px;padding:5px 14px">ダウンロード</button>'+
