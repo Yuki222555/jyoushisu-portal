@@ -212,7 +212,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .kb-card-cover{height:36px;background:#ccc}
 .kb-card-body{padding:11px 13px 11px}
 .kb-card-label{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:600;margin-bottom:5px}
-.kb-card-title{font-size:13px;font-weight:600;color:var(--fg);line-height:1.4;margin-bottom:6px}
+.kb-card-title{font-size:13px;font-weight:600;color:var(--fg);line-height:1.4;margin-bottom:6px;word-break:break-word;overflow-wrap:anywhere}
 .kb-card-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .kb-card-assignee{width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .kb-card-due{font-size:11px;color:var(--fm)}
@@ -290,6 +290,8 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .kb-col-drag{color:var(--fl);cursor:grab;padding:0 3px;font-size:14px;opacity:.5;user-select:none;line-height:1;flex-shrink:0}
 .kb-col-drag:hover{opacity:1;color:var(--fm)}
 .kb-col-drag:active{cursor:grabbing}
+.kb-col-sort{font-size:11px;color:var(--fm);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px 5px;cursor:pointer;outline:none;font-family:inherit}
+.kb-col-sort:hover{border-color:var(--ac);color:var(--ac)}
 .kb-col.col-drag-over{outline:2px solid var(--ac);outline-offset:-2px}
 /* cover color picker */
 .kb-cover-ed{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);padding:14px;z-index:1100;width:180px}
@@ -2580,6 +2582,7 @@ var kbCols=[], kbTasks=[], kbLabels=[], kbDragId=null, kbDragSrc=null, kbCtxTask
 var kbLabelColors=['#61bd4f','#f2d600','#ff9f1a','#eb5a46','#c377e0','#0cb750','#e6c60d','#e09f00','#de350b','#9f8fef','#00703c','#a39200','#bf5f02','#ae1f04','#5e4db2','#0079bf','#00c2e0','#51e898','#ff78cb','#344563','#1878c8','#2a5aaa','#1a9444','#c97010','#b83030','#6b7280','#9ca3af','#374151'];
 var kbCoverColors=['#dbeafe','#dcfce7','#fef9c3','#fee2e2','#ede9fe','#f3f4f6','#fed7aa','#fbcfe8'];
 var kbFilterLabelId=null;
+var kbColSortState={};  // colId -> 'default'|'title'|'assignee'|'dueDate'
 var kbColColors=['#6b7280','#1878c8','#1a9444','#c97010','#b83030','#9a7200','#2a5aaa','#7c3aed'];
 
 function xe2(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -2617,7 +2620,16 @@ function kbRenderLayout(){
 }
 
 function kbInboxTasks(){return kbTasks.filter(function(t){return !t.columnId&&!t.archived&&(!kbFilterLabelId||(t.labels||[]).some(function(l){return l.id===kbFilterLabelId;}));});}
-function kbColTasks(cid){return kbTasks.filter(function(t){return t.columnId===cid&&!t.archived&&(!kbFilterLabelId||(t.labels||[]).some(function(l){return l.id===kbFilterLabelId;}));}).sort(function(a,b){return a.sortOrder-b.sortOrder;});}
+function kbColTasks(cid){
+  var tasks=kbTasks.filter(function(t){return t.columnId===cid&&!t.archived&&(!kbFilterLabelId||(t.labels||[]).some(function(l){return l.id===kbFilterLabelId;}));});
+  var s=kbColSortState[cid]||'default';
+  if(s==='title')tasks.sort(function(a,b){return (a.title||'').localeCompare(b.title||'','ja');});
+  else if(s==='assignee')tasks.sort(function(a,b){return (a.assignee||'').localeCompare(b.assignee||'','ja');});
+  else if(s==='dueDate')tasks.sort(function(a,b){var da=a.dueDate||'9999-99-99',db=b.dueDate||'9999-99-99';return da<db?-1:da>db?1:0;});
+  else tasks.sort(function(a,b){return a.sortOrder-b.sortOrder;});
+  return tasks;
+}
+function kbSetColSort(colId,val){kbColSortState[colId]=val;kbRenderBoard();}
 
 function kbRenderInbox(){
   var el=document.getElementById('kb-inbox');
@@ -2662,6 +2674,12 @@ function kbColHtml(col){
       '<div class="kb-col-dot" style="background:'+xe2(col.color)+'" onclick="kbColColorPicker(event,'+col.id+')" title="色を変更"></div>'+
       '<div class="kb-col-name" id="kb-col-name-'+col.id+'" ondblclick="kbEditColName('+col.id+')" title="ダブルクリックで編集">'+xe2(col.name)+'</div>'+
       '<span style="font-size:11px;color:var(--fm);background:var(--al);border-radius:10px;padding:1px 8px;font-weight:600;margin-right:2px">'+tasks.length+'</span>'+
+      '<select class="kb-col-sort" title="並び替え" onchange="kbSetColSort('+col.id+',this.value)" onclick="event.stopPropagation()">'+
+        '<option value="default"'+((!kbColSortState[col.id]||kbColSortState[col.id]==='default')?' selected':'')+'">並替</option>'+
+        '<option value="title"'+(kbColSortState[col.id]==='title'?' selected':'')+'">名前</option>'+
+        '<option value="assignee"'+(kbColSortState[col.id]==='assignee'?' selected':'')+'">担当</option>'+
+        '<option value="dueDate"'+(kbColSortState[col.id]==='dueDate'?' selected':'')+'">期限</option>'+
+      '</select>'+
       '<button class="kb-col-del-btn" onclick="kbDelColumn('+col.id+')" title="削除">✕</button>'+
     '</div>'+
     '<div class="kb-col-cards" id="kb-cards-'+col.id+'"'+
