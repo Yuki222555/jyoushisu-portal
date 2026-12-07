@@ -1124,6 +1124,8 @@ function schSaveForm(editId){
 /* ===== BOARD ===== */
 var PLAN_CATS=['サポート','システム変更','セットアップ','障害対応','ネットワーク管理','セキュリティ対応','ベンダー対応','社内教育','その他'];
 var PLAN_CAT_COLORS={'サポート':'#1878c8','システム変更':'#c97010','セットアップ':'#1a9444','障害対応':'#c43030','ネットワーク管理':'#0e7a9e','セキュリティ対応':'#7a3ea8','ベンダー対応':'#1a7a7a','社内教育':'#a89010','その他':'#6b7280'};
+var boardCatData=[];
+var boardManageCats=false,boardEditCatId=null;
 var dashStatsMode='month';
 var boardDate='',boardPerson='花木';
 var boardPersons=['花木','小島'];
@@ -1150,7 +1152,14 @@ async function boardCompleteTask(id){
   boardTaskData=boardTaskData.map(function(x){return x.id===id?apiTaskToLocal(r):x;});
   boardRender();
 }
+function boardApplyCats(cats){
+  boardCatData=cats;
+  PLAN_CATS=cats.map(function(c){return c.name;});
+  PLAN_CAT_COLORS={};cats.forEach(function(c){PLAN_CAT_COLORS[c.name]=c.color;});
+}
 async function boardLoad(){
+  var cats=await api.board.getCategories().catch(function(){return[];});
+  if(cats.length>0)boardApplyCats(cats);
   var persons=await api.board.getPersons();
   boardPersons=persons.map(function(p){return p.name;});
   boardPersonIdMap={};
@@ -1270,6 +1279,36 @@ async function boardDeletePerson(i,name){
   if(boardPerson===name)boardPerson=boardPersons[0];
   boardRender();
 }
+async function boardAddCat(){
+  var nameEl=document.getElementById('bcn-name');
+  var colorEl=document.getElementById('bcn-color');
+  var name=(nameEl?nameEl.value.trim():'');if(!name)return;
+  var color=colorEl?colorEl.value:'#6b7280';
+  try{
+    var r=await api.board.addCategory({name:name,color:color});
+    boardCatData.push(r);boardApplyCats(boardCatData);boardRender();
+    setTimeout(function(){var e=document.getElementById('bcn-name');if(e){e.value='';e.focus();}},50);
+  }catch(e){alert(e.message||'追加に失敗しました');}
+}
+async function boardSaveCat(id){
+  var nameEl=document.getElementById('bce-name');
+  var colorEl=document.getElementById('bce-color');
+  var name=(nameEl?nameEl.value.trim():'');if(!name)return;
+  var color=colorEl?colorEl.value:'#6b7280';
+  try{
+    var r=await api.board.updateCategory(id,{name:name,color:color});
+    boardCatData=boardCatData.map(function(c){return c.id===id?r:c;});
+    boardApplyCats(boardCatData);boardEditCatId=null;boardRender();
+  }catch(e){alert(e.message||'更新に失敗しました');}
+}
+async function boardDeleteCat(id,name){
+  if(!confirm('「'+name+'」を削除しますか？'))return;
+  try{
+    await api.board.deleteCategory(id);
+    boardCatData=boardCatData.filter(function(c){return c.id!==id;});
+    boardApplyCats(boardCatData);boardRender();
+  }catch(e){alert(e.message||'削除に失敗しました');}
+}
 function boardTaskSearchInput(ev){
   if(ev.isComposing)return;
   var el=ev.target;
@@ -1285,7 +1324,8 @@ function boardRender(){
   var pH=allP.map(function(p){var a=p===boardPerson,isAll=p==='全体';
     return '<button onclick="boardPerson=\''+p+'\';boardEditPlanId=null;boardEditTaskId=null;boardAddTask=false;boardRender()" style="padding:7px 18px;border-radius:7px;border:1.5px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:'+(isAll?'500':'600')+' 13.5px sans-serif;cursor:pointer;transition:.15s">'+p+'</button>';
   }).join('');
-  var gearBtn='<button onclick="boardManagePersons=!boardManagePersons;boardEditPersonIdx=-1;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManagePersons?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="担当者管理">⚙</button>'+
+  var gearBtn='<button onclick="boardManagePersons=!boardManagePersons;boardManageCats=false;boardEditPersonIdx=-1;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManagePersons?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="担当者管理">⚙</button>'+
+    '<button onclick="boardManageCats=!boardManageCats;boardManagePersons=false;boardEditCatId=null;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManageCats?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="カテゴリ管理">🏷</button>'+
     '<button onclick="boardExportOpen=!boardExportOpen;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardExportOpen?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="CSV出力">📥</button>';
   var managePanel='';
   if(boardManagePersons){
@@ -1308,6 +1348,44 @@ function boardRender(){
       '<div style="display:flex;gap:8px;margin-top:10px"><input id="bmp-name" class="fi2" placeholder="新しい担当者名" style="flex:1;font-size:13px;padding:6px 8px" onkeydown="if(event.key===\'Enter\')boardAddPerson()">'+
       '<button onclick="boardAddPerson()" class="btn" style="font-size:12px;padding:5px 12px">追加</button></div></div>';
   }
+  var catManagePanel='';
+  if(boardManageCats){
+    var catColors=['#1878c8','#c97010','#1a9444','#c43030','#0e7a9e','#7a3ea8','#1a7a7a','#a89010','#6b7280','#b83030','#0a7a4a','#7a4a00'];
+    var cRows=boardCatData.map(function(c){
+      if(boardEditCatId===c.id){
+        var colSwatches=catColors.map(function(col){return '<span onclick="document.getElementById(\'bce-color\').value=\''+col+'\';this.parentNode.querySelectorAll(\'[data-sw]\').forEach(function(s){s.style.outline=\'none\'});this.style.outline=\'2px solid var(--fg)\'" data-sw="1" style="display:inline-block;width:18px;height:18px;border-radius:4px;background:'+col+';cursor:pointer;outline:'+(col===c.color?'2px solid var(--fg)':'none')+';outline-offset:2px"></span>';}).join('');
+        return '<div style="display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--bd)">'+
+          '<div style="flex:1;border:1.5px solid var(--ac);border-radius:6px;padding:4px 7px;background:var(--sf)">'+
+          '<div style="display:flex;gap:6px;align-items:center;margin-bottom:5px">'+
+          '<input id="bce-name" value="'+xe(c.name)+'" class="fi2" style="flex:1;font-size:13px;padding:4px 7px" onkeydown="if(event.key===\'Enter\')boardSaveCat('+c.id+')">'+
+          '<input id="bce-color" type="color" value="'+c.color+'" style="width:30px;height:28px;border:1px solid var(--bd);border-radius:5px;cursor:pointer;padding:1px">'+
+          '</div>'+
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px">'+colSwatches+'</div>'+
+          '<div style="display:flex;gap:5px">'+
+          '<button onclick="boardSaveCat('+c.id+')" class="btn" style="font-size:11px;padding:3px 10px">保存</button>'+
+          '<button onclick="boardEditCatId=null;boardRender()" style="font-size:11px;padding:3px 8px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fm);cursor:pointer">キャンセル</button>'+
+          '</div></div></div>';
+      }
+      return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--bd)">'+
+        '<span style="width:12px;height:12px;border-radius:50%;background:'+c.color+';flex-shrink:0"></span>'+
+        '<span style="flex:1;font-size:13px">'+xe(c.name)+'</span>'+
+        '<button onclick="boardEditCatId='+c.id+';boardRender()" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fm);cursor:pointer">編集</button>'+
+        (boardCatData.length>1?'<button onclick="boardDeleteCat('+c.id+',\''+xe(c.name)+'\')" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>':'')+'</div>';
+    }).join('');
+    var newColSwatches=catColors.map(function(col){return '<span onclick="document.getElementById(\'bcn-color\').value=\''+col+'\';this.parentNode.querySelectorAll(\'[data-sw]\').forEach(function(s){s.style.outline=\'none\'});this.style.outline=\'2px solid var(--fg)\'" data-sw="1" style="display:inline-block;width:18px;height:18px;border-radius:4px;background:'+col+';cursor:pointer;outline-offset:2px"></span>';}).join('');
+    catManagePanel='<div style="margin:0 18px 12px;padding:12px 14px;background:var(--al);border-radius:8px">'+
+      '<div style="font-size:12px;font-weight:700;color:var(--fm);margin-bottom:8px">🏷 カテゴリ管理</div>'+
+      cRows+
+      '<div style="margin-top:10px;padding:8px;background:var(--sf);border-radius:7px;border:1px solid var(--bd)">'+
+      '<div style="font-size:11px;color:var(--fm);margin-bottom:5px">新しいカテゴリを追加</div>'+
+      '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">'+
+      '<input id="bcn-name" class="fi2" placeholder="カテゴリ名" style="flex:1;font-size:13px;padding:5px 8px" onkeydown="if(event.key===\'Enter\')boardAddCat()">'+
+      '<input id="bcn-color" type="color" value="#1878c8" style="width:30px;height:28px;border:1px solid var(--bd);border-radius:5px;cursor:pointer;padding:1px">'+
+      '</div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px">'+newColSwatches+'</div>'+
+      '<button onclick="boardAddCat()" class="btn" style="font-size:12px;padding:4px 12px">追加</button>'+
+      '</div></div>';
+  }
   var exportPanel='';
   if(boardExportOpen){
     var now=new Date();var ey=now.getFullYear(),em=now.getMonth()+1;
@@ -1322,7 +1400,7 @@ function boardRender(){
   document.getElementById('boardp').innerHTML=
     '<div class="ph"><div><div class="ptw"><div class="pt">スケジュール管理</div><button class="fbtn" id="fb-board" onclick="toggleFav(\'board\',\'スケジュール管理\')">☆</button></div><div class="ps" style="margin-top:4px">作業予定・スケジュール管理（担当者管理）</div></div></div>'+
     '<div style="display:flex;gap:8px;padding:14px 18px 10px;align-items:center;flex-wrap:wrap">'+pH+gearBtn+'</div>'+
-    managePanel+exportPanel+boardMeetingReviewHTML()+boardDailyHTML();
+    managePanel+catManagePanel+exportPanel+boardMeetingReviewHTML()+boardDailyHTML();
   renderFavBtns();
   var _vb2=document.getElementById('view-board');if(_vb2)_vb2.scrollTop=_sy;
 }

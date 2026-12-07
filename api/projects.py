@@ -3,7 +3,7 @@ from db import get_conn
 
 projects_bp = Blueprint("projects", __name__)
 
-TASK_COLS = {"title", "description", "assignee", "status", "due_date", "priority", "sort_order"}
+TASK_COLS = {"title", "description", "assignee", "status", "due_date", "priority", "sort_order", "tags"}
 
 
 def _task(row):
@@ -14,6 +14,7 @@ def _task(row):
         "assignee": d["assignee"], "status": d["status"],
         "dueDate": d["due_date"], "priority": d["priority"],
         "sortOrder": d["sort_order"],
+        "tags": d.get("tags", ""),
         "commentCount": d.get("comment_count", 0),
         "createdAt": d["created_at"], "updatedAt": d["updated_at"],
     }

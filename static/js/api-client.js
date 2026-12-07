@@ -49,6 +49,11 @@ const api = (() => {
     addPlan:      (data)        => post("/api/board/plans", data),
     updatePlan:   (id, data)    => put(`/api/board/plans/${id}`, data),
     deletePlan:   (id)          => del(`/api/board/plans/${id}`),
+
+    getCategories:  ()            => get("/api/board/categories"),
+    addCategory:    (data)        => post("/api/board/categories", data),
+    updateCategory: (id, data)    => put(`/api/board/categories/${id}`, data),
+    deleteCategory: (id)          => del(`/api/board/categories/${id}`),
   };
 
   // ── PC機器台帳 ────────────────────────────────────────────────────────

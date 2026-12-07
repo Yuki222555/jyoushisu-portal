@@ -215,3 +215,67 @@ def delete_plan(plan_id):
     with get_conn() as conn:
         conn.execute("DELETE FROM board_plans WHERE id=?", (plan_id,))
     return "", 204
+
+
+# ── カテゴリ ─────────────────────────────────────────────────────────────────
+
+def _cat(row):
+    d = dict(row)
+    return {"id": d["id"], "name": d["name"], "color": d["color"], "sortOrder": d["sort_order"]}
+
+
+@board_bp.get("/categories")
+def get_categories():
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM board_categories ORDER BY sort_order, id").fetchall()
+    return jsonify([_cat(r) for r in rows])
+
+
+@board_bp.post("/categories")
+def add_category():
+    data = request.get_json(force=True) or {}
+    name = data.get("name", "").strip()
+    if not name:
+        return jsonify(error="name is required"), 400
+    color = data.get("color", "#6b7280")
+    with get_conn() as conn:
+        try:
+            cur = conn.execute(
+                "INSERT INTO board_categories (name, color, sort_order) VALUES (?,?,?)",
+                (name, color,
+                 (conn.execute("SELECT COALESCE(MAX(sort_order),0)+10 FROM board_categories").fetchone()[0]))
+            )
+            row = conn.execute("SELECT * FROM board_categories WHERE id=?", (cur.lastrowid,)).fetchone()
+        except Exception as e:
+            if "UNIQUE" in str(e):
+                return jsonify(error="already exists"), 409
+            raise
+    return jsonify(_cat(row)), 201
+
+
+@board_bp.put("/categories/<int:cid>")
+def update_category(cid):
+    data = request.get_json(force=True) or {}
+    name = data.get("name", "").strip()
+    color = data.get("color")
+    sort_order = data.get("sortOrder")
+    if not name and color is None and sort_order is None:
+        return jsonify(error="no updatable fields"), 400
+    with get_conn() as conn:
+        if name:
+            conn.execute("UPDATE board_categories SET name=? WHERE id=?", (name, cid))
+        if color is not None:
+            conn.execute("UPDATE board_categories SET color=? WHERE id=?", (color, cid))
+        if sort_order is not None:
+            conn.execute("UPDATE board_categories SET sort_order=? WHERE id=?", (sort_order, cid))
+        row = conn.execute("SELECT * FROM board_categories WHERE id=?", (cid,)).fetchone()
+    if not row:
+        return jsonify(error="not found"), 404
+    return jsonify(_cat(row))
+
+
+@board_bp.delete("/categories/<int:cid>")
+def delete_category(cid):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM board_categories WHERE id=?", (cid,))
+    return "", 204

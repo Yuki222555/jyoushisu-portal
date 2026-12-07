@@ -33,6 +33,12 @@ CREATE TABLE IF NOT EXISTS board_plans (
     sort_order INTEGER DEFAULT 0,
     created_at TEXT DEFAULT (datetime('now','localtime'))
 );
+CREATE TABLE IF NOT EXISTS board_categories (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    color TEXT DEFAULT '#6b7280',
+    sort_order INTEGER DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS devices (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     asset_no TEXT DEFAULT '',
@@ -231,6 +237,18 @@ def _init_db():
             conn.execute(sql)
         except Exception:
             pass
+    # Seed default board categories if empty
+    if not conn.execute("SELECT 1 FROM board_categories LIMIT 1").fetchone():
+        cat_defaults = [
+            ('サポート', '#1878c8', 0), ('システム変更', '#c97010', 10),
+            ('セットアップ', '#1a9444', 20), ('障害対応', '#c43030', 30),
+            ('ネットワーク管理', '#0e7a9e', 40), ('セキュリティ対応', '#7a3ea8', 50),
+            ('ベンダー対応', '#1a7a7a', 60), ('社内教育', '#a89010', 70),
+            ('その他', '#6b7280', 80),
+        ]
+        for name, color, order in cat_defaults:
+            conn.execute("INSERT INTO board_categories (name, color, sort_order) VALUES (?,?,?)",
+                         (name, color, order))
     # Seed default admin user if no users
     if not conn.execute("SELECT 1 FROM users LIMIT 1").fetchone():
         conn.execute(
