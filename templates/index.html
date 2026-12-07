@@ -196,7 +196,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .kb-inbox-item.drag-src{opacity:.45;border-style:dashed}
 .kb-inbox-drop-hint{height:36px;border:2px dashed var(--ac);border-radius:8px;background:var(--al);flex-shrink:0}
 .kb-board{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;gap:12px;padding:0 14px 14px;align-items:flex-start}
-.kb-col{flex:0 0 240px;background:var(--sf2);border-radius:18px;border:1px solid var(--bd);display:flex;flex-direction:column;max-height:calc(100vh - 90px)}
+.kb-col{flex:0 0 240px;background:var(--sf2);border-radius:18px;border:1px solid var(--bd);display:flex;flex-direction:column;height:calc(100vh - 118px);max-height:calc(100vh - 118px)}
 .kb-col-head{display:flex;align-items:center;gap:7px;padding:13px 14px 11px;}
 .kb-col-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;cursor:pointer}
 .kb-col-name{flex:1;font-size:13px;font-weight:700;color:var(--fg);cursor:text;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2707,8 +2707,7 @@ function kbCardHtml(t){
   var cover=t.coverColor?'<div class="kb-card-cover" style="background:'+xe2(t.coverColor)+'"></div>':'';
   var lbls=(t.labels||[]);
   var labelHtml=lbls.length?'<div class="kb-card-labels">'+lbls.map(function(lb){return lb.name?'<span class="kb-card-label" style="background:'+xe2(lb.color)+'22;color:'+xe2(lb.color)+'">'+xe2(lb.name)+'</span>':'<span class="kb-card-label-bar" style="background:'+xe2(lb.color)+'"></span>';}).join('')+'</div>':'';
-  var initials=''; if(t.assignee){var w=t.assignee.trim().split(/\s+/);initials=w.map(function(x){return x[0]||'';}).join('').toUpperCase().slice(0,2);}
-  var assigneeHtml=initials?'<div class="kb-card-assignee" title="'+xe2(t.assignee)+'">'+xe2(initials)+'</div>':'';
+  var assigneeHtml=t.assignee?'<span style="font-size:11px;color:var(--fm)">👤 '+xe2(t.assignee)+'</span>':'';
   var dueHtml=t.dueDate?'<span class="kb-card-due">📅 '+xe2(t.dueDate)+'</span>':'';
   return '<div class="kb-card" id="kb-card-'+t.id+'" data-id="'+t.id+'"'+
     ' draggable="true"'+
