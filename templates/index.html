@@ -178,6 +178,31 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .sub-det{font-size:12px;color:var(--ac);margin-top:3px;line-height:1.6;white-space:pre-line}
 .sub-note{font-size:11.5px;color:#d97706;margin-top:2px;line-height:1.5}
 .sub-cond{font-size:11px;color:var(--fm);background:var(--sf2);border:1px solid var(--bd);padding:1px 6px;border-radius:4px;margin-top:3px;display:inline-block}
+/* ── セットアップタブ ── */
+.setup-tabs{display:flex;gap:6px;padding:4px 0 0}
+.setup-tab{padding:8px 20px;border-radius:8px 8px 0 0;border:1.5px solid var(--bd);border-bottom:none;background:var(--sf2);font:600 13.5px inherit;color:var(--fm);cursor:pointer;transition:background .12s,color .12s;margin-bottom:-1px;position:relative}
+.setup-tab.active{background:var(--sf);color:var(--fg);border-color:var(--bd)}
+.setup-tab:hover:not(.active){background:var(--sf);color:var(--fg)}
+.setup-panel{padding-top:12px;display:flex;flex-direction:column;gap:14px}
+.sc-card{background:var(--sf);border-radius:var(--ra);border:1px solid var(--bd);box-shadow:var(--sh)}
+/* ── 設定値一覧テーブル ── */
+.sc-toolbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 0}
+.sc-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.sc-tbl th{padding:8px 14px;background:var(--sf2);color:var(--fm);font-weight:700;text-align:left;border-bottom:2px solid var(--bd);font-size:12px;white-space:nowrap}
+.sc-tbl td{padding:9px 14px;border-bottom:1px solid var(--bd);vertical-align:top;line-height:1.5}
+.sc-tbl tr:last-child td{border-bottom:none}
+.sc-tbl tr:hover td{background:var(--sf2)}
+.sc-cat-row td{background:var(--sf2);font-weight:700;font-size:12px;color:var(--fm);padding:6px 14px;letter-spacing:.05em}
+.sc-val{font-family:'Courier New',monospace;font-size:12.5px;background:var(--sf2);padding:2px 7px;border-radius:4px;border:1px solid var(--bd);display:inline-block;word-break:break-all;cursor:pointer;transition:background .12s}
+.sc-val:hover{background:var(--al)}
+.sc-val.copied{background:var(--gl);color:var(--gr)}
+.sc-note{font-size:11.5px;color:var(--fm)}
+.sc-act{display:flex;gap:5px;white-space:nowrap}
+.sc-ebtn{padding:4px 10px;border-radius:5px;border:1.5px solid var(--bd);background:var(--sf);font:600 11.5px inherit;cursor:pointer;color:var(--fm);transition:.12s}
+.sc-ebtn:hover{background:var(--al);border-color:var(--ac);color:var(--ac)}
+.sc-dbtn{padding:4px 10px;border-radius:5px;border:1.5px solid var(--bd);background:var(--sf);font:600 11.5px inherit;cursor:pointer;color:var(--fl);transition:.12s}
+.sc-dbtn:hover{background:var(--rl);border-color:var(--re);color:var(--re)}
+.sc-wrap{padding:0 18px 18px;overflow-x:auto}
 @media(max-width:1024px){.qg{grid-template-columns:repeat(2,1fr)}.lg{grid-template-columns:repeat(2,1fr)}.cg{grid-template-columns:1fr}.kbg{grid-template-columns:1fr}.fg{grid-template-columns:1fr}.fg2.s2{grid-column:1}}
 @media(max-width:768px){.sidebar{transform:translateX(-100%);transition:transform .25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.topbar{padding:0 16px}.page{padding:16px;gap:14px}.qg{grid-template-columns:1fr 1fr;gap:10px}.lg{grid-template-columns:1fr 1fr}.mt{display:flex!important}.tbadge{display:none}}
 .mt{display:none}
@@ -471,6 +496,21 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
   </div>
 </div>
 
+<!-- Setup Config Modal -->
+<div class="mo" id="scm" style="display:none">
+  <div class="mw" style="max-width:500px">
+    <div class="mh"><div class="mt2" id="scm-title">設定値を追加</div><button class="mc" onclick="scmClose()">✕</button></div>
+    <div class="mb">
+      <div class="fg">
+        <div class="fg2"><label class="fl2">カテゴリ</label><input class="fi2" id="scm-cat" placeholder="Wi-Fi"></div>
+        <div class="fg2"><label class="fl2">項目名</label><input class="fi2" id="scm-name" placeholder="パスワード"></div>
+        <div class="fg2 s2"><label class="fl2">設定値</label><input class="fi2" id="scm-val" placeholder="例: nakayama5100"></div>
+        <div class="fg2 s2"><label class="fl2">備考</label><input class="fi2" id="scm-notes" placeholder="補足情報があれば"></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn2" onclick="scmClose()">キャンセル</button><button class="btn" onclick="scmSave()">保存する</button></div>
+  </div>
+</div>
 <script src="/static/js/api-client.js"></script>
 <script>
 const DK='it-pc',FK='it-fav';
@@ -821,6 +861,15 @@ function toggleStep(id){
   body.classList.toggle('hidden');
   if(tog)tog.textContent=body.classList.contains('hidden')?'▶':'▼';
 }
+var _setupTab='checklist';
+function switchSetupTab(tab){
+  _setupTab=tab;
+  document.querySelectorAll('.setup-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.getElementById('setup-checklist-panel').style.display=tab==='checklist'?'':'none';
+  const cp=document.getElementById('setup-config-panel');
+  cp.style.display=tab==='config'?'':'none';
+  if(tab==='config')renderSetupConfigPanel();
+}
 function renderSetup(){
   const p=document.getElementById('psp');
   const pcname=setupKey==='default'?'':setupKey;
@@ -836,6 +885,11 @@ function renderSetup(){
   </div>
   <button class="btn2" onclick="if(confirm('チェック状態をリセットしますか？')){setupState={};setupSave();renderSetup()}">リセット</button>
 </div>
+<div class="setup-tabs">
+  <button class="setup-tab ${_setupTab==='checklist'?'active':''}" data-tab="checklist" onclick="switchSetupTab('checklist')">📋 チェックリスト</button>
+  <button class="setup-tab ${_setupTab==='config'?'active':''}" data-tab="config" onclick="switchSetupTab('config')">⚙ 設定値一覧</button>
+</div>
+<div class="setup-panel" id="setup-checklist-panel" style="display:${_setupTab==='checklist'?'':'none'}">
 <div class="sp-info">
   <div class="sp-field"><div class="sp-label">📋 PC管理番号</div><input class="sp-input" id="sp-pcname" placeholder="nf001" value="${pcname}" oninput="onPCKeyChange(this.value)"></div>
   <div class="sp-field"><div class="sp-label">👤 使用者名</div><input class="sp-input" id="sp-username" placeholder="山田 花子"></div>
@@ -893,9 +947,12 @@ function renderSetup(){
     html+='</div></div>';
   });
   if(curGroup)html+='</div>'; // close last group
+  html+='</div>'; // close setup-checklist-panel
+  html+=`<div class="setup-panel" id="setup-config-panel" style="display:${_setupTab==='config'?'':'none'}"><div style="padding:40px;text-align:center;color:var(--fm)">読み込み中…</div></div>`;
   p.innerHTML=html;
   renderFavBtns();
   updateProgress();
+  if(_setupTab==='config')renderSetupConfigPanel();
 }
 function onPCKeyChange(v){
   setupLoad(v.trim()||'default');
@@ -917,6 +974,101 @@ function onPCKeyChange(v){
     const mini=document.querySelector(`#spb-${sno}`)?.previousElementSibling?.querySelector('.sp-mini');
     if(mini)mini.innerHTML=done+'/'+subs.length+(done===subs.length?' <span style="color:var(--gr);font-size:12px">✓</span>':'');
   });
+}
+
+/* ===== SETUP CONFIG PANEL ===== */
+var _scEditId=null,_scItems=[];
+async function renderSetupConfigPanel(){
+  const panel=document.getElementById('setup-config-panel');
+  if(!panel)return;
+  panel.innerHTML='<div style="padding:30px;text-align:center;color:var(--fm)">読み込み中…</div>';
+  try{_scItems=await api.setupConfig.list();}
+  catch(e){panel.innerHTML='<div style="padding:20px;color:var(--re)">読み込みに失敗しました</div>';return;}
+  const isAdmin=window.currentUser&&window.currentUser.role==='admin';
+  const cats={};
+  _scItems.forEach(item=>{
+    if(!cats[item.category])cats[item.category]=[];
+    cats[item.category].push(item);
+  });
+  let h=`<div class="sc-card"><div class="sc-toolbar">
+    <div style="font-size:13.5px;font-weight:700;color:var(--fg)">⚙ 設定値一覧</div>
+    ${isAdmin?`<button class="btn" onclick="scmOpen(null)">＋ 追加</button>`:''}
+  </div>
+  <div class="sc-wrap"><table class="sc-tbl">
+    <thead><tr>
+      <th>カテゴリ</th><th>項目名</th>
+      <th>設定値 <span style="font-weight:400;font-size:11px">(クリックでコピー)</span></th>
+      <th>備考</th>${isAdmin?'<th></th>':''}
+    </tr></thead><tbody>`;
+  Object.entries(cats).forEach(([cat,rows])=>{
+    rows.forEach((item,i)=>{
+      const dispVal=item.value?xe(item.value):'<span style="color:var(--fl);font-style:italic">未設定</span>';
+      h+=`<tr>`;
+      if(i===0)h+=`<td rowspan="${rows.length}" style="font-weight:700;color:var(--fg);border-right:1px solid var(--bd);white-space:nowrap;vertical-align:top;padding-top:11px">${xe(cat)}</td>`;
+      h+=`<td style="white-space:nowrap">${xe(item.itemName)}</td>`;
+      h+=`<td><span class="sc-val" id="scv-${item.id}" onclick="scCopy(${item.id},${JSON.stringify(item.value)})">${dispVal}</span></td>`;
+      h+=`<td><span class="sc-note">${xe(item.notes)}</span></td>`;
+      if(isAdmin)h+=`<td class="sc-act"><button class="sc-ebtn" onclick="scmOpen(${item.id})">編集</button><button class="sc-dbtn" onclick="scDel(${item.id})">削除</button></td>`;
+      h+='</tr>';
+    });
+  });
+  if(_scItems.length===0)h+=`<tr><td colspan="${isAdmin?5:4}" style="padding:30px;text-align:center;color:var(--fm)">設定値がありません</td></tr>`;
+  h+='</tbody></table></div></div>';
+  panel.innerHTML=h;
+}
+function scCopy(id,val){
+  if(!val)return;
+  navigator.clipboard.writeText(val).then(()=>{
+    const el=document.getElementById('scv-'+id);
+    if(!el)return;
+    const orig=el.innerHTML;
+    el.classList.add('copied');
+    el.textContent='✓ コピー済み';
+    setTimeout(()=>{el.classList.remove('copied');el.innerHTML=orig;},1500);
+  }).catch(()=>{});
+}
+function scmOpen(id){
+  _scEditId=id||null;
+  document.getElementById('scm-title').textContent=id?'設定値を編集':'設定値を追加';
+  if(id){
+    const item=_scItems.find(x=>x.id===id);
+    if(item){
+      document.getElementById('scm-cat').value=item.category||'';
+      document.getElementById('scm-name').value=item.itemName||'';
+      document.getElementById('scm-val').value=item.value||'';
+      document.getElementById('scm-notes').value=item.notes||'';
+    }
+  } else {
+    document.getElementById('scm-cat').value='';
+    document.getElementById('scm-name').value='';
+    document.getElementById('scm-val').value='';
+    document.getElementById('scm-notes').value='';
+  }
+  document.getElementById('scm').style.display='flex';
+}
+function scmClose(){document.getElementById('scm').style.display='none';_scEditId=null;}
+async function scmSave(){
+  const cat=document.getElementById('scm-cat').value.trim();
+  const name=document.getElementById('scm-name').value.trim();
+  const val=document.getElementById('scm-val').value.trim();
+  const notes=document.getElementById('scm-notes').value.trim();
+  if(!name){alert('項目名を入力してください');return;}
+  try{
+    if(_scEditId){
+      await api.setupConfig.update(_scEditId,{category:cat||'一般',itemName:name,value:val,notes});
+    } else {
+      await api.setupConfig.add({category:cat||'一般',itemName:name,value:val,notes});
+    }
+    scmClose();
+    renderSetupConfigPanel();
+  }catch(e){alert('保存に失敗しました: '+(e.message||e));}
+}
+async function scDel(id){
+  if(!confirm('この項目を削除しますか？'))return;
+  try{
+    await api.setupConfig.remove(id);
+    renderSetupConfigPanel();
+  }catch(e){alert('削除に失敗しました: '+(e.message||e));}
 }
 
 /* ===== SCHEDULE / TASK MANAGEMENT ===== */

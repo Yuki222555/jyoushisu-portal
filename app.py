@@ -210,6 +210,15 @@ CREATE TABLE IF NOT EXISTS users (
     avatar_color TEXT DEFAULT '#1878c8',
     created_at TEXT DEFAULT (datetime('now','localtime'))
 );
+CREATE TABLE IF NOT EXISTS setup_config (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category TEXT NOT NULL DEFAULT '一般',
+    item_name TEXT NOT NULL,
+    value TEXT DEFAULT '',
+    notes TEXT DEFAULT '',
+    sort_order INTEGER DEFAULT 0,
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
 """
 
 
@@ -272,6 +281,44 @@ def _init_db():
         for name, color, order in label_defaults:
             conn.execute("INSERT INTO kb_labels (name, color, sort_order) VALUES (?,?,?)",
                          (name, color, order))
+    # Seed setup config if empty
+    if not conn.execute("SELECT 1 FROM setup_config LIMIT 1").fetchone():
+        seed_cfg = [
+            ('Windows', 'ユーザーPW', 'nakayama5100', 'Ctrl+Alt+Delete → パスワードの変更', 10),
+            ('Windows', '管理者PW', '2!qaZxc', '管理者アカウントのパスワード', 20),
+            ('Wi-Fi', 'SSID（2.4GHz）', 'aterm-722f7f-g', '先に「-g」に接続してから「-a」へ', 30),
+            ('Wi-Fi', 'SSID（5GHz）', 'aterm-722f7f-a', '最終的にこちらを使用', 40),
+            ('Wi-Fi', 'パスワード', '47814a1f6ff22a', '-g / -a 共通', 50),
+            ('メール設定', '受信サーバー', 'pop.nakayamafudousan.co.jp', 'POP3', 60),
+            ('メール設定', '送信サーバー', 'mail.nakayamafudousan.co.jp', 'SMTP（info@は smtp.nakayamafudousan.co.jp）', 70),
+            ('メール設定', '受信ポート', '110', 'SSLなし', 80),
+            ('メール設定', '送信ポート', '587', '暗号化なし', 90),
+            ('Zenlogic', 'URL', 'https://my.zenlogic.jp/', 'メールアカウント管理', 100),
+            ('Zenlogic', 'ID', 'new_nakayama', '', 110),
+            ('Zenlogic', 'PW', 'w94eUz', '', 120),
+            ('セキュリティソフト', 'ソースネクスト URL', 'https://www.sourcenext.com/', '', 130),
+            ('セキュリティソフト', 'ソースネクスト ID', 'pc@nakayamafudousan.co.jp', '', 140),
+            ('セキュリティソフト', 'ソースネクスト PW', 'ko5100ss', '⚠ ブラウザに保存しない', 150),
+            ('LANSCOPE', 'URL', '', '要確認', 160),
+            ('LANSCOPE', 'ID', 'kikaku@nakayamafudousan.co.jp', '', 170),
+            ('LANSCOPE', 'PW', 'NakayamA5100', '', 180),
+            ('複合機', '1F 複合機 IP', '', '要確認', 190),
+            ('複合機', '2F 複合機 IP', '', '要確認', 200),
+            ('複合機', '8F Brother IP', '192.168.11.133', 'MFC-J7500CDW', 210),
+            ('複合機', '管理者ログインID', 'admin', '', 220),
+            ('複合機', '管理者PW', '（空欄）', 'パスワードなし', 230),
+            ('業務サイト', 'WaWa URL', '', '要確認', 240),
+            ('業務サイト', 'aiipo URL', '', '要確認', 250),
+            ('業務サイト', 'freee URL', 'https://app.freee.co.jp/', '', 260),
+            ('業務サイト', 'LINE WORKS', 'https://line.worksmobile.com/jp/download/', 'ダウンロードURL', 270),
+            ('その他', 'NX Technologies URL', 'https://nxtechnologies.jp', 'Node導入', 280),
+        ]
+        for cat, name, val, notes, order in seed_cfg:
+            conn.execute(
+                "INSERT INTO setup_config (category, item_name, value, notes, sort_order)"
+                " VALUES (?,?,?,?,?)",
+                (cat, name, val, notes, order)
+            )
     # Migrate old single-label tasks to kb_task_labels
     tasks_with_labels = conn.execute(
         "SELECT id, label_color, label_text FROM kb_tasks WHERE label_color != '' AND label_color IS NOT NULL"
@@ -311,16 +358,18 @@ def create_app():
     from api.kanban import kanban_bp
     from api.auth import auth_bp
     from api.users import users_bp
+    from api.setup_config import setup_config_bp
 
-    app.register_blueprint(board_bp,       url_prefix="/api/board")
-    app.register_blueprint(devices_bp,     url_prefix="/api/devices")
-    app.register_blueprint(inquiries_bp,   url_prefix="/api/inquiries")
-    app.register_blueprint(meetings_bp,    url_prefix="/api/meetings")
-    app.register_blueprint(smartphones_bp, url_prefix="/api/smartphones")
-    app.register_blueprint(projects_bp,    url_prefix="/api/projects")
-    app.register_blueprint(kanban_bp,      url_prefix="/api/kb")
-    app.register_blueprint(auth_bp,        url_prefix="/api/auth")
-    app.register_blueprint(users_bp,       url_prefix="/api/users")
+    app.register_blueprint(board_bp,        url_prefix="/api/board")
+    app.register_blueprint(devices_bp,      url_prefix="/api/devices")
+    app.register_blueprint(inquiries_bp,    url_prefix="/api/inquiries")
+    app.register_blueprint(meetings_bp,     url_prefix="/api/meetings")
+    app.register_blueprint(smartphones_bp,  url_prefix="/api/smartphones")
+    app.register_blueprint(projects_bp,     url_prefix="/api/projects")
+    app.register_blueprint(kanban_bp,       url_prefix="/api/kb")
+    app.register_blueprint(auth_bp,         url_prefix="/api/auth")
+    app.register_blueprint(users_bp,        url_prefix="/api/users")
+    app.register_blueprint(setup_config_bp, url_prefix="/api/setup-config")
 
     @app.errorhandler(400)
     def bad_request(e):

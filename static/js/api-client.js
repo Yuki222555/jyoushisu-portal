@@ -144,6 +144,14 @@ const api = (() => {
     deleteAttachment:  (aid)        => del(`/api/kb/attachments/${aid}`),
   };
 
+  // ── セットアップ設定値 ────────────────────────────────────────────────────
+  const setupConfig = {
+    list:   ()         => get("/api/setup-config"),
+    add:    (data)     => post("/api/setup-config", data),
+    update: (id, data) => put(`/api/setup-config/${id}`, data),
+    remove: (id)       => del(`/api/setup-config/${id}`),
+  };
+
   // ── 認証 ──────────────────────────────────────────────────────────────────
   const auth = {
     login:          (email, password) => post("/api/auth/login", { email, password }),
@@ -161,5 +169,5 @@ const api = (() => {
     remove: (id)       => del(`/api/users/${id}`),
   };
 
-  return { board, devices, inquiries, meetings, smartphones, projects, kanban, auth, users };
+  return { board, devices, inquiries, meetings, smartphones, projects, kanban, auth, users, setupConfig };
 })();
