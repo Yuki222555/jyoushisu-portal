@@ -312,6 +312,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
     <div class="ni active" data-v="dashboard" onclick="go('dashboard')"><span class="ic">⊞</span>ダッシュボード</div>
     <div class="ni" data-v="board" onclick="go('board')"><span class="ic">📋</span>スケジュール管理</div>
     <div class="ni" data-v="kanban" onclick="go('kanban')"><span class="ic">🗂</span>タスクボード</div>
+    <div class="ni" data-v="inquiries" onclick="go('inquiries')"><span class="ic">📨</span>問い合わせ・依頼管理</div>
     <div class="snl">管理</div>
     <div class="ni" data-v="pcinv" onclick="go('pcinv')"><span class="ic">💻</span>PC・機器台帳</div>
     <div class="ni" data-v="setuplist" onclick="go('setuplist')"><span class="ic">🗂</span>セットアップ一覧</div>
@@ -370,51 +371,10 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
         <div><div class="ptw"><div class="pt">ダッシュボード</div><button class="fbtn" id="fb-dashboard" onclick="toggleFav('dashboard','ダッシュボード')">☆</button></div><div class="ps">日々の対応も、最新の手順も、この場所で。</div></div>
       </div>
       <div class="sc">
-        <div class="sh2"><div class="sti">⚡ よく使うメニュー</div></div>
-        <div style="padding:18px">
-          <div class="qst">機能</div>
-          <div class="qg">
-            <div class="qi" onclick="go('pcinv')"><div class="qic">💻</div><div class="qin"><div class="qn">PC・機器台帳</div><div class="qd">PC・周辺機器の管理</div></div><span style="color:var(--fl);font-size:14px">›</span></div>
-            <div class="qi" onclick="go('accounts')"><div class="qic or">👤</div><div class="qin"><div class="qn">アカウント管理</div><div class="qd">アカウントの発行・停止</div></div><span style="color:var(--fl);font-size:14px">›</span></div>
-            <div class="qi" onclick="go('vendors')"><div class="qic gr">🤝</div><div class="qin"><div class="qn">ヴァレイン関連</div><div class="qd">ドキュメント・管理表</div></div><span style="color:var(--fl);font-size:14px">›</span></div>
-            <div class="qi" onclick="go('knowledge')"><div class="qic pu">📋</div><div class="qin"><div class="qn">手順書・ナレッジ</div><div class="qd">マニュアルの閲覧</div></div><span style="color:var(--fl);font-size:14px">›</span></div>
-          </div>
-          <div class="qst" style="margin-top:16px">クイックリンク</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-            <a href="https://redmine.valleyin.co.jp/issues" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">🐛 ヴァレイン Redmine <span style="color:var(--fm);font-size:11px">↗</span></a>
-            <a href="https://github.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">🐱 GitHub <span style="color:var(--fm);font-size:11px">↗</span></a>
-            <a href="https://la23g30103.lanscopean.com/#/list/devices" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">🔍 Lanscope <span style="color:var(--fm);font-size:11px">↗</span></a>
-            <a href="https://www.python.org/downloads/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">🐍 Python ダウンロード <span style="color:var(--fm);font-size:11px">↗</span></a>
-          </div>
-          <div id="ql-custom" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"></div>
-          <div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap">
-            <input id="ql-name" type="text" placeholder="名前" style="padding:4px 10px;border-radius:12px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12px;width:90px;outline:none">
-            <input id="ql-url" type="url" placeholder="URL (https://...)" style="padding:4px 10px;border-radius:12px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12px;width:200px;outline:none">
-            <button onclick="addQuickLink()" style="padding:4px 12px;border-radius:12px;border:none;background:var(--fl);color:#fff;font-size:12px;cursor:pointer">＋ 追加</button>
-          </div>
+        <div class="sh2"><div class="sti">⭐ お気に入り</div></div>
+        <div id="dash-favs" style="padding:16px 20px">
+          <div style="text-align:center;color:var(--fm);padding:20px 0;font-size:13px">ページ右上の ☆ をクリックしてお気に入り登録できます</div>
         </div>
-      </div>
-      <div class="cg">
-        <div class="sc" onclick="go('board')" style="cursor:pointer">
-          <div class="sh2"><div class="sti">📋 スケジュール管理</div><a class="sl2" onclick="event.stopPropagation();go('board')">開く ›</a></div>
-          <div style="padding:16px 20px">
-            <div style="font-size:13px;color:var(--fm);line-height:1.8">担当者ごとの作業予定・スケジュール管理<br>週次ミーティングの決定事項フォロー</div>
-            <button class="btn" style="margin-top:14px;font-size:12.5px" onclick="event.stopPropagation();go('board')">スケジュール管理を開く →</button>
-          </div>
-        </div>
-        <div class="sc" onclick="go('inquiries')" style="cursor:pointer">
-          <div class="sh2"><div class="sti">📨 問い合わせ・依頼管理</div><a class="sl2" onclick="event.stopPropagation();go('inquiries')">開く ›</a></div>
-          <div style="padding:16px 20px">
-            <div id="dash-inq-counts" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-              <span class="badge re">未対応 <span id="dash-inq-new">‐</span></span>
-              <span class="badge or">対応中 <span id="dash-inq-wip">‐</span></span>
-              <span class="badge gr">解決済 <span id="dash-inq-done">‐</span></span>
-            </div>
-            <div style="font-size:13px;color:var(--fm);line-height:1.8">依頼・トラブル対応の一元管理<br>カテゴリ別 / FAQ自動生成</div>
-            <button class="btn" style="margin-top:14px;font-size:12.5px" onclick="event.stopPropagation();go('inquiries')">問い合わせを開く →</button>
-          </div>
-        </div>
-        <div class="sc"><div class="sh2"><div class="sti">🤝 ヴァレイン関連</div><a class="sl2" onclick="go('vendors')">すべて見る ›</a></div><a href="https://nf5100.sharepoint.com/:x:/r/sites/nf/_layouts/15/Doc.aspx?sourcedoc=%7B79AA02FD-56D1-4F26-8239-814A24CE0CDE%7D&file=AiiPo_%25u8ab2%25u984c%25u30fb%25u904b%25u7528%25u691c%25u8a0e%25u4e00%25u89a7.xlsx&action=default&mobileredirect=true" target="_blank" style="text-decoration:none;color:inherit"><div class="vi"><div><div class="vin">AiiPo課題・運用検討一覧</div><div class="vim">SharePoint Excel</div></div><span style="color:var(--fl);font-size:14px">↗</span></div></a><a href="https://docs.google.com/spreadsheets/d/1fvgiVbzZH2AoVCstDPWvqpL7DoHs1swwFAy2r0rjza0/edit?gid=0#gid=0" target="_blank" style="text-decoration:none;color:inherit"><div class="vi"><div><div class="vin">2026.10以降工数管理表</div><div class="vim">Google スプレッドシート</div></div><span style="color:var(--fl);font-size:14px">↗</span></div></a></div>
       </div>
       <div id="dash-board-stats" style="padding:0 0 4px"></div>
     </div>
@@ -577,7 +537,7 @@ function go(v){
 
   if(v==='schedule')renderSchedule();
   if(v==='inquiries')renderInquiries();
-  if(v==='dashboard'){updateDashInqCount();loadDashBoardStats();}
+  if(v==='dashboard'){updateDashInqCount();loadDashBoardStats();renderDashFavs();}
   if(v==='meeting')renderMeeting();
   if(v==='kanban')renderKanban();
   if(v==='setuplist')renderSetupList();
@@ -587,9 +547,20 @@ function go(v){
   }
   document.getElementById('sidebar').classList.remove('open');
 }
+function renderDashFavs(){
+  var el=document.getElementById('dash-favs');if(!el)return;
+  var keys=Object.keys(favs);
+  if(!keys.length){el.innerHTML='<div style="text-align:center;color:var(--fm);padding:20px 0;font-size:13px">ページ右上の ☆ をクリックしてお気に入り登録できます</div>';return;}
+  el.innerHTML='<div class="qg">'+keys.map(function(k){
+    var label=favs[k];
+    var ni=document.querySelector('.ni[data-v="'+k+'"]');
+    var ic=ni?(ni.querySelector('.ic')||{textContent:'⭐'}).textContent:'⭐';
+    return '<div class="qi" onclick="go(\''+k+'\')" style="cursor:pointer"><div class="qic">'+ic+'</div><div class="qin"><div class="qn">'+label+'</div></div><span style="color:var(--fl);font-size:14px">›</span></div>';
+  }).join('')+'</div>';
+}
 function toggleFav(v,label){
   if(favs[v])delete favs[v];else favs[v]=label;
-  sf();renderFavBtns();renderFavNav()
+  sf();renderFavBtns();renderFavNav();renderDashFavs();
 }
 function renderFavBtns(){
   document.querySelectorAll('.fbtn').forEach(b=>{
