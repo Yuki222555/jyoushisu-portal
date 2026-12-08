@@ -4291,7 +4291,7 @@ async function kbSaveComment(cid){
   var inp=document.getElementById('kb-cmt-edit-inp-'+cid);if(!inp)return;
   var content=inp.value.trim();if(!content)return;
   try{
-    var updated=await api.kanban.updateComment(kbOpenTask,cid,{content:content});
+    var updated=await api.kanban.updateComment(kbOpenTask.id,cid,{content:content});
     var c=kbComments.find(function(x){return x.id===cid;});
     if(c)c.content=updated.content;
     var textEl=document.getElementById('kb-comment-text-'+cid);
@@ -4302,7 +4302,7 @@ async function kbSaveComment(cid){
 async function kbDeleteComment(cid){
   if(!confirm('このコメントを削除しますか？'))return;
   try{
-    await api.kanban.deleteComment(kbOpenTask,cid);
+    await api.kanban.deleteComment(kbOpenTask.id,cid);
     kbComments=kbComments.filter(function(c){return c.id!==cid;});
     var el=document.getElementById('kb-comment-'+cid);if(el)el.remove();
   }catch(err){alert('削除エラー: '+err.message);}
