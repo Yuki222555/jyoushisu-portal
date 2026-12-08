@@ -1,7 +1,7 @@
 import os
 import time
 from collections import defaultdict
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, session
 from werkzeug.utils import secure_filename
 from db import get_conn
 
@@ -133,9 +133,10 @@ def add_task():
         ).fetchone()[0]
         cur = conn.execute(
             "INSERT INTO kb_tasks (column_id, title, description, assignee, due_date, "
-            "cover_color, sort_order) VALUES (?,?,?,?,?,?,?)",
+            "cover_color, sort_order, created_by) VALUES (?,?,?,?,?,?,?,?)",
             (col_id, title, data.get("description", ""), data.get("assignee", ""),
-             data.get("dueDate", ""), data.get("coverColor", ""), max_order + 10)
+             data.get("dueDate", ""), data.get("coverColor", ""), max_order + 10,
+             session.get("user_id"))
         )
         row = conn.execute("SELECT * FROM kb_tasks WHERE id=?", (cur.lastrowid,)).fetchone()
         tasks = [_task(row)]
@@ -296,6 +297,42 @@ def delete_comment(tid, cid):
     with get_conn() as conn:
         conn.execute("DELETE FROM kb_comments WHERE id=? AND task_id=?", (cid, tid))
     return "", 204
+
+
+# ── 通知 ─────────────────────────────────────────────────────────
+@kanban_bp.get("/notifications")
+def get_notifications():
+    uid = session.get("user_id")
+    if not uid:
+        return jsonify(error="unauthorized"), 401
+    with get_conn() as conn:
+        user = conn.execute("SELECT notif_read_at FROM users WHERE id=?", (uid,)).fetchone()
+        read_at = user["notif_read_at"] if user else None
+        rows = conn.execute("""
+            SELECT c.id, c.task_id, c.author, c.content, c.created_at,
+                   t.title AS task_title
+            FROM kb_comments c
+            JOIN kb_tasks t ON t.id = c.task_id
+            WHERE t.created_by = ? AND t.archived = 0
+            ORDER BY c.created_at DESC
+            LIMIT 50
+        """, (uid,)).fetchall()
+        notifs = [dict(r) for r in rows]
+        unread = sum(1 for n in notifs if not read_at or n["created_at"] > read_at)
+    return jsonify({"notifications": notifs, "unreadCount": unread, "readAt": read_at})
+
+
+@kanban_bp.post("/notifications/read")
+def mark_notifications_read():
+    uid = session.get("user_id")
+    if not uid:
+        return jsonify(error="unauthorized"), 401
+    with get_conn() as conn:
+        conn.execute(
+            "UPDATE users SET notif_read_at=datetime('now','localtime') WHERE id=?",
+            (uid,)
+        )
+    return jsonify({"ok": True})
 
 
 # ── チェックリスト ─────────────────────────────────────────────────

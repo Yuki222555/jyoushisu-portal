@@ -127,6 +127,9 @@ const api = (() => {
     updateLabel:   (id, data)    => put(`/api/kb/labels/${id}`, data),
     deleteLabel:   (id)          => del(`/api/kb/labels/${id}`),
 
+    getNotifications:  ()          => get("/api/kb/notifications"),
+    readNotifications: ()          => post("/api/kb/notifications/read", {}),
+
     getComments:    (tid)          => get(`/api/kb/tasks/${tid}/comments`),
     addComment:     (tid, data)   => post(`/api/kb/tasks/${tid}/comments`, data),
     updateComment:  (tid, cid, d) => put(`/api/kb/tasks/${tid}/comments/${cid}`, d),

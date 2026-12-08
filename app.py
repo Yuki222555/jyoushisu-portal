@@ -247,6 +247,8 @@ def _init_db():
         "ALTER TABLE kb_tasks ADD COLUMN reminder TEXT DEFAULT ''",
         "ALTER TABLE board_plans ADD COLUMN actual_hours REAL DEFAULT NULL",
         "ALTER TABLE board_plans ADD COLUMN category TEXT DEFAULT ''",
+        "ALTER TABLE kb_tasks ADD COLUMN created_by INTEGER DEFAULT NULL",
+        "ALTER TABLE users ADD COLUMN notif_read_at TEXT DEFAULT NULL",
     ]:
         try:
             conn.execute(sql)

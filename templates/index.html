@@ -304,6 +304,23 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .kb-cmt-btn{background:none;border:none;padding:2px 7px;font:inherit;font-size:11px;color:var(--fm);cursor:pointer;border-radius:4px;line-height:1.4}
 .kb-cmt-btn:hover{background:var(--al);color:var(--fg)}
 .kb-cmt-del:hover{color:#e24b4a!important}
+.notif-badge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 3px;background:var(--re);color:#fff;font-size:10px;font-weight:700;border-radius:999px;border:2px solid var(--sf);display:flex;align-items:center;justify-content:center;pointer-events:none;line-height:1}
+.nb-panel{position:absolute;top:calc(100% + 8px);right:0;width:320px;max-height:440px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--shm);z-index:200;overflow:hidden;display:flex;flex-direction:column}
+.nb-ph{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.nb-ph-title{font-size:13px;font-weight:700;color:var(--fg)}
+.nb-clear{font-size:11.5px;color:var(--ac);cursor:pointer;border:none;background:none;font-family:inherit;padding:0}
+.nb-clear:hover{text-decoration:underline}
+.nb-list{overflow-y:auto;flex:1}
+.nb-item{display:flex;align-items:flex-start;gap:10px;padding:9px 13px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .12s;position:relative}
+.nb-item:last-child{border-bottom:none}
+.nb-item:hover{background:var(--al)}
+.nb-unread::before{content:'';position:absolute;left:5px;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:var(--ac)}
+.nb-av{width:28px;height:28px;min-width:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;margin-top:1px}
+.nb-body{flex:1;min-width:0}
+.nb-task{font-size:12px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+.nb-comment{font-size:11.5px;color:var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.nb-meta{font-size:10.5px;color:var(--fl)}
+.nb-empty{padding:24px;text-align:center;font-size:12.5px;color:var(--fl)}
 /* label picker (Trello style) */
 .kb-label-ed{position:fixed;background:var(--sf);border:1px solid var(--bd);border-radius:9px;box-shadow:var(--shm);z-index:1100;width:280px;overflow-y:auto;max-height:85vh}
 .kb-lp-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px;font-size:13px;font-weight:700;color:var(--fg);border-bottom:1px solid var(--bd)}
@@ -418,6 +435,10 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
     <div class="tbadge">🔒 情シス限定</div>
     <div class="sbox"><span style="color:var(--fl);font-size:14px">🔍</span><input type="text" placeholder="手順書・問い合わせ・システムを検索"></div>
     <div class="sp"></div>
+    <div style="position:relative;flex-shrink:0" id="notif-wrap">
+      <div class="ib" id="notif-bell" onclick="toggleNotifPanel()" title="通知">🔔<span class="notif-badge" id="notif-badge" style="display:none"></span></div>
+      <div class="nb-panel" id="notif-panel" style="display:none"></div>
+    </div>
     <div style="position:relative;flex-shrink:0">
       <div class="av" id="user-avatar" onclick="toggleUserMenu(event)" style="border-radius:50%;font-size:16px;background:#1878c8;user-select:none">?</div>
     </div>
@@ -4810,6 +4831,7 @@ async function adminDelete(uid){
 // ══════════════════════════════════════════════
 function initApp(){
   ld();lf();renderFavBtns();renderFavNav();renderQuickLinks();updateDashInqCount();
+  loadNotifications();
   var isAdm=window.currentUser&&window.currentUser.role==='admin';
   var navAdmin=document.getElementById('nav-admin');
   if(navAdmin)navAdmin.style.display=isAdm?'':'none';
@@ -4817,6 +4839,114 @@ function initApp(){
   if(!isAdm){h='inquiries';}
   else if(h==='admin'&&!isAdm){h='';}
   go(h&&document.getElementById('view-'+h)?h:(isAdm?'dashboard':'inquiries'));
+}
+
+// ══════════════════════════════════════════════
+// 通知ベル
+// ══════════════════════════════════════════════
+var _notifOpen=false;
+var _notifData=[];
+var _notifUnread=0;
+var _notifReadAt=null;
+
+async function loadNotifications(){
+  try{
+    var d=await api.kanban.getNotifications();
+    _notifData=d.notifications||[];
+    _notifUnread=d.unreadCount||0;
+    _notifReadAt=d.readAt||null;
+    var badge=document.getElementById('notif-badge');
+    if(badge){
+      badge.textContent=_notifUnread>9?'9+':String(_notifUnread||'');
+      badge.style.display=_notifUnread>0?'flex':'none';
+    }
+  }catch(e){}
+}
+
+function toggleNotifPanel(){
+  var panel=document.getElementById('notif-panel');if(!panel)return;
+  _notifOpen=!_notifOpen;
+  if(_notifOpen){
+    renderNotifPanel();
+    panel.style.display='flex';
+    setTimeout(function(){document.addEventListener('click',notifOutsideClick,true);},0);
+  }else{
+    panel.style.display='none';
+    document.removeEventListener('click',notifOutsideClick,true);
+  }
+}
+
+function notifOutsideClick(e){
+  var wrap=document.getElementById('notif-wrap');
+  if(wrap&&!wrap.contains(e.target)){
+    _notifOpen=false;
+    var panel=document.getElementById('notif-panel');
+    if(panel)panel.style.display='none';
+    document.removeEventListener('click',notifOutsideClick,true);
+  }
+}
+
+function renderNotifPanel(){
+  var panel=document.getElementById('notif-panel');if(!panel)return;
+  var avColors=['#1D9E75','#378ADD','#D85A30','#7F77DD','#D4537E','#BA7517'];
+  panel.innerHTML=
+    '<div class="nb-ph">'+
+      '<span class="nb-ph-title">🔔 通知</span>'+
+      (_notifUnread>0?'<button class="nb-clear" onclick="markAllNotifsRead()">すべて既読</button>':'')+
+    '</div>'+
+    '<div class="nb-list">'+
+      (_notifData.length?
+        _notifData.map(function(n){
+          var isUnread=!_notifReadAt||n.created_at>_notifReadAt;
+          var initial=(n.author||'?').charAt(0);
+          var color=avColors[(n.author||'').charCodeAt(0)%avColors.length]||'#7F77DD';
+          return '<div class="nb-item'+(isUnread?' nb-unread':'')+'" onclick="notifGoToTask('+n.task_id+')">'+
+            '<div class="nb-av" style="background:'+xe2(color)+'">'+xe2(initial)+'</div>'+
+            '<div class="nb-body">'+
+              '<div class="nb-task">'+xe2(n.task_title||'(タスク)')+'</div>'+
+              '<div class="nb-comment">'+xe2((n.author||'')+'：'+n.content)+'</div>'+
+              '<div class="nb-meta">'+xe2(notifTimeAgo(n.created_at))+'</div>'+
+            '</div>'+
+          '</div>';
+        }).join(''):
+        '<div class="nb-empty">通知はありません</div>')+
+    '</div>';
+}
+
+function notifTimeAgo(dt){
+  if(!dt)return '';
+  var d=new Date(dt.replace(' ','T'));
+  var diff=Math.floor((Date.now()-d)/1000);
+  if(diff<60)return 'たった今';
+  if(diff<3600)return Math.floor(diff/60)+'分前';
+  if(diff<86400)return Math.floor(diff/3600)+'時間前';
+  if(diff<604800)return Math.floor(diff/86400)+'日前';
+  return dt.slice(0,10);
+}
+
+async function markAllNotifsRead(){
+  try{
+    await api.kanban.readNotifications();
+    _notifUnread=0;
+    _notifReadAt=new Date().toISOString().replace('T',' ').slice(0,19);
+    var badge=document.getElementById('notif-badge');
+    if(badge)badge.style.display='none';
+    renderNotifPanel();
+  }catch(e){}
+}
+
+function notifGoToTask(taskId){
+  _notifOpen=false;
+  var panel=document.getElementById('notif-panel');
+  if(panel)panel.style.display='none';
+  document.removeEventListener('click',notifOutsideClick,true);
+  go('kanban');
+  setTimeout(async function(){
+    if(!kbTasks.length){
+      try{var r=await Promise.all([api.kanban.getColumns(),api.kanban.getTasks(),api.kanban.getLabels()]);kbCols=r[0];kbTasks=r[1];kbLabels=r[2];kbRenderLayout();}catch(e){}
+    }
+    kbOpenModal(taskId);
+  },200);
 }
 
 checkAuth();
