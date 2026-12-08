@@ -370,9 +370,10 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .kb-col-color-swatch.sel{border-color:var(--fg)}
 .kb-menu-btn{background:none;border:none;cursor:pointer;color:var(--fm);font-size:18px;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}.kb-menu-btn:hover{background:var(--al);color:var(--ac)}.kb-board-toolbar{display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:44px;background:var(--ac);flex-shrink:0;position:sticky;top:0;z-index:10}.kb-board-toolbar .kb-menu-btn{color:rgba(255,255,255,.9)}.kb-board-toolbar .kb-menu-btn:hover{background:rgba(255,255,255,.18);color:#fff}.kb-filter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}.kb-assignee-sel{height:28px;border:1.5px solid rgba(255,255,255,.3);border-radius:6px;padding:0 8px;font:inherit;font-size:12.5px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;min-width:100px}.kb-filter-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;cursor:default;border:2px solid currentColor}.kb-filter-pill-clear{background:none;border:none;cursor:pointer;font-size:12px;padding:0 2px;margin-left:2px;line-height:1;color:inherit;opacity:.7}.kb-filter-pill-clear:hover{opacity:1}.kb-arc-mo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1200;display:flex;align-items:center;justify-content:center;padding:20px 16px}.kb-arc-box{background:var(--sf);border-radius:12px;width:520px;max-width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:var(--shl)}.kb-arc-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bd);flex-shrink:0}.kb-arc-head-title{font-size:16px;font-weight:700;color:var(--fg)}.kb-arc-search{margin:12px 20px 0;border:1.5px solid var(--bd);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;color:var(--fg);background:var(--bg);outline:none;width:calc(100% - 40px);box-sizing:border-box;flex-shrink:0}.kb-arc-search:focus{border-color:var(--ac)}.kb-arc-list{flex:1;overflow-y:auto;padding:12px 20px 20px}.kb-arc-item{border:1px solid var(--bd);border-radius:8px;padding:11px 13px;margin-top:8px;background:var(--sf2)}.kb-arc-item-title{font:600 13px/1.4 inherit;color:var(--fg);margin-bottom:5px}.kb-arc-item-meta{font-size:11.5px;color:var(--fl);margin-bottom:7px}.kb-arc-item-actions{display:flex;gap:7px}.kb-arc-item-actions button{padding:4px 11px;border-radius:6px;border:1.5px solid var(--bd);background:var(--sf);font:600 12px inherit;cursor:pointer;color:var(--fg);transition:.12s}.kb-arc-item-actions button:hover{border-color:var(--ac);color:var(--ac)}.kb-arc-item-actions button.del:hover{border-color:var(--re);color:var(--re)}.kb-arc-empty{text-align:center;padding:36px;color:var(--fm);font-size:13px}
 @media(max-width:768px){.kb-layout{flex-direction:column}.kb-inbox{width:100%;border-right:none;border-bottom:1px solid var(--bd);max-height:200px}.kb-mo-box{flex-direction:column}.kb-mo-right{width:100%;border-left:none;border-top:1px solid var(--bd)}}
-#setup-float-nav{position:fixed;right:16px;top:50%;transform:translateY(-50%);background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--shm);display:none;flex-direction:column;z-index:200;overflow:hidden;min-width:76px}
+#setup-float-nav{position:fixed;right:16px;top:calc(50% - 60px);background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--shm);display:none;flex-direction:column;z-index:200;overflow:hidden;min-width:76px;user-select:none}
 #setup-float-nav.vis{display:flex}
-.sfn-hd{font-size:9.5px;color:var(--fm);text-align:center;padding:5px 4px 3px;font-weight:600;letter-spacing:.3px}
+.sfn-hd{font-size:9.5px;color:var(--fm);text-align:center;padding:5px 4px 3px;font-weight:600;letter-spacing:.3px;cursor:grab;background:var(--sf2)}
+.sfn-hd:active{cursor:grabbing}
 .sfn-sep{height:1px;background:var(--bd)}
 .sfn-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;cursor:pointer;border:none;background:transparent;color:var(--fm);font:inherit;font-size:10.5px;line-height:1.3;text-align:center;transition:background .15s;width:100%}
 .sfn-btn:hover{background:var(--al);color:var(--fg)}
@@ -631,14 +632,17 @@ function savePC(){
   sv();renderPC();closeM()
 }
 function delPC(id){if(!confirm('「'+id+'」を削除しますか？'))return;pcd=pcd.filter(x=>x.id!==id);sv();renderPC()}
+var _viewScroll={};
 function go(v){
   if(window.currentUser&&window.currentUser.role!=='admin'&&v!=='inquiries'){v='inquiries';}
+  var curView=document.querySelector('.view.active');
+  if(curView)_viewScroll[curView.id]=curView.scrollTop;
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
   const el=document.getElementById('view-'+v);if(el)el.classList.add('active');
   document.querySelectorAll(`[data-v="${v}"]`).forEach(x=>x.classList.add('active'));
   location.hash=v;
-  if(v!=='pcsetup')sfnHide();
+  if(v!=='pcsetup'&&v!=='phonesetup')sfnHide();
   if(v==='pcinv')renderPC();
   if(v==='pcsetup')renderSetup();
   if(v==='testflight')renderTestFlight();
@@ -657,6 +661,7 @@ function go(v){
     adminLoad();
   }
   document.getElementById('sidebar').classList.remove('open');
+  setTimeout(function(){var ve=document.getElementById('view-'+v);if(ve&&_viewScroll['view-'+v])ve.scrollTop=_viewScroll['view-'+v];},60);
 }
 function renderDashFavs(){
   var el=document.getElementById('dash-favs');if(!el)return;
@@ -930,21 +935,62 @@ function toggleStep(id){
   if(tog)tog.textContent=body.classList.contains('hidden')?'▶':'▼';
 }
 var _setupTab='checklist';
-function sfnUpdate(){
+var _phoneTab='checklist';
+var _sfnMode='pc';
+function sfnUpdate(mode){
+  if(mode)_sfnMode=mode;
   var nav=document.getElementById('setup-float-nav');
   if(!nav)return;
   nav.classList.add('vis');
+  var isPhone=_sfnMode==='phone';
+  var curTab=isPhone?_phoneTab:_setupTab;
+  var switchFn=isPhone?'switchPhoneTab':'switchSetupTab';
   var tabs=[['checklist','📋','チェック\nリスト'],['config','⚙','設定値\n一覧'],['trouble','🔧','トラブル\n対応']];
-  nav.innerHTML='<div class="sfn-hd">タブ</div>'+
+  nav.innerHTML='<div class="sfn-hd">≡ タブ</div>'+
     tabs.map(function(t,i){
       return (i>0?'<div class="sfn-sep"></div>':'')+
-        '<button class="sfn-btn'+(_setupTab===t[0]?' act':'')+'" onclick="switchSetupTab(\''+t[0]+'\')">'+
+        '<button class="sfn-btn'+(curTab===t[0]?' act':'')+'" onclick="'+switchFn+'(\''+t[0]+'\')">'+
         '<span class="sfn-icon">'+t[1]+'</span>'+
         '<span>'+t[2].replace('\n','<br>')+'</span>'+
         '</button>';
     }).join('');
+  if(window._sfnInitDrag)window._sfnInitDrag();
 }
 function sfnHide(){var nav=document.getElementById('setup-float-nav');if(nav)nav.classList.remove('vis');}
+(function(){
+  var dragging=false,dx=0,dy=0,startX=0,startY=0,navEl=null;
+  function sfnInitDrag(){
+    navEl=document.getElementById('setup-float-nav');
+    if(!navEl)return;
+    var saved=null;try{saved=JSON.parse(localStorage.getItem('sfn-pos')||'null');}catch(e){}
+    if(saved&&saved.top!=null&&saved.left!=null){navEl.style.top=saved.top+'px';navEl.style.left=saved.left+'px';navEl.style.right='auto';}
+    var hd=navEl.querySelector('.sfn-hd');
+    if(!hd||hd._sfnDrag)return;
+    hd._sfnDrag=true;
+    hd.addEventListener('mousedown',function(e){
+      if(e.button!==0)return;
+      dragging=true;
+      var r=navEl.getBoundingClientRect();
+      dx=e.clientX-r.left;dy=e.clientY-r.top;
+      navEl.style.left=r.left+'px';navEl.style.top=r.top+'px';navEl.style.right='auto';
+      e.preventDefault();
+    });
+  }
+  document.addEventListener('mousemove',function(e){
+    if(!dragging||!navEl)return;
+    var nx=e.clientX-dx,ny=e.clientY-dy;
+    nx=Math.max(0,Math.min(window.innerWidth-navEl.offsetWidth,nx));
+    ny=Math.max(0,Math.min(window.innerHeight-navEl.offsetHeight,ny));
+    navEl.style.left=nx+'px';navEl.style.top=ny+'px';
+  });
+  document.addEventListener('mouseup',function(){
+    if(!dragging)return;
+    dragging=false;
+    if(navEl)try{localStorage.setItem('sfn-pos',JSON.stringify({left:parseInt(navEl.style.left),top:parseInt(navEl.style.top)}));}catch(e){}
+  });
+  document.addEventListener('DOMContentLoaded',sfnInitDrag);
+  window._sfnInitDrag=sfnInitDrag;
+})();
 function switchSetupTab(tab){
   _setupTab=tab;
   document.querySelectorAll('.setup-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
@@ -954,7 +1000,62 @@ function switchSetupTab(tab){
   if(tab==='config')renderSetupConfigPanel();
   const tp=document.getElementById('setup-trouble-panel');
   if(tp){tp.style.display=tab==='trouble'?'':'none';if(tab==='trouble')renderSetupTroublePanel();}
-  sfnUpdate();
+  sfnUpdate('pc');
+}
+function switchPhoneTab(tab){
+  _phoneTab=tab;
+  document.querySelectorAll('.phone-setup-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  var cp=document.getElementById('phone-checklist-panel');if(cp)cp.style.display=tab==='checklist'?'':'none';
+  var pp=document.getElementById('phone-config-panel');if(pp){pp.style.display=tab==='config'?'':'none';if(tab==='config')renderPhoneConfigPanel();}
+  var tp=document.getElementById('phone-trouble-panel');if(tp){tp.style.display=tab==='trouble'?'':'none';if(tab==='trouble')renderPhoneTroublePanel();}
+  sfnUpdate('phone');
+}
+function renderPhoneConfigPanel(){
+  var cp=document.getElementById('phone-config-panel');if(!cp||cp.dataset.loaded)return;
+  cp.dataset.loaded='1';
+  function scGrp(title,rows){
+    return '<div style="margin-bottom:14px"><div style="font-size:12px;font-weight:700;color:var(--fg);margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--bd)">'+title+'</div>'+
+      '<table style="width:100%;border-collapse:collapse">'+
+      rows.map(function(r){return '<tr><td style="padding:5px 8px;font-size:12.5px;color:var(--fm);white-space:nowrap;width:40%">'+r[0]+'</td><td style="padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--fg)">'+r[1]+'</td></tr>';}).join('')+
+      '</table></div>';
+  }
+  cp.innerHTML=
+    '<div class="sc"><div class="sh2"><div class="sti">⚙ iPhoneセットアップ設定値一覧</div></div>'+
+    '<div style="padding:14px 18px">'+
+    scGrp('📶 Wi-Fi・ネットワーク',[
+      ['Wi-Fi SSID（社内）','NF-Office-5G'],['Wi-Fi SSID（来客）','NF-Guest'],['VPN','不要（社内のみ）'],
+    ])+
+    scGrp('📧 メール設定',[
+      ['メールアプリ','Outlook'],['アカウント種別','Microsoft 365'],['ドメイン','nakayamafudousan.co.jp'],
+    ])+
+    scGrp('📱 アプリインストール',[
+      ['必須アプリ','WaWa / AiiPo / Outlook / Teams'],['営業職追加','NODE（要IT申請）'],['TestFlight','テスト用アプリ（TestFlight手順参照）'],
+    ])+
+    scGrp('🔒 セキュリティ設定',[
+      ['Face ID / Touch ID','必ず設定'],['自動ロック','1分以内に設定'],['パスコード','6桁以上'],
+    ])+
+    '</div></div>';
+}
+function renderPhoneTroublePanel(){
+  var tp=document.getElementById('phone-trouble-panel');if(!tp||tp.dataset.loaded)return;
+  tp.dataset.loaded='1';
+  var items=[
+    {symptom:'Wi-Fiにつながらない',solution:'設定 → Wi-Fi → 対象SSIDを長押し → 「このネットワークの設定を削除」→ 再接続。解決しない場合は機内モードON/OFF。'},
+    {symptom:'Outlookでメールが届かない',solution:'Outlookアプリを強制終了して再起動。解決しない場合はアカウント削除 → 再追加。'},
+    {symptom:'WaWaにログインできない',solution:'Safariのキャッシュをクリア（設定 → Safari → 履歴とWebサイトデータを消去）またはChromeで試す。'},
+    {symptom:'アプリが落ちる / 動作が重い',solution:'端末を再起動。設定 → 一般 → iPhoneを再起動。iOS・アプリのアップデートを確認。'},
+    {symptom:'Face ID / Touch IDが使えない',solution:'設定 → Face IDとパスコード（またはTouch IDとパスコード）→ 再登録。'},
+    {symptom:'Apple IDでサインインできない',solution:'Apple IDとパスワードを再確認。二段階認証の確認コードが届くか確認。解決しない場合はITへ連絡。'},
+  ];
+  tp.innerHTML=
+    '<div class="sc"><div class="sh2"><div class="sti">🔧 iPhoneトラブル対応</div></div>'+
+    '<div style="padding:14px 18px;display:flex;flex-direction:column;gap:10px">'+
+    items.map(function(it){
+      return '<div style="border:1px solid var(--bd);border-radius:8px;overflow:hidden">'+
+        '<div style="padding:8px 14px;background:var(--sf2);font-size:12.5px;font-weight:700;color:var(--fg)">🔴 '+xe2(it.symptom)+'</div>'+
+        '<div style="padding:8px 14px;font-size:12.5px;color:var(--fm);white-space:pre-wrap">'+xe2(it.solution)+'</div></div>';
+    }).join('')+
+    '</div></div>';
 }
 async function renderSetup(){
   var d=await mLoad('pcsetup');
@@ -2924,7 +3025,21 @@ async function renderPhoneSetup(){
     });
     html+='</div>';
   });
-  document.getElementById('php').innerHTML=html;
+  var checklistHtml=html;
+  var fullHtml=
+    '<div class="setup-tabs">'+
+    ['checklist','config','trouble'].map(function(t,i){
+      var icons=['📋','⚙','🔧'],labels=['チェックリスト','設定値一覧','トラブル対応'];
+      return '<button class="setup-tab phone-setup-tab'+(_phoneTab===t?' active':'')+'" data-tab="'+t+'" onclick="switchPhoneTab(\''+t+'\')">'+icons[i]+' '+labels[i]+'</button>';
+    }).join('')+
+    '</div>'+
+    '<div class="setup-panel" id="phone-checklist-panel" style="display:'+(_phoneTab==='checklist'?'':'none')+'">'+checklistHtml+'</div>'+
+    '<div class="setup-panel" id="phone-config-panel" style="display:'+(_phoneTab==='config'?'':'none')+'"><div style="padding:40px;text-align:center;color:var(--fm)">読み込み中…</div></div>'+
+    '<div class="setup-panel" id="phone-trouble-panel" style="display:'+(_phoneTab==='trouble'?'':'none')+'"><div style="padding:40px;text-align:center;color:var(--fm)">読み込み中…</div></div>';
+  document.getElementById('php').innerHTML=fullHtml;
+  sfnUpdate('phone');
+  if(_phoneTab==='config')renderPhoneConfigPanel();
+  if(_phoneTab==='trouble')renderPhoneTroublePanel();
 }
 
 /* ===== OPS MANUAL ===== */
@@ -2970,10 +3085,36 @@ var OM={
 ['メール送受信確認'],['プリンタ接続確認'],['SharePoint同期確認'],['OneDrive同期確認'],
 ]},
 };
-function omSave(){try{localStorage.setItem('it-ops',JSON.stringify({type:omType,state:omState}))}catch(e){}}
-function omLoad(){try{var s=localStorage.getItem('it-ops');if(s){var d=JSON.parse(s);omType=d.type&&omGetData()[d.type]?d.type:omType;omState=d.state||{}}}catch(e){}}
+var omPerson='';
+function omPersonKey(){return 'it-ops:'+(omPerson.trim()||'__default__');}
+function omSave(){
+  try{
+    if(omPerson.trim()){
+      var persons=JSON.parse(localStorage.getItem('it-ops-persons')||'[]');
+      if(!persons.includes(omPerson.trim())){persons.push(omPerson.trim());localStorage.setItem('it-ops-persons',JSON.stringify(persons));}
+    }
+    localStorage.setItem(omPersonKey(),JSON.stringify({type:omType,state:omState}));
+  }catch(e){}
+}
+function omLoad(){
+  try{
+    var s=localStorage.getItem(omPersonKey());
+    if(s){var d=JSON.parse(s);omType=d.type&&omGetData()[d.type]?d.type:omType;omState=d.state||{};}
+    else{omState={};}
+  }catch(e){}
+}
+function omPersonList(){
+  try{return JSON.parse(localStorage.getItem('it-ops-persons')||'[]');}catch(e){return [];}
+}
+function omChangePerson(name){
+  omPerson=name.trim();
+  omLoad();
+  renderOpsManual();
+}
 function omGetData(){return _mCache.opsmanual||OM;}
 async function renderOpsManual(){
+  var _ov=document.getElementById('view-opsmanual');
+  var _oScroll=_ov?_ov.scrollTop:0;
   await mLoad('opsmanual');
   omLoad();
   var omData=omGetData();
@@ -3020,6 +3161,21 @@ async function renderOpsManual(){
         '</div>';
     }).join('');
   }
+  var doneCount=items.filter(function(item,i){return omState[omType+'_'+i]===1||omState[omType+'_'+i]===2;}).length;
+  var totalCount=items.length;
+  var pct=totalCount?Math.round(doneCount/totalCount*100):0;
+  var personList=omPersonList();
+  var personHtml='<div class="sp-info" style="margin-bottom:0">'+
+    '<div class="sp-field"><div class="sp-label">👤 担当者名</div>'+
+    '<input class="sp-input" id="om-person-inp" placeholder="山田 花子" value="'+xe2(omPerson)+'" onchange="omChangePerson(this.value)">'+
+    '</div>'+
+    (personList.length?
+      '<div class="sp-field" style="flex-wrap:wrap;gap:4px"><div class="sp-label" style="white-space:nowrap">履歴</div><div style="display:flex;gap:4px;flex-wrap:wrap">'+
+      personList.map(function(p){return '<button onclick="document.getElementById(\'om-person-inp\').value=\''+xe2(p)+'\';omChangePerson(\''+xe2(p)+'\')" style="padding:2px 10px;border-radius:12px;border:1.5px solid var(--bd);background:'+(p===omPerson?'var(--ac)':'var(--sf)')+';color:'+(p===omPerson?'#fff':'var(--fg)')+';font:600 12px inherit;cursor:pointer">'+xe2(p)+'</button>';}).join('')+
+      '</div></div>':'')+
+    '</div>';
+  var progHtml=(!isEdit&&omPerson)?
+    '<div class="sp-prog" style="margin-bottom:0"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px"><div style="font-size:13px;font-weight:700">📊 進捗（'+xe2(omType)+'）</div><div style="font-size:12.5px;color:var(--fm)">'+doneCount+' / '+totalCount+' 完了 ('+pct+'%)</div></div><div class="sp-pbar"><div class="sp-pfill" style="width:'+pct+'%"></div></div></div>':'';
   document.getElementById('omp').innerHTML=
     editBar+
     '<div class="ph"><div><div class="ptw"><button class="btn2" onclick="go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
@@ -3028,9 +3184,12 @@ async function renderOpsManual(){
     (isEdit?'':
       '<button class="btn2" onclick="Object.keys(omState).forEach(function(k){if(k.indexOf(omType+\'_\')===0)delete omState[k]});omSave();renderOpsManual()" style="font-size:12px;padding:5px 10px">リセット</button>')+
     editBtn+'</div>'+
+    personHtml+
+    progHtml+
     '<div class="sc" style="padding:14px 18px"><div style="display:flex;gap:8px;flex-wrap:wrap">'+tabHtml+'</div></div>'+
     '<div class="sc"><div class="sh2"><div class="sti">'+xe2(icon)+' '+xe2(omType)+'の作業チェックリスト</div></div>'+
     listHtml+'</div>';
+  if(_ov&&_oScroll)setTimeout(function(){_ov.scrollTop=_oScroll;},30);
 }
 function omAddItem(){
   var list=document.getElementById('om-edit-list');
