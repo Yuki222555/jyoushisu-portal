@@ -271,6 +271,26 @@ def add_comment(tid):
     return jsonify(dict(row)), 201
 
 
+@kanban_bp.put("/tasks/<int:tid>/comments/<int:cid>")
+def update_comment(tid, cid):
+    uid = session.get("user_id")
+    if not uid:
+        return jsonify(error="unauthorized"), 401
+    data = request.get_json(force=True) or {}
+    content = data.get("content", "").strip()
+    if not content:
+        return jsonify(error="content required"), 400
+    with get_conn() as conn:
+        conn.execute(
+            "UPDATE kb_comments SET content=? WHERE id=? AND task_id=?",
+            (content, cid, tid)
+        )
+        row = conn.execute("SELECT * FROM kb_comments WHERE id=?", (cid,)).fetchone()
+    if not row:
+        return jsonify(error="not found"), 404
+    return jsonify(dict(row))
+
+
 @kanban_bp.delete("/tasks/<int:tid>/comments/<int:cid>")
 def delete_comment(tid, cid):
     with get_conn() as conn:

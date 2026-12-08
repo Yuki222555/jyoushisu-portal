@@ -127,9 +127,10 @@ const api = (() => {
     updateLabel:   (id, data)    => put(`/api/kb/labels/${id}`, data),
     deleteLabel:   (id)          => del(`/api/kb/labels/${id}`),
 
-    getComments:   (tid)         => get(`/api/kb/tasks/${tid}/comments`),
-    addComment:    (tid, data)   => post(`/api/kb/tasks/${tid}/comments`, data),
-    deleteComment: (tid, cid)    => del(`/api/kb/tasks/${tid}/comments/${cid}`),
+    getComments:    (tid)          => get(`/api/kb/tasks/${tid}/comments`),
+    addComment:     (tid, data)   => post(`/api/kb/tasks/${tid}/comments`, data),
+    updateComment:  (tid, cid, d) => put(`/api/kb/tasks/${tid}/comments/${cid}`, d),
+    deleteComment:  (tid, cid)    => del(`/api/kb/tasks/${tid}/comments/${cid}`),
 
     getChecklists:      (tid)        => get(`/api/kb/tasks/${tid}/checklists`),
     addChecklist:       (tid, data)  => post(`/api/kb/tasks/${tid}/checklists`, data),
