@@ -3,6 +3,17 @@ import sqlite3
 from flask import Flask, render_template, jsonify
 from db import DB_PATH
 
+# .env ファイルがあれば自動読み込み（python-dotenv 不要）
+_env_path = os.path.join(os.path.dirname(__file__), '.env')
+if os.path.exists(_env_path):
+    with open(_env_path, encoding='utf-8') as _f:
+        for _line in _f:
+            _line = _line.strip()
+            if not _line or _line.startswith('#') or '=' not in _line:
+                continue
+            _k, _, _v = _line.partition('=')
+            os.environ.setdefault(_k.strip(), _v.strip())
+
 _DDL = """
 CREATE TABLE IF NOT EXISTS board_persons (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
