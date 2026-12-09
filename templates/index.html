@@ -1602,7 +1602,7 @@ var boardEditPlanId=null,boardEditTaskId=null,boardAddTask=false;
 var boardTaskStatusFilter='全て',boardTaskPriFilter='全て',boardTaskSearch='';
 var boardManagePersons=false,boardEditPersonIdx=-1;
 var boardWeekView=false,boardShowCal=false,boardCalYear=0,boardCalMonth=0;
-var lwCalDayStart=9;
+var lwCalDayStart=9.5;
 var lwLunchStart=0;
 var lwDraggedTimes={};
 var _lwDragDk='';
@@ -2128,7 +2128,8 @@ function boardLWCalHTML(){
       nowLine='<div class="lw-now-line" style="top:'+nowTop+'px"><div class="lw-now-dot"></div></div>';}}
   /* セレクトオプション */
   var startOpts='';
-  for(var hh=7;hh<=11;hh++)startOpts+='<option value="'+hh+'"'+(hh===lwCalDayStart?' selected':'')+'>'+hh+':00</option>';
+  var startTimes=[7,7.5,8,8.5,9,9.5,10,10.5,11,11.5];
+  startTimes.forEach(function(t){startOpts+='<option value="'+t+'"'+(t===lwCalDayStart?' selected':'')+'>'+formatHHMM(t)+'</option>';});
   var lunchTimes=[10,10.5,11,11.5,12,12.5,13,13.5,14];
   var lunchOpts='<option value="0"'+(lwLunchStart===0?' selected':'')+'>なし</option>';
   lunchTimes.forEach(function(t){lunchOpts+='<option value="'+t+'"'+(lwLunchStart===t?' selected':'')+'>'+formatHHMM(t)+'〜</option>';});
