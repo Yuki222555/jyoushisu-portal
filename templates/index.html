@@ -1603,6 +1603,7 @@ var boardTaskStatusFilter='全て',boardTaskPriFilter='全て',boardTaskSearch='
 var boardManagePersons=false,boardEditPersonIdx=-1;
 var boardWeekView=false,boardShowCal=false,boardCalYear=0,boardCalMonth=0;
 var lwCalDayStart=9;
+var lwLunchStart=0;
 var _lwSugData=[];
 var boardDeadlineView=false,boardMeetingReviewOpen=true;
 var boardExportOpen=false;
@@ -2022,6 +2023,11 @@ function boardLWCalHTML(){
   var events=[],curH=lwCalDayStart;
   items.forEach(function(item){
     var h=parseFloat(item.hours)||1,color=PLAN_CAT_COLORS[item.category]||'#1878c8';
+    // お昼ブレーク: カーソルがお昼中なら昼休み後へジャンプ
+    if(lwLunchStart>0){
+      if(curH>=lwLunchStart&&curH<lwLunchStart+1) curH=lwLunchStart+1;
+      else if(curH<lwLunchStart&&curH+h>lwLunchStart) curH=lwLunchStart+1;
+    }
     events.push({task:item.task,category:item.category,startH:curH,endH:curH+h,hours:h,done:item.done,color:color});
     curH+=h;
   });
@@ -2043,21 +2049,42 @@ function boardLWCalHTML(){
       (height>28?'<div class="lw-ev-tm" style="color:var(--fm)">'+formatHHMM(ev.startH)+' – '+formatHHMM(ev.endH)+'</div>':'')+
       '</div>';
   }).join('');
+  /* お昼ブロック */
+  var lunchBlock='';
+  if(lwLunchStart>0){
+    var ls=Math.max(lwLunchStart,dayStart),le=Math.min(lwLunchStart+1,dayEnd);
+    if(ls<le){
+      var lt=(ls-dayStart)*pxPerHour+2,lh2=(le-ls)*pxPerHour-4;
+      lunchBlock='<div style="position:absolute;top:'+lt+'px;height:'+lh2+'px;left:42px;right:4px;'+
+        'background:var(--sf2);border:1.5px dashed #9ca3af;border-radius:4px;z-index:1;'+
+        'display:flex;align-items:center;justify-content:center;gap:5px">'+
+        '<span style="font-size:13px">🍱</span>'+
+        '<span style="font-size:11.5px;color:var(--fm);font-weight:600">お昼休み</span>'+
+        '<span style="font-size:10.5px;color:var(--fm)">'+formatHHMM(lwLunchStart)+'–'+formatHHMM(lwLunchStart+1)+'</span>'+
+        '</div>';
+    }
+  }
   var nowLine='';
   if(boardDate===schToday()){var now=new Date(),nowH=now.getHours()+now.getMinutes()/60;
     if(nowH>dayStart&&nowH<dayEnd){var nowTop=(nowH-dayStart)*pxPerHour;
       nowLine='<div class="lw-now-line" style="top:'+nowTop+'px"><div class="lw-now-dot"></div></div>';}}
+  /* セレクトオプション */
   var startOpts='';
   for(var hh=7;hh<=11;hh++)startOpts+='<option value="'+hh+'"'+(hh===lwCalDayStart?' selected':'')+'>'+hh+':00</option>';
+  var lunchTimes=[10,10.5,11,11.5,12,12.5,13,13.5,14];
+  var lunchOpts='<option value="0"'+(lwLunchStart===0?' selected':'')+'>なし</option>';
+  lunchTimes.forEach(function(t){lunchOpts+='<option value="'+t+'"'+(lwLunchStart===t?' selected':'')+'>'+formatHHMM(t)+'〜</option>';});
   var hasItems=events.length>0;
   var endTime=hasItems?formatHHMM(events[events.length-1].endH):'—';
-  var totalH=hasItems?Math.round((events[events.length-1].endH-lwCalDayStart)*10)/10:0;
+  var totalTaskH=events.reduce(function(s,ev){return s+(ev.endH-ev.startH);},0);
+  var lunchLabel=lwLunchStart>0?'<span style="font-size:11px;background:#f3f4f6;color:#6b7280;padding:2px 7px;border-radius:12px;margin-left:4px">🍱 '+formatHHMM(lwLunchStart)+'</span>':'';
   return'<div style="padding:0 18px 20px"><div class="sc" style="margin:0">'+
     '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'+
-    '<div style="display:flex;align-items:center;gap:8px">'+
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
     '<span style="font-size:16px;line-height:1">📲</span>'+
     '<strong style="font-size:14px">LINE WORKS カレンダー連携</strong>'+
     (hasItems?'<span style="font-size:11px;background:var(--al);color:var(--ac);padding:2px 8px;border-radius:12px;border:1px solid var(--ac)44">プレビュー表示中</span>':'')+
+    lunchLabel+
     '</div>'+
     '<div style="display:flex;gap:6px">'+
     '<button onclick="boardLWAutoSuggest()" class="btn2" style="font-size:12px;padding:5px 11px">✨ AI提案</button>'+
@@ -2066,13 +2093,15 @@ function boardLWCalHTML(){
     '<div style="padding:8px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bd);flex-wrap:wrap;background:var(--sf2)">'+
     '<span style="font-size:12px;color:var(--fm)">開始時間</span>'+
     '<select onchange="lwCalDayStart=parseInt(this.value);boardRender()" style="font-size:12px;padding:3px 6px;border:1px solid var(--bd);border-radius:4px;background:var(--sf);color:var(--fg)">'+startOpts+'</select>'+
+    '<span style="font-size:12px;color:var(--fm);margin-left:4px">🍱 お昼</span>'+
+    '<select onchange="lwLunchStart=parseFloat(this.value);boardRender()" style="font-size:12px;padding:3px 6px;border:1px solid var(--bd);border-radius:4px;background:var(--sf);color:var(--fg)">'+lunchOpts+'</select>'+
     '<span style="font-size:12px;color:var(--fm)">〜 '+endTime+'</span>'+
     '<span style="margin-left:auto;font-size:11.5px;color:'+(hasItems?'var(--ac)':'var(--fm)')+'">'+
-    (hasItems?'✓ '+events.length+'件 · '+totalH+'hを配置中':'タスクを追加するとカレンダーに自動プレビュー')+
+    (hasItems?'✓ '+events.length+'件 · '+Math.round(totalTaskH*10)/10+'h（昼除く）':'タスクを追加するとカレンダーに自動プレビュー')+
     '</span></div>'+
     '<div style="padding:14px 14px 10px;overflow-x:auto">'+
     '<div style="position:relative;height:'+timelineH+'px;min-width:260px">'+
-    hourLines+evBlocks+nowLine+
+    hourLines+lunchBlock+evBlocks+nowLine+
     '</div></div>'+
     '<div id="lw-sync-msg" style="padding:0 14px 10px;min-height:20px;font-size:12px;text-align:center"></div>'+
     '</div></div>';
