@@ -368,6 +368,7 @@ def create_app():
     from api.users import users_bp
     from api.setup_config import setup_config_bp
     from api.manuals import manuals_bp
+    from api.lineworks import lw_bp
 
     app.register_blueprint(board_bp,        url_prefix="/api/board")
     app.register_blueprint(devices_bp,      url_prefix="/api/devices")
@@ -380,6 +381,7 @@ def create_app():
     app.register_blueprint(users_bp,        url_prefix="/api/users")
     app.register_blueprint(setup_config_bp, url_prefix="/api/setup-config")
     app.register_blueprint(manuals_bp,      url_prefix="/api/manuals")
+    app.register_blueprint(lw_bp,           url_prefix="/api/lw")
 
     @app.errorhandler(400)
     def bad_request(e):

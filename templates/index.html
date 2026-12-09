@@ -380,6 +380,20 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 .sfn-btn.act{background:var(--al);color:var(--ac);font-weight:700}
 .sfn-icon{font-size:16px;line-height:1}
 @media(max-width:900px){ #setup-float-nav{display:none!important}}
+/* LINE WORKS Calendar */
+.lw-ev{position:absolute;border-radius:4px;padding:2px 6px;overflow:hidden;box-sizing:border-box;z-index:2}
+.lw-ev-nm{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.lw-ev-tm{font-size:9.5px;line-height:1.3}
+.lw-now-line{position:absolute;left:38px;right:0;border-top:2px solid #e53e3e;z-index:3;pointer-events:none}
+.lw-now-dot{position:absolute;left:-5px;top:-5px;width:8px;height:8px;border-radius:50%;background:#e53e3e}
+.lw-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:800;display:flex;align-items:flex-start;justify-content:center;padding-top:60px}
+.lw-modal-bx{background:var(--sf);border-radius:14px;width:min(500px,92vw);max-height:75vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:fadeIn .15s}
+.lw-sug-row{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--bd)}
+.lw-sug-row:last-child{border-bottom:none}
+.lw-sug-chk{width:16px;height:16px;accent-color:var(--ac);cursor:pointer;flex-shrink:0}
+.lw-sug-task{flex:1;font-size:13px}
+.lw-sug-cat{font-size:10.5px;padding:2px 7px;border-radius:12px;white-space:nowrap}
+.lw-sug-h{font-size:12px;color:var(--ac);font-weight:700;white-space:nowrap}
 </style>
 
 <div class="sidebar" id="sidebar">
@@ -1588,6 +1602,8 @@ var boardEditPlanId=null,boardEditTaskId=null,boardAddTask=false;
 var boardTaskStatusFilter='全て',boardTaskPriFilter='全て',boardTaskSearch='';
 var boardManagePersons=false,boardEditPersonIdx=-1;
 var boardWeekView=false,boardShowCal=false,boardCalYear=0,boardCalMonth=0;
+var lwCalDayStart=9;
+var _lwSugData=[];
 var boardDeadlineView=false,boardMeetingReviewOpen=true;
 var boardExportOpen=false;
 
@@ -1858,7 +1874,7 @@ function boardRender(){
   document.getElementById('boardp').innerHTML=
     '<div class="ph"><div><div class="ptw"><div class="pt">スケジュール管理</div><button class="fbtn" id="fb-board" onclick="toggleFav(\'board\',\'スケジュール管理\')">☆</button></div><div class="ps" style="margin-top:4px">作業予定・スケジュール管理（担当者管理）</div></div></div>'+
     '<div style="display:flex;gap:8px;padding:14px 18px 10px;align-items:center;flex-wrap:wrap">'+pH+gearBtn+'</div>'+
-    managePanel+catManagePanel+exportPanel+boardMeetingReviewHTML()+boardDailyHTML();
+    managePanel+catManagePanel+exportPanel+boardMeetingReviewHTML()+boardDailyHTML()+boardLWCalHTML();
   renderFavBtns();
   var _vb2=document.getElementById('view-board');if(_vb2)_vb2.scrollTop=_sy;
 }
@@ -1997,6 +2013,174 @@ function boardDailyAllHTML(){
     '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px">📅</span><strong style="font-size:14px">今日のスケジュール</strong></div>'+dateNav+'</div></div>'+
     '<div style="display:flex;gap:10px;padding:12px 14px;flex-wrap:wrap">'+cols+'</div></div>';
 }
+/* -- LINE WORKS Calendar integration -- */
+function formatHHMM(h){var hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm>=60){hh++;mm=0;}return(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;}
+function boardLWCalHTML(){
+  if(boardPerson==='全体'||boardWeekView||boardShowCal)return'';
+  var dk=boardPerson+'||'+boardDate;
+  var items=(boardPlanData[dk]||[]).filter(function(i){return i.hours>0;});
+  var events=[],curH=lwCalDayStart;
+  items.forEach(function(item){
+    var h=parseFloat(item.hours)||1,color=PLAN_CAT_COLORS[item.category]||'#1878c8';
+    events.push({task:item.task,category:item.category,startH:curH,endH:curH+h,hours:h,done:item.done,color:color});
+    curH+=h;
+  });
+  var dayStart=8,dayEnd=19,pxPerHour=54,timelineH=(dayEnd-dayStart)*pxPerHour;
+  var hourLines='';
+  for(var h=dayStart;h<=dayEnd;h++){
+    var top=(h-dayStart)*pxPerHour;
+    hourLines+='<div style="position:absolute;top:'+top+'px;left:38px;right:0;border-top:1px solid var(--bd)"></div>';
+    if(h<dayEnd)hourLines+='<div style="position:absolute;top:'+(top+pxPerHour/2)+'px;left:38px;right:0;border-top:1px dashed var(--bd);opacity:.4"></div>';
+    hourLines+='<div style="position:absolute;top:'+(top-7)+'px;left:0;width:34px;text-align:right;font-size:10px;color:var(--fm);line-height:1">'+(h<10?'0':'')+h+':00</div>';
+  }
+  var evBlocks=events.map(function(ev){
+    var cs=Math.max(ev.startH,dayStart),ce=Math.min(ev.endH,dayEnd);
+    if(cs>=ce)return'';
+    var top=(cs-dayStart)*pxPerHour+2,height=(ce-cs)*pxPerHour-4;
+    if(height<2)return'';
+    return'<div class="lw-ev" style="top:'+top+'px;height:'+height+'px;left:42px;right:4px;background:'+ev.color+'1a;border-left:3px solid '+ev.color+';opacity:'+(ev.done?.5:1)+'">'+
+      '<div class="lw-ev-nm" style="color:'+ev.color+'">'+(ev.done?'✓ ':'')+xe(ev.task)+'</div>'+
+      (height>28?'<div class="lw-ev-tm" style="color:var(--fm)">'+formatHHMM(ev.startH)+' – '+formatHHMM(ev.endH)+'</div>':'')+
+      '</div>';
+  }).join('');
+  var nowLine='';
+  if(boardDate===schToday()){var now=new Date(),nowH=now.getHours()+now.getMinutes()/60;
+    if(nowH>dayStart&&nowH<dayEnd){var nowTop=(nowH-dayStart)*pxPerHour;
+      nowLine='<div class="lw-now-line" style="top:'+nowTop+'px"><div class="lw-now-dot"></div></div>';}}
+  var startOpts='';
+  for(var hh=7;hh<=11;hh++)startOpts+='<option value="'+hh+'"'+(hh===lwCalDayStart?' selected':'')+'>'+hh+':00</option>';
+  var hasItems=events.length>0;
+  var endTime=hasItems?formatHHMM(events[events.length-1].endH):'—';
+  var totalH=hasItems?Math.round((events[events.length-1].endH-lwCalDayStart)*10)/10:0;
+  return'<div style="padding:0 18px 20px"><div class="sc" style="margin:0">'+
+    '<div class="sh2"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'+
+    '<div style="display:flex;align-items:center;gap:8px">'+
+    '<span style="font-size:16px;line-height:1">📲</span>'+
+    '<strong style="font-size:14px">LINE WORKS カレンダー連携</strong>'+
+    (hasItems?'<span style="font-size:11px;background:var(--al);color:var(--ac);padding:2px 8px;border-radius:12px;border:1px solid var(--ac)44">プレビュー表示中</span>':'')+
+    '</div>'+
+    '<div style="display:flex;gap:6px">'+
+    '<button onclick="boardLWAutoSuggest()" class="btn2" style="font-size:12px;padding:5px 11px">✨ AI提案</button>'+
+    '<button onclick="boardLWSync()" style="font-size:12px;padding:5px 13px;border-radius:7px;border:none;background:#06c755;color:#fff;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;transition:.15s" onmouseover="this.style.background=\'#05a847\'" onmouseout="this.style.background=\'#06c755\'">▶ LINE WORKSへ反映</button>'+
+    '</div></div></div>'+
+    '<div style="padding:8px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bd);flex-wrap:wrap;background:var(--sf2)">'+
+    '<span style="font-size:12px;color:var(--fm)">開始時間</span>'+
+    '<select onchange="lwCalDayStart=parseInt(this.value);boardRender()" style="font-size:12px;padding:3px 6px;border:1px solid var(--bd);border-radius:4px;background:var(--sf);color:var(--fg)">'+startOpts+'</select>'+
+    '<span style="font-size:12px;color:var(--fm)">〜 '+endTime+'</span>'+
+    '<span style="margin-left:auto;font-size:11.5px;color:'+(hasItems?'var(--ac)':'var(--fm)')+'">'+
+    (hasItems?'✓ '+events.length+'件 · '+totalH+'hを配置中':'タスクを追加するとカレンダーに自動プレビュー')+
+    '</span></div>'+
+    '<div style="padding:14px 14px 10px;overflow-x:auto">'+
+    '<div style="position:relative;height:'+timelineH+'px;min-width:260px">'+
+    hourLines+evBlocks+nowLine+
+    '</div></div>'+
+    '<div id="lw-sync-msg" style="padding:0 14px 10px;min-height:20px;font-size:12px;text-align:center"></div>'+
+    '</div></div>';
+}
+function boardLWAutoSuggest(){
+  var prefix=boardPerson+'||';
+  var todayDow=new Date(boardDate.replace(/\//g,'-')).getDay();
+  var dowNames=['日','月','火','水','木','金','土'];
+  var freq={};
+  Object.keys(boardPlanData).forEach(function(k){
+    if(!k.startsWith(prefix))return;
+    var dateStr=k.replace(prefix,'');if(dateStr===boardDate)return;
+    var d=new Date(dateStr.replace(/\//g,'-'));if(isNaN(d.getTime()))return;
+    var w=d.getDay()===todayDow?3:1;
+    (boardPlanData[k]||[]).forEach(function(item){
+      if(!item.task)return;
+      var key=item.task+'\n'+(item.category||'');
+      if(!freq[key])freq[key]={task:item.task,category:item.category||'',score:0,totalH:0,cnt:0};
+      freq[key].score+=w;freq[key].totalH+=(parseFloat(item.hours)||1)*w;freq[key].cnt+=w;
+    });
+  });
+  var sorted=Object.values(freq).sort(function(a,b){return b.score-a.score;});
+  if(sorted.length===0){
+    sorted=[
+      {task:'メール・チャット確認・返信',category:'その他',score:1,totalH:0.5,cnt:1},
+      {task:'サポート対応',category:'サポート',score:1,totalH:2,cnt:1},
+      {task:'定例MTG',category:'その他',score:1,totalH:1,cnt:1},
+      {task:'システム確認・監視',category:'システム変更',score:1,totalH:1,cnt:1},
+      {task:'ドキュメント作成',category:'社内教育',score:1,totalH:1,cnt:1},
+      {task:'作業・実装',category:'システム変更',score:1,totalH:2,cnt:1}
+    ];
+  }
+  var suggestions=[],totalH=0;
+  for(var i=0;i<sorted.length&&totalH<8;i++){
+    var t=sorted[i];
+    var avgH=Math.round((t.totalH/t.cnt)*2)/2;
+    avgH=Math.max(0.5,Math.min(4,Math.min(avgH,8-totalH)));
+    suggestions.push({task:t.task,category:t.category,hours:avgH});
+    totalH+=avgH;
+  }
+  _lwSugData=suggestions;
+  var totalSugH=suggestions.reduce(function(s,x){return s+x.hours;},0);
+  var rowsHTML=suggestions.map(function(s,idx){
+    var color=PLAN_CAT_COLORS[s.category]||'#6b7280';
+    return'<div class="lw-sug-row">'+
+      '<input type="checkbox" class="lw-sug-chk" id="lw-sug-'+idx+'" checked>'+
+      '<span class="lw-sug-task">'+xe(s.task)+'</span>'+
+      (s.category?'<span class="lw-sug-cat" style="background:'+color+'22;color:'+color+';border:1px solid '+color+'44">'+xe(s.category)+'</span>':'')+
+      '<span class="lw-sug-h">'+s.hours+'h</span>'+
+      '</div>';
+  }).join('');
+  var exists=document.getElementById('lw-sug-modal');if(exists)exists.remove();
+  document.body.insertAdjacentHTML('beforeend',
+    '<div class="lw-modal-bg" id="lw-sug-modal" onclick="if(event.target===this)this.remove()">'+
+    '<div class="lw-modal-bx">'+
+    '<div style="padding:16px 18px 12px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:flex-start">'+
+    '<div>'+
+    '<div style="font-size:15px;font-weight:700">✨ AI提案</div>'+
+    '<div style="font-size:12px;color:var(--fm);margin-top:3px">'+xe(boardPerson)+'さんの'+dowNames[todayDow]+'曜日パターンから自動生成 · 合計 '+totalSugH+'h</div>'+
+    '</div>'+
+    '<button onclick="document.getElementById(\'lw-sug-modal\').remove()" style="font-size:18px;border:none;background:none;cursor:pointer;color:var(--fm);padding:2px 6px;line-height:1">×</button>'+
+    '</div>'+
+    '<div style="padding:4px 0">'+rowsHTML+'</div>'+
+    '<div style="padding:12px 16px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:8px">'+
+    '<button onclick="document.getElementById(\'lw-sug-modal\').remove()" class="btn2" style="font-size:12px;padding:6px 14px">キャンセル</button>'+
+    '<button onclick="boardLWApplySuggest()" class="btn" style="font-size:12px;padding:6px 14px">この提案を使う</button>'+
+    '</div></div></div>');
+}
+async function boardLWApplySuggest(){
+  var modal=document.getElementById('lw-sug-modal');if(!modal)return;
+  var dk=boardPerson+'||'+boardDate;
+  if(!boardPlanData[dk])boardPlanData[dk]=[];
+  var pid=boardPersonIdMap[boardPerson]||0;
+  var apiDate=boardDate.replace(/\//g,'-');
+  for(var i=0;i<_lwSugData.length;i++){
+    var chk=document.getElementById('lw-sug-'+i);
+    if(!chk||!chk.checked)continue;
+    var s=_lwSugData[i];
+    try{
+      var r=await api.board.addPlan({personId:pid,date:apiDate,taskName:s.task,hours:s.hours,done:false,sortOrder:9999,category:s.category});
+      boardPlanData[dk].push({id:r.id,task:s.task,hours:s.hours,done:false,actualHours:null,category:s.category});
+    }catch(e){console.warn('AI提案追加エラー',e);}
+  }
+  modal.remove();
+  boardRender();
+}
+async function boardLWSync(){
+  var dk=boardPerson+'||'+boardDate;
+  var items=(boardPlanData[dk]||[]).filter(function(i){return i.hours>0;});
+  var msg=document.getElementById('lw-sync-msg');if(!msg)return;
+  if(items.length===0){msg.innerHTML='<span style="color:var(--fm)">タスクが0件です。先にスケジュールにタスクを追加してください。</span>';return;}
+  var curH=lwCalDayStart;
+  var events=items.map(function(item){
+    var h=parseFloat(item.hours)||1,dateStr=boardDate.replace(/\//g,'-');
+    var ev={summary:item.task,category:item.category||'',startTime:formatHHMM(curH),endTime:formatHHMM(curH+h),
+      start:dateStr+'T'+formatHHMM(curH)+':00+09:00',end:dateStr+'T'+formatHHMM(curH+h)+':00+09:00'};
+    curH+=h;return ev;
+  });
+  msg.innerHTML='<span style="color:var(--fm)">📡 LINE WORKSへ送信中…</span>';
+  try{
+    var res=await fetch('/api/lw/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:boardPerson,date:boardDate,events:events})});
+    var data=await res.json();
+    if(res.ok){msg.innerHTML='<span style="color:var(--gr)">✓ '+(data.message||'LINE WORKSカレンダーへ反映しました')+'</span>';}
+    else{msg.innerHTML='<span style="color:var(--or)">⚠ '+xe(data.error||'エラーが発生しました')+'</span>';
+      if(data.setup_required)msg.innerHTML+='<br><span style="font-size:11px;color:var(--fm)">管理者に LINE WORKS API の設定（LW_CLIENT_ID 等）を依頼してください</span>';}
+  }catch(e){msg.innerHTML='<span style="color:var(--re)">✗ 通信エラー。サーバーへの接続に失敗しました。</span>';}
+}
+/* -- end LINE WORKS -- */
 async function boardQuickAddPlan(){
   var taskEl=document.getElementById('bpf-qtask'),hoursEl=document.getElementById('bpf-qhours');
   if(!taskEl)return;var task=taskEl.value.trim();if(!task)return;
