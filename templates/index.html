@@ -1604,6 +1604,9 @@ var boardManagePersons=false,boardEditPersonIdx=-1;
 var boardWeekView=false,boardShowCal=false,boardCalYear=0,boardCalMonth=0;
 var lwCalDayStart=9;
 var lwLunchStart=0;
+var lwDraggedTimes={};
+var _lwDragDk='';
+var _lwDragState=null;
 var _lwSugData=[];
 var boardDeadlineView=false,boardMeetingReviewOpen=true;
 var boardExportOpen=false;
@@ -2015,21 +2018,72 @@ function boardDailyAllHTML(){
     '<div style="display:flex;gap:10px;padding:12px 14px;flex-wrap:wrap">'+cols+'</div></div>';
 }
 /* -- LINE WORKS Calendar integration -- */
+function _lwComputedStartH(item,curH){
+  var h=parseFloat(item.hours)||1;
+  if(lwLunchStart>0){
+    if(curH>=lwLunchStart&&curH<lwLunchStart+1)curH=lwLunchStart+1;
+    else if(curH<lwLunchStart&&curH+h>lwLunchStart)curH=lwLunchStart+1;
+  }
+  return curH;
+}
+function lwLockAllTimes(){
+  var dk=boardPerson+'||'+boardDate;
+  var items=(boardPlanData[dk]||[]).filter(function(i){return i.hours>0;});
+  var curH=lwCalDayStart;
+  items.forEach(function(item){
+    if(lwDraggedTimes[item.id]!==undefined){curH=lwDraggedTimes[item.id]+(parseFloat(item.hours)||1);return;}
+    var startH=_lwComputedStartH(item,curH);
+    lwDraggedTimes[item.id]=startH;
+    curH=startH+(parseFloat(item.hours)||1);
+  });
+}
+function lwDragStart(e,id,startH){
+  e.preventDefault();
+  lwLockAllTimes();
+  var el=e.currentTarget;
+  _lwDragState={id:id,el:el,startY:e.clientY,origTop:parseFloat(el.style.top)||0,origStartH:lwDraggedTimes[id]!==undefined?lwDraggedTimes[id]:startH};
+  el.style.zIndex='20';el.style.boxShadow='0 6px 20px rgba(0,0,0,.3)';el.style.cursor='grabbing';el.style.userSelect='none';
+  document.addEventListener('mousemove',_lwDragMove);
+  document.addEventListener('mouseup',_lwDragEnd);
+}
+function _lwDragMove(e){
+  if(!_lwDragState)return;
+  var d=_lwDragState,delta=e.clientY-d.startY;
+  d.el.style.top=Math.max(0,d.origTop+delta)+'px';
+}
+function _lwDragEnd(e){
+  if(!_lwDragState)return;
+  var d=_lwDragState,pxPerH=54,dayStart=8,dayEnd=19;
+  var delta=e.clientY-d.startY;
+  var newStartH=d.origStartH+delta/pxPerH;
+  newStartH=Math.round(newStartH*2)/2; // snap to 30 min
+  newStartH=Math.max(dayStart,Math.min(dayEnd-0.5,newStartH));
+  lwDraggedTimes[d.id]=newStartH;
+  d.el.style.zIndex='2';d.el.style.boxShadow='';d.el.style.cursor='grab';
+  document.removeEventListener('mousemove',_lwDragMove);
+  document.removeEventListener('mouseup',_lwDragEnd);
+  _lwDragState=null;
+  boardRender();
+}
 function formatHHMM(h){var hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm>=60){hh++;mm=0;}return(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;}
 function boardLWCalHTML(){
   if(boardPerson==='全体'||boardWeekView||boardShowCal)return'';
   var dk=boardPerson+'||'+boardDate;
+  // 担当者や日付が変わったらドラッグ位置をリセット
+  if(_lwDragDk!==dk){lwDraggedTimes={};_lwDragDk=dk;}
   var items=(boardPlanData[dk]||[]).filter(function(i){return i.hours>0;});
   var events=[],curH=lwCalDayStart;
   items.forEach(function(item){
     var h=parseFloat(item.hours)||1,color=PLAN_CAT_COLORS[item.category]||'#1878c8';
-    // お昼ブレーク: カーソルがお昼中なら昼休み後へジャンプ
-    if(lwLunchStart>0){
-      if(curH>=lwLunchStart&&curH<lwLunchStart+1) curH=lwLunchStart+1;
-      else if(curH<lwLunchStart&&curH+h>lwLunchStart) curH=lwLunchStart+1;
+    var startH;
+    if(lwDraggedTimes[item.id]!==undefined){
+      startH=lwDraggedTimes[item.id];
+      // curH は dragged 外のアイテムのシーケンシャル計算用に進める
+    }else{
+      startH=_lwComputedStartH(item,curH);
+      curH=startH+h;
     }
-    events.push({task:item.task,category:item.category,startH:curH,endH:curH+h,hours:h,done:item.done,color:color});
-    curH+=h;
+    events.push({id:item.id,task:item.task,category:item.category,startH:startH,endH:startH+h,hours:h,done:item.done,color:color});
   });
   var dayStart=8,dayEnd=19,pxPerHour=54,timelineH=(dayEnd-dayStart)*pxPerHour;
   var hourLines='';
@@ -2044,8 +2098,12 @@ function boardLWCalHTML(){
     if(cs>=ce)return'';
     var top=(cs-dayStart)*pxPerHour+2,height=(ce-cs)*pxPerHour-4;
     if(height<2)return'';
-    return'<div class="lw-ev" style="top:'+top+'px;height:'+height+'px;left:42px;right:4px;background:'+ev.color+'1a;border-left:3px solid '+ev.color+';opacity:'+(ev.done?.5:1)+'">'+
-      '<div class="lw-ev-nm" style="color:'+ev.color+'">'+(ev.done?'✓ ':'')+xe(ev.task)+'</div>'+
+    var isDragged=lwDraggedTimes[ev.id]!==undefined;
+    return'<div class="lw-ev" id="lw-ev-'+ev.id+'" onmousedown="lwDragStart(event,\''+ev.id+'\','+ev.startH+')" '+
+      'style="cursor:grab;top:'+top+'px;height:'+height+'px;left:42px;right:4px;background:'+ev.color+'1a;border-left:3px solid '+ev.color+';opacity:'+(ev.done?.5:1)+';transition:box-shadow .15s">'+
+      '<div class="lw-ev-nm" style="color:'+ev.color+'">'+(ev.done?'✓ ':'')+xe(ev.task)+
+        (isDragged?'<span style="font-size:9px;vertical-align:middle;margin-left:4px;opacity:.7">⠿</span>':'')+
+      '</div>'+
       (height>28?'<div class="lw-ev-tm" style="color:var(--fm)">'+formatHHMM(ev.startH)+' – '+formatHHMM(ev.endH)+'</div>':'')+
       '</div>';
   }).join('');
@@ -2092,15 +2150,15 @@ function boardLWCalHTML(){
     '</div></div></div>'+
     '<div style="padding:8px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bd);flex-wrap:wrap;background:var(--sf2)">'+
     '<span style="font-size:12px;color:var(--fm)">開始時間</span>'+
-    '<select onchange="lwCalDayStart=parseInt(this.value);boardRender()" style="font-size:12px;padding:3px 6px;border:1px solid var(--bd);border-radius:4px;background:var(--sf);color:var(--fg)">'+startOpts+'</select>'+
+    '<select onchange="lwCalDayStart=parseInt(this.value);lwDraggedTimes={};boardRender()" style="font-size:12px;padding:3px 6px;border:1px solid var(--bd);border-radius:4px;background:var(--sf);color:var(--fg)">'+startOpts+'</select>'+
     '<span style="font-size:12px;color:var(--fm);margin-left:4px">🍱 お昼</span>'+
-    '<select onchange="lwLunchStart=parseFloat(this.value);boardRender()" style="font-size:12px;padding:3px 6px;border:1px solid var(--bd);border-radius:4px;background:var(--sf);color:var(--fg)">'+lunchOpts+'</select>'+
+    '<select onchange="lwLunchStart=parseFloat(this.value);lwDraggedTimes={};boardRender()" style="font-size:12px;padding:3px 6px;border:1px solid var(--bd);border-radius:4px;background:var(--sf);color:var(--fg)">'+lunchOpts+'</select>'+
     '<span style="font-size:12px;color:var(--fm)">〜 '+endTime+'</span>'+
     '<span style="margin-left:auto;font-size:11.5px;color:'+(hasItems?'var(--ac)':'var(--fm)')+'">'+
     (hasItems?'✓ '+events.length+'件 · '+Math.round(totalTaskH*10)/10+'h（昼除く）':'タスクを追加するとカレンダーに自動プレビュー')+
     '</span></div>'+
     '<div style="padding:14px 14px 10px;overflow-x:auto">'+
-    '<div style="position:relative;height:'+timelineH+'px;min-width:260px">'+
+    '<div id="lw-tl" style="position:relative;height:'+timelineH+'px;min-width:260px">'+
     hourLines+lunchBlock+evBlocks+nowLine+
     '</div></div>'+
     '<div id="lw-sync-msg" style="padding:0 14px 10px;min-height:20px;font-size:12px;text-align:center"></div>'+
@@ -2196,10 +2254,18 @@ async function boardLWSync(){
   var curH=lwCalDayStart;
   var events=items.map(function(item){
     var h=parseFloat(item.hours)||1,dateStr=boardDate.replace(/\//g,'-');
-    var ev={summary:item.task,category:item.category||'',startTime:formatHHMM(curH),endTime:formatHHMM(curH+h),
-      start:dateStr+'T'+formatHHMM(curH)+':00+09:00',end:dateStr+'T'+formatHHMM(curH+h)+':00+09:00'};
-    curH+=h;return ev;
-  });
+    var startH;
+    if(lwDraggedTimes[item.id]!==undefined){
+      startH=lwDraggedTimes[item.id];
+    }else{
+      startH=_lwComputedStartH(item,curH);
+      curH=startH+h;
+    }
+    // お昼時間帯と重複する場合はスキップ（空白にする）
+    if(lwLunchStart>0&&startH<lwLunchStart+1&&startH+h>lwLunchStart)return null;
+    return{summary:item.task,category:item.category||'',startTime:formatHHMM(startH),endTime:formatHHMM(startH+h),
+      start:dateStr+'T'+formatHHMM(startH)+':00+09:00',end:dateStr+'T'+formatHHMM(startH+h)+':00+09:00'};
+  }).filter(Boolean);
   msg.innerHTML='<span style="color:var(--fm)">📡 LINE WORKSへ送信中…</span>';
   try{
     var res=await fetch('/api/lw/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:boardPerson,date:boardDate,events:events})});
