@@ -3563,13 +3563,30 @@ var kbColColors=['#6b7280','#1878c8','#1a9444','#c97010','#b83030','#9a7200','#2
 
 function xe2(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
+var kbBoardPersons=[];
+function kbCurrentAssigneeName(){
+  if(!window.currentUser)return'';
+  var full=window.currentUser.name||'';
+  // 全角・半角スペースで分割して苗字を取得
+  var lastName=(full.split('　')[0]||full.split(' ')[0]||full).trim();
+  // 担当者マスタと照合（完全一致→前方一致）
+  var exact=kbBoardPersons.find(function(p){return p.name===lastName;});
+  if(exact)return exact.name;
+  var prefix=kbBoardPersons.find(function(p){return lastName.startsWith(p.name)||p.name.startsWith(lastName);});
+  if(prefix)return prefix.name;
+  return lastName;
+}
+
 async function renderKanban(){
   var p=document.getElementById('kanbanp');
   if(!p)return;
   p.innerHTML='<div style="padding:30px;color:var(--fm);text-align:center">読み込み中…</div>';
   try{
-    var [cols,tasks,labels]=await Promise.all([api.kanban.getColumns(),api.kanban.getTasks(),api.kanban.getLabels()]);
-    kbCols=cols; kbTasks=tasks; kbLabels=labels;
+    var [cols,tasks,labels,persons]=await Promise.all([
+      api.kanban.getColumns(),api.kanban.getTasks(),api.kanban.getLabels(),
+      fetch('/api/board/persons').then(function(r){return r.json();}).catch(function(){return[];})
+    ]);
+    kbCols=cols; kbTasks=tasks; kbLabels=labels; kbBoardPersons=persons;
     kbRenderLayout();
   }catch(e){
     p.innerHTML='<div style="padding:30px;color:var(--re)">読み込みエラー: '+xe2(e.message)+'</div>';
@@ -3872,7 +3889,7 @@ async function kbAddInboxTask(){
   if(!title)return;
   inp.value='';
   try{
-    var assignee=window.currentUser?window.currentUser.name:'';
+    var assignee=kbCurrentAssigneeName();
     var t=await api.kanban.addTask({title:title,assignee:assignee});
     kbTasks.push(t);
     kbRenderInbox();
@@ -3986,7 +4003,7 @@ function kbQuickAddCard(colId){
     var title=inp.value.trim();
     if(!title)return;
     try{
-      var assignee=window.currentUser?window.currentUser.name:'';
+      var assignee=kbCurrentAssigneeName();
       var t=await api.kanban.addTask({title:title,columnId:colId,assignee:assignee});
       kbTasks.push(t);
       wrap.remove();
