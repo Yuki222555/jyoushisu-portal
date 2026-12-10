@@ -3692,13 +3692,29 @@ function kbAssigneesHtml(assignee){
   if(members.length===1)return '<span style="font-size:11px;color:var(--fm)">👤 '+xe2(members[0])+'</span>';
   return '<div class="kb-assignees">'+members.slice(0,4).map(function(m){return '<span class="kb-av" style="background:'+kbMemberColor(m)+'" title="'+xe2(m)+'">'+xe2(m.charAt(0))+'</span>';}).join('')+(members.length>4?'<span style="font-size:10px;color:var(--fm);margin-left:1px">+'+(members.length-4)+'</span>':'')+  '</div>';
 }
+function kbDueStatus(dueDate){
+  if(!dueDate)return null;
+  var today=new Date(); today.setHours(0,0,0,0);
+  var d=new Date(dueDate); d.setHours(0,0,0,0);
+  var diff=Math.round((d-today)/(1000*60*60*24));
+  if(diff<0)return'overdue';
+  if(diff===0)return'today';
+  if(diff<=2)return'urgent';
+  if(diff<=7)return'soon';
+  return null;
+}
 function kbCardHtml(t){
   var cover=t.coverColor?'<div class="kb-card-cover" style="background:'+xe2(t.coverColor)+'"></div>':'';
   var lbls=(t.labels||[]);
   var labelHtml=lbls.length?'<div class="kb-card-labels">'+lbls.map(function(lb){return lb.name?'<span class="kb-card-label" style="background:'+xe2(lb.color)+'22;color:'+xe2(lb.color)+'">'+xe2(lb.name)+'</span>':'<span class="kb-card-label-bar" style="background:'+xe2(lb.color)+'"></span>';}).join('')+'</div>':'';
   var assigneeHtml=kbAssigneesHtml(t.assignee);
-  var dueHtml=t.dueDate?'<span class="kb-card-due">📅 '+xe2(t.dueDate)+'</span>':'';
+  var ds=kbDueStatus(t.dueDate);
+  var dueColor=ds==='overdue'?'#ef4444':ds==='today'?'#ef4444':ds==='urgent'?'#f97316':ds==='soon'?'#ca8a04':'var(--fm)';
+  var dueIcon=ds==='overdue'?'🔴':ds==='today'?'🟠':'📅';
+  var dueHtml=t.dueDate?'<span class="kb-card-due" style="color:'+dueColor+';font-weight:'+(ds?'700':'400')+'">'+dueIcon+' '+xe2(t.dueDate)+'</span>':'';
+  var borderStyle=ds==='overdue'?'border-left:3px solid #ef4444;':ds==='today'?'border-left:3px solid #f97316;':ds==='urgent'?'border-left:3px solid #f97316;':ds==='soon'?'border-left:3px solid #eab308;':'';
   return '<div class="kb-card" id="kb-card-'+t.id+'" data-id="'+t.id+'"'+
+    ' style="'+borderStyle+'"'+
     ' draggable="true"'+
     ' ondragstart="kbDragStart(event,'+t.id+',\'board\')"'+
     ' ondragend="kbDragEnd(event)"'+
