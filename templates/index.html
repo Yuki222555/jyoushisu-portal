@@ -3640,11 +3640,12 @@ function kbRenderInbox(){
 }
 
 function kbInboxItemHtml(t){
+  var assigneeHtml=t.assignee?'<div style="margin-top:4px">'+kbAssigneesHtml(t.assignee)+'</div>':'';
   return '<div class="kb-inbox-item" draggable="true" data-id="'+t.id+'"'+
     ' ondragstart="kbDragStart(event,'+t.id+',\'inbox\')"'+
     ' ondragend="kbDragEnd(event)"'+
     ' onclick="kbOpenModal('+t.id+')"'+
-    ' oncontextmenu="kbShowCtx(event,'+t.id+')">'+xe2(t.title)+'</div>';
+    ' oncontextmenu="kbShowCtx(event,'+t.id+')">'+xe2(t.title)+assigneeHtml+'</div>';
 }
 
 function kbRenderBoard(){
