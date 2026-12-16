@@ -3668,9 +3668,24 @@ function kbInboxItemHtml(t){
 function kbRenderBoard(){
   var el=document.getElementById('kb-board');
   if(!el)return;
+  // スクロール位置を保存
+  var boardScrollLeft=el.scrollLeft;
+  var colScrolls={};
+  kbCols.forEach(function(col){
+    var cc=document.getElementById('kb-cards-'+col.id);
+    if(cc)colScrolls[col.id]=cc.scrollTop;
+  });
   var html=kbCols.map(function(col){return kbColHtml(col);}).join('');
   html+='<button class="kb-add-col-btn" onclick="kbAddColumn()">＋ カラムを追加</button>';
   el.innerHTML=html;
+  // スクロール位置を復元
+  el.scrollLeft=boardScrollLeft;
+  kbCols.forEach(function(col){
+    if(colScrolls[col.id]!=null){
+      var cc=document.getElementById('kb-cards-'+col.id);
+      if(cc)cc.scrollTop=colScrolls[col.id];
+    }
+  });
   kbRenderAssigneeSelect();
 }
 
