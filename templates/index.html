@@ -3118,7 +3118,8 @@ function inqFormHTML(r){
   var isNew=!r;
   var isAdmin=window.currentUser&&window.currentUser.role==='admin';
   var autoReq=isNew&&window.currentUser?(window.currentUser.name||'').split('　')[0].split(' ')[0]:'';
-  var v=r||{title:'',content:'',requester:autoReq,assignee:'',status:'未対応',priority:'普通',notes:'',category:'PC・ハードウェア',subcategory:'設定・セットアップ',solution:'',faq:false};
+  var autoAsgn=isNew&&window.currentUser?(window.currentUser.name||''):'';
+  var v=r||{title:'',content:'',requester:autoReq,assignee:autoAsgn,status:'未対応',priority:'普通',notes:'',category:'PC・ハードウェア',subcategory:'設定・セットアップ',solution:'',faq:false};
   var catOpts=Object.keys(INQ_CATS).map(function(c){return '<option value="'+c+'"'+(v.category===c?' selected':'')+'>'+c+'</option>';}).join('');
   var subOpts=(INQ_CATS[v.category||'PC・ハードウェア']||[]).map(function(s){return '<option value="'+s+'"'+(v.subcategory===s?' selected':'')+'>'+s+'</option>';}).join('');
   var stOpts=['未対応','対応中','解決済'].map(function(s){return '<option value="'+s+'"'+(v.status===s?' selected':'')+'>'+s+'</option>';}).join('');
