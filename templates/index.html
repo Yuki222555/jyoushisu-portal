@@ -1597,7 +1597,7 @@ function schSaveForm(editId){
 /* ===== BOARD ===== */
 var PLAN_CATS=['サポート','システム変更','セットアップ','障害対応','ネットワーク管理','セキュリティ対応','ベンダー対応','社内教育','その他'];
 var PLAN_CAT_COLORS={'サポート':'#1878c8','システム変更':'#c97010','セットアップ':'#1a9444','障害対応':'#c43030','ネットワーク管理':'#0e7a9e','セキュリティ対応':'#7a3ea8','ベンダー対応':'#1a7a7a','社内教育':'#a89010','その他':'#6b7280'};
-var boardCatData=[];
+var boardCatData=[];var _catDragId=null;
 var boardManageCats=false,boardEditCatId=null;
 var dashStatsMode='month';
 var boardDate='',boardPerson='花木';
@@ -1634,6 +1634,10 @@ async function boardCompleteTask(id){
   boardTaskData=boardTaskData.map(function(x){return x.id===id?apiTaskToLocal(r):x;});
   boardRender();
 }
+function boardCatDragStart(e,id){_catDragId=id;e.dataTransfer.effectAllowed='move';e.currentTarget.style.opacity='0.4';}
+function boardCatDragOver(e,id){e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('[id^="bcat-row-"]').forEach(function(el){el.style.boxShadow='none';});if(id!==_catDragId){var el=document.getElementById('bcat-row-'+id);if(el)el.style.boxShadow='0 -2px 0 var(--ac)';};}
+function boardCatDrop(e,targetId){e.preventDefault();document.querySelectorAll('[id^="bcat-row-"]').forEach(function(el){el.style.boxShadow='none';});if(_catDragId===null||_catDragId===targetId)return;var fi=boardCatData.findIndex(function(c){return c.id===_catDragId;}),ti=boardCatData.findIndex(function(c){return c.id===targetId;});if(fi===-1||ti===-1)return;var mv=boardCatData.splice(fi,1)[0];boardCatData.splice(ti,0,mv);boardCatData.forEach(function(c,i){c.sortOrder=(i+1)*10;api.board.updateCategory(c.id,{sortOrder:(i+1)*10}).catch(function(){});});boardApplyCats(boardCatData);boardRender();}
+function boardCatDragEnd(e){_catDragId=null;e.currentTarget.style.opacity='1';document.querySelectorAll('[id^="bcat-row-"]').forEach(function(el){el.style.boxShadow='none';});}
 function boardApplyCats(cats){
   boardCatData=cats;
   PLAN_CATS=cats.map(function(c){return c.name;});
@@ -1864,7 +1868,7 @@ function boardRender(){
     return '<button onclick="boardPerson=\''+p+'\';boardEditPlanId=null;boardEditTaskId=null;boardAddTask=false;boardRender()" style="padding:7px 18px;border-radius:7px;border:1.5px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:'+(isAll?'500':'600')+' 13.5px sans-serif;cursor:pointer;transition:.15s">'+p+'</button>';
   }).join('');
   var gearBtn='<button onclick="boardManagePersons=!boardManagePersons;boardManageCats=false;boardManageTemplates=false;boardEditPersonIdx=-1;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManagePersons?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="担当者管理">⚙</button>'+
-    '<button onclick="boardManageCats=!boardManageCats;boardManagePersons=false;boardManageTemplates=false;boardEditCatId=null;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManageCats?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="カテゴリ管理">🏷</button>'+
+    '<button onclick="boardManageCats=!boardManageCats;boardManagePersons=false;boardManageTemplates=false;boardEditCatId=null;boardRender()" style="padding:6px 9px;border-radius:7px;border:1.5px solid '+(boardManageCats?'var(--ac)':'var(--bd)')+';background:'+(boardManageCats?'var(--al)':'var(--sf)')+';color:var(--fg);font:13px sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:4px" title="カテゴリ管理"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--ac);flex-shrink:0"></span><span style="font-size:11.5px;font-weight:600;color:var(--fg)">タグ</span></button>'+
     '<button onclick="boardManageTemplates=!boardManageTemplates;boardManagePersons=false;boardManageCats=false;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManageTemplates?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="繰り返しタスク">🔁</button>'+
     '<button onclick="boardExportOpen=!boardExportOpen;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardExportOpen?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="Excel出力">📥</button>';
   var managePanel='';
@@ -1906,7 +1910,8 @@ function boardRender(){
           '<button onclick="boardEditCatId=null;boardRender()" style="font-size:11px;padding:3px 8px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fm);cursor:pointer">キャンセル</button>'+
           '</div></div></div>';
       }
-      return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--bd)">'+
+      return '<div id="bcat-row-'+c.id+'" draggable="true" ondragstart="boardCatDragStart(event,'+c.id+')" ondragover="boardCatDragOver(event,'+c.id+')" ondrop="boardCatDrop(event,'+c.id+')" ondragend="boardCatDragEnd(event)" style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--bd);transition:box-shadow .1s">'+
+        '<span style="cursor:grab;color:var(--fm);font-size:16px;user-select:none;padding:0 1px;line-height:1" title="ドラッグして並び替え">⠿</span>'+
         '<span style="width:12px;height:12px;border-radius:50%;background:'+c.color+';flex-shrink:0"></span>'+
         '<span style="flex:1;font-size:13px">'+xe(c.name)+'</span>'+
         '<button onclick="boardEditCatId='+c.id+';boardRender()" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fm);cursor:pointer">編集</button>'+
