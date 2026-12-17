@@ -48,8 +48,8 @@ def add_inquiry():
     with get_conn() as conn:
         cur = conn.execute(
             "INSERT INTO inquiries (title, content, requester, assignee, status, priority,"
-            " notes, category, subcategory, solution, faq)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            " notes, category, subcategory, solution, faq, created_at, updated_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,datetime('now','localtime'),datetime('now','localtime'))",
             (title, data.get("content", ""), data.get("requester", ""),
              data.get("assignee", ""), data.get("status", "未対応"),
              data.get("priority", "普通"), data.get("notes", ""),
