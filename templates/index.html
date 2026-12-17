@@ -1617,6 +1617,9 @@ var _lwDragState=null;
 var _lwSugData=[];
 var boardDeadlineView=false,boardMeetingReviewOpen=true;
 var boardExportOpen=false;
+var boardTemplatesData=[];
+var boardTemplateApplied=new Set();
+var boardManageTemplates=false;
 
 function boardSave(){}
 function apiTaskToLocal(t){
@@ -1660,8 +1663,58 @@ async function boardLoad(){
     var dateStr=p.date.replace(/-/g,'/');
     var dk=personName+'||'+dateStr;
     if(!boardPlanData[dk])boardPlanData[dk]=[];
-    boardPlanData[dk].push({id:p.id,task:p.taskName,hours:p.hours,done:p.done,actualHours:p.actualHours,category:p.category||''});
+    boardPlanData[dk].push({id:p.id,task:p.taskName,hours:p.hours,done:p.done,actualHours:p.actualHours,category:p.category||'',startTime:p.startTime||''});
   });
+  boardTemplatesData=await api.board.getTemplates().catch(function(){return[];});
+  boardTemplateApplied=new Set();
+}
+async function boardApplyTemplatesForDate(person,date){
+  var dk=person+'||'+date;
+  if(boardTemplateApplied.has(dk))return;
+  boardTemplateApplied.add(dk);
+  var pid=boardPersonIdMap[person];if(!pid)return;
+  try{
+    var newPlans=await api.board.applyTemplates({personId:pid,date:date.replace(/\//g,'-')});
+    if(newPlans&&newPlans.length>0){
+      if(!boardPlanData[dk])boardPlanData[dk]=[];
+      newPlans.forEach(function(p){
+        boardPlanData[dk].push({id:p.id,task:p.taskName,hours:p.hours,done:p.done,actualHours:p.actualHours,category:p.category||'',startTime:p.startTime||''});
+      });
+      boardRender();
+    }
+  }catch(e){}
+}
+async function boardSaveTemplate(){
+  var taskEl=document.getElementById('btpl-task');if(!taskEl)return;
+  var task=taskEl.value.trim();if(!task){alert('タスク名を入力してください');return;}
+  var catEl=document.getElementById('btpl-cat');
+  var hoursEl=document.getElementById('btpl-hours');
+  var timeEl=document.getElementById('btpl-time');
+  var repeatEl=document.getElementById('btpl-repeat');
+  var dowEl=document.getElementById('btpl-dow');
+  var hours=hoursEl?Math.round((parseFloat(hoursEl.value)||1)*10)/10:1;
+  var repeatType=repeatEl?repeatEl.value:'daily';
+  var dayOfWeek=repeatType==='weekly'&&dowEl?parseInt(dowEl.value):(-1);
+  var pid=boardPersonIdMap[boardPerson];if(!pid)return;
+  try{
+    var r=await api.board.addTemplate({personId:pid,taskName:task,hours:hours,category:catEl?catEl.value:'',startTime:timeEl?timeEl.value:'',repeatType:repeatType,dayOfWeek:dayOfWeek});
+    boardTemplatesData.push(r);
+    boardTemplateApplied=new Set();
+    boardRender();
+  }catch(e){alert(e.message||'追加に失敗しました');}
+}
+async function boardDeleteTemplate(id){
+  if(!confirm('この繰り返しタスクを削除しますか？'))return;
+  try{
+    await api.board.deleteTemplate(id);
+    boardTemplatesData=boardTemplatesData.filter(function(t){return t.id!==id;});
+    boardRender();
+  }catch(e){alert(e.message||'削除に失敗しました');}
+}
+function boardRepeatTypeChange(){
+  var el=document.getElementById('btpl-repeat');
+  var wrap=document.getElementById('btpl-dow-wrap');
+  if(el&&wrap)wrap.style.display=el.value==='weekly'?'':'none';
 }
 async function boardExportCSV(year,month){
   if(!window.XLSX){
@@ -1805,12 +1858,14 @@ function boardTaskSearchInput(ev){
 }
 function boardRender(){
   var _vb=document.getElementById('view-board');var _sy=_vb?_vb.scrollTop:0;
+  if(boardPerson!=='全体'&&boardTemplatesData.length>0){var _dk=boardPerson+'||'+boardDate;if(!boardTemplateApplied.has(_dk))boardApplyTemplatesForDate(boardPerson,boardDate);}
   var allP=boardPersons.concat(['全体']);
   var pH=allP.map(function(p){var a=p===boardPerson,isAll=p==='全体';
     return '<button onclick="boardPerson=\''+p+'\';boardEditPlanId=null;boardEditTaskId=null;boardAddTask=false;boardRender()" style="padding:7px 18px;border-radius:7px;border:1.5px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:'+(isAll?'500':'600')+' 13.5px sans-serif;cursor:pointer;transition:.15s">'+p+'</button>';
   }).join('');
-  var gearBtn='<button onclick="boardManagePersons=!boardManagePersons;boardManageCats=false;boardEditPersonIdx=-1;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManagePersons?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="担当者管理">⚙</button>'+
-    '<button onclick="boardManageCats=!boardManageCats;boardManagePersons=false;boardEditCatId=null;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManageCats?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="カテゴリ管理">🏷</button>'+
+  var gearBtn='<button onclick="boardManagePersons=!boardManagePersons;boardManageCats=false;boardManageTemplates=false;boardEditPersonIdx=-1;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManagePersons?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="担当者管理">⚙</button>'+
+    '<button onclick="boardManageCats=!boardManageCats;boardManagePersons=false;boardManageTemplates=false;boardEditCatId=null;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManageCats?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="カテゴリ管理">🏷</button>'+
+    '<button onclick="boardManageTemplates=!boardManageTemplates;boardManagePersons=false;boardManageCats=false;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardManageTemplates?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="繰り返しタスク">🔁</button>'+
     '<button onclick="boardExportOpen=!boardExportOpen;boardRender()" style="padding:7px 10px;border-radius:7px;border:1.5px solid var(--bd);background:'+(boardExportOpen?'var(--al)':'var(--sf)')+';color:var(--fm);font:13px sans-serif;cursor:pointer" title="Excel出力">📥</button>';
   var managePanel='';
   if(boardManagePersons){
@@ -1871,6 +1926,52 @@ function boardRender(){
       '<button onclick="boardAddCat()" class="btn" style="font-size:12px;padding:4px 12px">追加</button>'+
       '</div></div>';
   }
+  var templatePanel='';
+  if(boardManageTemplates&&boardPerson!=='全体'){
+    var _tpid=boardPersonIdMap[boardPerson];
+    var _tmplRows=boardTemplatesData.filter(function(t){return t.personId==_tpid;});
+    var _DOW_LABELS=['月','火','水','木','金','土','日'];
+    var _tmplList=_tmplRows.length?_tmplRows.map(function(t){
+      var _typeLabel=t.repeatType==='daily'?'毎日':'毎週'+_DOW_LABELS[t.dayOfWeek];
+      return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd)">'+
+        '<span style="flex:1;font-size:13px">'+xe(t.taskName)+'</span>'+
+        (t.startTime?'<span style="font-size:11px;color:var(--fm)">'+xe(t.startTime)+'</span>':'')+
+        '<span style="font-size:11px;color:var(--fm)">'+xe(String(t.hours))+'h</span>'+
+        (t.category?'<span style="font-size:10.5px;padding:1px 6px;border-radius:10px;background:var(--al);color:var(--at)">'+xe(t.category)+'</span>':'')+
+        '<span style="font-size:11px;padding:2px 7px;border-radius:12px;background:var(--ac)22;color:var(--at);border:1px solid var(--ac)44">'+xe(_typeLabel)+'</span>'+
+        '<button onclick="boardDeleteTemplate('+t.id+')" style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button></div>';
+    }).join(''):'<div style="color:var(--fm);font-size:12px;padding:4px 0">繰り返しタスクはまだありません</div>';
+    var _catOptsT=PLAN_CATS.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join('');
+    var _timeOptsT='';
+    for(var _th=7;_th<22;_th++){
+      _timeOptsT+='<option value="'+(_th<10?'0':'')+_th+':00">'+(_th<10?'0':'')+_th+':00</option>';
+      _timeOptsT+='<option value="'+(_th<10?'0':'')+_th+':30">'+(_th<10?'0':'')+_th+':30</option>';
+    }
+    templatePanel='<div style="margin:0 18px 12px;padding:12px 14px;background:var(--al);border-radius:8px">'+
+      '<div style="font-size:12px;font-weight:700;color:var(--fm);margin-bottom:8px">🔁 繰り返しタスク（'+xe(boardPerson)+'）</div>'+
+      _tmplList+
+      '<div style="margin-top:10px;padding:10px;background:var(--sf);border-radius:7px;border:1px solid var(--bd)">'+
+      '<div style="font-size:11px;color:var(--fm);margin-bottom:7px">新しい繰り返しタスクを追加</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 110px 70px 80px;gap:6px;margin-bottom:7px">'+
+      '<input id="btpl-task" class="fi2" placeholder="タスク名" style="font-size:12.5px;padding:5px 7px" onkeydown="if(event.key===\'Enter\')boardSaveTemplate()">'+
+      '<select id="btpl-cat" class="fi2" style="font-size:12px;padding:5px 4px"><option value="">カテゴリ</option>'+_catOptsT+'</select>'+
+      '<div style="display:flex;align-items:center;gap:3px"><input id="btpl-hours" class="fi2" type="number" step="0.5" min="0.5" max="12" value="1" style="width:46px;font-size:12.5px;padding:5px 5px;text-align:right"><span style="font-size:12px;color:var(--fm)">h</span></div>'+
+      '<select id="btpl-time" class="fi2" style="font-size:11.5px;padding:5px 3px"><option value="">時刻</option>'+_timeOptsT+'</select>'+
+      '</div>'+
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+
+      '<span style="font-size:12px;color:var(--fm)">繰り返し:</span>'+
+      '<select id="btpl-repeat" class="fi2" style="font-size:12px;padding:5px 7px" onchange="boardRepeatTypeChange()">'+
+      '<option value="daily">毎日</option>'+
+      '<option value="weekly">毎週</option>'+
+      '</select>'+
+      '<div id="btpl-dow-wrap" style="display:none"><select id="btpl-dow" class="fi2" style="font-size:12px;padding:5px 7px">'+
+      '<option value="0">月曜日</option><option value="1">火曜日</option><option value="2">水曜日</option>'+
+      '<option value="3">木曜日</option><option value="4">金曜日</option><option value="5">土曜日</option><option value="6">日曜日</option>'+
+      '</select></div>'+
+      '</div>'+
+      '<button onclick="boardSaveTemplate()" class="btn" style="font-size:12px;padding:5px 14px">追加</button>'+
+      '</div></div>';
+  }
   var exportPanel='';
   if(boardExportOpen){
     var now=new Date();var ey=now.getFullYear(),em=now.getMonth()+1;
@@ -1885,7 +1986,7 @@ function boardRender(){
   document.getElementById('boardp').innerHTML=
     '<div class="ph"><div><div class="ptw"><div class="pt">スケジュール管理</div><button class="fbtn" id="fb-board" onclick="toggleFav(\'board\',\'スケジュール管理\')">☆</button></div><div class="ps" style="margin-top:4px">作業予定・スケジュール管理（担当者管理）</div></div></div>'+
     '<div style="display:flex;gap:8px;padding:14px 18px 10px;align-items:center;flex-wrap:wrap">'+pH+gearBtn+'</div>'+
-    managePanel+catManagePanel+exportPanel+boardMeetingReviewHTML()+boardDailyHTML()+boardLWCalHTML();
+    managePanel+catManagePanel+templatePanel+exportPanel+boardMeetingReviewHTML()+boardDailyHTML()+boardLWCalHTML();
   renderFavBtns();
   var _vb2=document.getElementById('view-board');if(_vb2)_vb2.scrollTop=_sy;
 }
@@ -1942,7 +2043,8 @@ function boardDailyHTML(){
       else{diffCell='<span style="color:var(--fm)">0h</span>';}
     }
     var unplannedBadge=isUnplanned?'&nbsp;<span style="font-size:10px;padding:1px 5px;border-radius:4px;background:var(--al);color:var(--or);border:1px solid var(--or)">予定外</span>':'';
-    var taskCell='<span style="'+(item.done?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(item.task)+'</span>'+unplannedBadge;
+    var _timeBadge=item.startTime?'&nbsp;<span style="font-size:10px;color:var(--fm)">🕐'+xe(item.startTime)+'</span>':'';
+    var taskCell='<span style="'+(item.done?'text-decoration:line-through;color:var(--fm)':'')+'">'+xe(item.task)+'</span>'+unplannedBadge+_timeBadge;
     var catColor=PLAN_CAT_COLORS[item.category]||'var(--fm)';
     var catBadge=item.category?'<span style="font-size:10.5px;padding:2px 7px;border-radius:12px;background:'+catColor+'22;color:'+catColor+';border:1px solid '+catColor+'44;white-space:nowrap">'+xe(item.category)+'</span>':'<span style="color:var(--bd);font-size:12px">—</span>';
     rows+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
@@ -1965,7 +2067,8 @@ function boardDailyHTML(){
     '</div></td>'+
     '<td style="padding:5px 8px"><select id="bpf-qcat" class="fi2" style="width:108px;font-size:11.5px;padding:5px 4px"><option value="">カテゴリ</option>'+catOpts+'</select></td>'+
     '<td style="padding:5px 10px;white-space:nowrap;text-align:right"><input id="bpf-qhours" class="fi2" type="number" step="0.5" min="0" max="12" value="1" style="width:50px;font-size:12.5px;padding:5px 6px;text-align:right" onkeydown="if(event.key===\'Enter\')boardQuickAddPlan()">h</td>'+
-    '<td style="padding:5px 8px;text-align:center"><span style="font-size:10px;color:var(--fm)">追加後に<br>入力</span></td>'+
+    '<td style="padding:5px 8px"><select id="bpf-qtime" class="fi2" style="font-size:11.5px;padding:5px 4px;width:74px"><option value="">時刻</option>'+
+    (function(){var o='';for(var th=7;th<22;th++){o+='<option value="'+(th<10?'0':'')+th+':00">'+(th<10?'0':'')+th+':00</option>';o+='<option value="'+(th<10?'0':'')+th+':30">'+(th<10?'0':'')+th+':30</option>';}return o;})()+'</select></td>'+
     '<td></td>'+
     '<td style="padding:5px 10px"><button onclick="boardQuickAddPlan()" class="btn" style="font-size:12px;padding:4px 10px">＋</button></td></tr>';
   var actualColor=!hasActual?'var(--fm)':actualTotal>plannedTotal?'var(--or)':'var(--gr)';
@@ -2292,11 +2395,13 @@ async function boardQuickAddPlan(){
   var pid=boardPersonIdMap[boardPerson];
   var apiDate=boardDate.replace(/\//g,'-');
   var catEl=document.getElementById('bpf-qcat');
+  var timeEl=document.getElementById('bpf-qtime');
   var cat=catEl?catEl.value:'';
-  var r=await api.board.addPlan({personId:pid,date:apiDate,taskName:task,hours:hours,done:false,sortOrder:0,category:cat});
+  var startTime=timeEl?timeEl.value:'';
+  var r=await api.board.addPlan({personId:pid,date:apiDate,taskName:task,hours:hours,done:false,sortOrder:0,category:cat,startTime:startTime});
   var dk=boardPerson+'||'+boardDate;
   if(!boardPlanData[dk])boardPlanData[dk]=[];
-  boardPlanData[dk].push({id:r.id,task:task,hours:hours,done:false,actualHours:null,category:cat});
+  boardPlanData[dk].push({id:r.id,task:task,hours:hours,done:false,actualHours:null,category:cat,startTime:startTime});
   boardRender();
   setTimeout(function(){var el=document.getElementById('bpf-qtask');if(el){el.focus();el.value='';}},50);
 }

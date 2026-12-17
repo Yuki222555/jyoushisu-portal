@@ -1,3 +1,4 @@
+from datetime import datetime
 from flask import Blueprint, request, jsonify
 from db import get_conn
 
@@ -20,6 +21,7 @@ _PLAN_COLS = {
     "taskName": "task_name", "hours": "hours", "done": "done",
     "sortOrder": "sort_order", "date": "date",
     "actualHours": "actual_hours", "category": "category",
+    "startTime": "start_time",
 }
 
 
@@ -43,6 +45,17 @@ def _plan(row):
         "hours": d["hours"], "done": bool(d["done"]), "sortOrder": d["sort_order"],
         "actualHours": d.get("actual_hours"),
         "category": d.get("category", ""),
+        "startTime": d.get("start_time", ""),
+    }
+
+
+def _tmpl(row):
+    d = dict(row)
+    return {
+        "id": d["id"], "personId": d["person_id"],
+        "taskName": d["task_name"], "hours": d["hours"],
+        "category": d.get("category", ""), "startTime": d.get("start_time", ""),
+        "repeatType": d["repeat_type"], "dayOfWeek": d["day_of_week"],
     }
 
 
@@ -182,11 +195,12 @@ def add_plan():
         return jsonify(error="personId and taskName are required"), 400
     with get_conn() as conn:
         cur = conn.execute(
-            "INSERT INTO board_plans (person_id, date, task_name, hours, actual_hours, done, sort_order, category) VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT INTO board_plans (person_id, date, task_name, hours, actual_hours, done, sort_order, category, start_time)"
+            " VALUES (?,?,?,?,?,?,?,?,?)",
             (pid, data.get("date", ""), task_name,
              data.get("hours", 1.0), data.get("actualHours"),
              int(data.get("done", False)), data.get("sortOrder", 0),
-             data.get("category", ""))
+             data.get("category", ""), data.get("startTime", ""))
         )
         row = conn.execute(_PLAN_JOIN + " WHERE bp2.id=?", (cur.lastrowid,)).fetchone()
     return jsonify(_plan(row)), 201
@@ -279,3 +293,91 @@ def delete_category(cid):
     with get_conn() as conn:
         conn.execute("DELETE FROM board_categories WHERE id=?", (cid,))
     return "", 204
+
+
+# ── 繰り返しテンプレート ───────────────────────────────────────────────────────
+
+@board_bp.get("/templates")
+def get_templates():
+    pid = request.args.get("personId", type=int)
+    with get_conn() as conn:
+        if pid:
+            rows = conn.execute(
+                "SELECT * FROM board_plan_templates WHERE person_id=? ORDER BY id", (pid,)
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM board_plan_templates ORDER BY id"
+            ).fetchall()
+    return jsonify([_tmpl(r) for r in rows])
+
+
+@board_bp.post("/templates")
+def add_template():
+    data = request.get_json(force=True) or {}
+    pid = data.get("personId")
+    task_name = data.get("taskName", "").strip()
+    if not pid or not task_name:
+        return jsonify(error="personId and taskName are required"), 400
+    with get_conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO board_plan_templates (person_id, task_name, hours, category, start_time, repeat_type, day_of_week)"
+            " VALUES (?,?,?,?,?,?,?)",
+            (pid, task_name, data.get("hours", 1.0), data.get("category", ""),
+             data.get("startTime", ""), data.get("repeatType", "daily"),
+             data.get("dayOfWeek", -1))
+        )
+        row = conn.execute(
+            "SELECT * FROM board_plan_templates WHERE id=?", (cur.lastrowid,)
+        ).fetchone()
+    return jsonify(_tmpl(row)), 201
+
+
+@board_bp.delete("/templates/<int:tid>")
+def delete_template(tid):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM board_plan_templates WHERE id=?", (tid,))
+    return "", 204
+
+
+@board_bp.post("/apply-templates")
+def apply_templates():
+    data = request.get_json(force=True) or {}
+    person_id = data.get("personId")
+    date_str = data.get("date")
+    if not person_id or not date_str:
+        return jsonify(error="personId and date required"), 400
+    try:
+        dt = datetime.strptime(date_str, "%Y-%m-%d")
+    except ValueError:
+        return jsonify(error="invalid date format"), 400
+    dow = dt.weekday()  # 0=Mon … 6=Sun
+    new_plans = []
+    with get_conn() as conn:
+        templates = conn.execute(
+            "SELECT * FROM board_plan_templates WHERE person_id=?", (person_id,)
+        ).fetchall()
+        for t in templates:
+            if t["repeat_type"] == "daily":
+                should = True
+            elif t["repeat_type"] == "weekly":
+                should = (t["day_of_week"] == dow)
+            else:
+                should = False
+            if not should:
+                continue
+            existing = conn.execute(
+                "SELECT id FROM board_plans WHERE person_id=? AND date=? AND template_id=?",
+                (person_id, date_str, t["id"])
+            ).fetchone()
+            if existing:
+                continue
+            cur = conn.execute(
+                "INSERT INTO board_plans (person_id, date, task_name, hours, done, sort_order, category, start_time, template_id)"
+                " VALUES (?,?,?,?,0,0,?,?,?)",
+                (person_id, date_str, t["task_name"], t["hours"],
+                 t["category"], t["start_time"], t["id"])
+            )
+            row = conn.execute(_PLAN_JOIN + " WHERE bp2.id=?", (cur.lastrowid,)).fetchone()
+            new_plans.append(_plan(row))
+    return jsonify(new_plans)

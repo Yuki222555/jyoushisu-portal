@@ -50,6 +50,17 @@ CREATE TABLE IF NOT EXISTS board_categories (
     color TEXT DEFAULT '#6b7280',
     sort_order INTEGER DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS board_plan_templates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    person_id INTEGER NOT NULL REFERENCES board_persons(id) ON DELETE CASCADE,
+    task_name TEXT NOT NULL,
+    hours REAL DEFAULT 1.0,
+    category TEXT DEFAULT '',
+    start_time TEXT DEFAULT '',
+    repeat_type TEXT NOT NULL DEFAULT 'daily',
+    day_of_week INTEGER DEFAULT -1,
+    created_at TEXT DEFAULT (datetime('now','localtime'))
+);
 CREATE TABLE IF NOT EXISTS devices (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     asset_no TEXT DEFAULT '',
@@ -258,6 +269,8 @@ def _init_db():
         "ALTER TABLE kb_tasks ADD COLUMN reminder TEXT DEFAULT ''",
         "ALTER TABLE board_plans ADD COLUMN actual_hours REAL DEFAULT NULL",
         "ALTER TABLE board_plans ADD COLUMN category TEXT DEFAULT ''",
+        "ALTER TABLE board_plans ADD COLUMN start_time TEXT DEFAULT ''",
+        "ALTER TABLE board_plans ADD COLUMN template_id INTEGER DEFAULT NULL",
         "ALTER TABLE kb_tasks ADD COLUMN created_by INTEGER DEFAULT NULL",
         "ALTER TABLE users ADD COLUMN notif_read_at TEXT DEFAULT NULL",
     ]:

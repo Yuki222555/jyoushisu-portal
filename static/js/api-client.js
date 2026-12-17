@@ -54,6 +54,11 @@ const api = (() => {
     addCategory:    (data)        => post("/api/board/categories", data),
     updateCategory: (id, data)    => put(`/api/board/categories/${id}`, data),
     deleteCategory: (id)          => del(`/api/board/categories/${id}`),
+
+    getTemplates:   (personId)    => get(`/api/board/templates${personId ? "?personId="+personId : ""}`),
+    addTemplate:    (data)        => post("/api/board/templates", data),
+    deleteTemplate: (id)          => del(`/api/board/templates/${id}`),
+    applyTemplates: (data)        => post("/api/board/apply-templates", data),
   };
 
   // ── PC機器台帳 ────────────────────────────────────────────────────────
