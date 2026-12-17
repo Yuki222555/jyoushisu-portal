@@ -306,17 +306,20 @@ def get_notifications():
     if not uid:
         return jsonify(error="unauthorized"), 401
     with get_conn() as conn:
-        user = conn.execute("SELECT notif_read_at FROM users WHERE id=?", (uid,)).fetchone()
+        user = conn.execute("SELECT name, notif_read_at FROM users WHERE id=?", (uid,)).fetchone()
         read_at = user["notif_read_at"] if user else None
+        user_name = user["name"] if user else ""
         rows = conn.execute("""
             SELECT c.id, c.task_id, c.author, c.content, c.created_at,
                    t.title AS task_title
             FROM kb_comments c
             JOIN kb_tasks t ON t.id = c.task_id
-            WHERE t.created_by = ? AND t.archived = 0
+            WHERE (t.created_by = ? OR t.assignee = ?)
+              AND t.archived = 0
+              AND c.author != ?
             ORDER BY c.created_at DESC
             LIMIT 50
-        """, (uid,)).fetchall()
+        """, (uid, user_name, user_name)).fetchall()
         notifs = [dict(r) for r in rows]
         unread = sum(1 for n in notifs if not read_at or n["created_at"] > read_at)
     return jsonify({"notifications": notifs, "unreadCount": unread, "readAt": read_at})
