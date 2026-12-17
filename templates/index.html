@@ -2176,6 +2176,7 @@ function _lwDragEnd(e){
   boardRender();
 }
 function formatHHMM(h){var hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm>=60){hh++;mm=0;}return(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;}
+function lwParseTime(s){if(!s)return null;var p=s.split(':');if(p.length<2)return null;var v=parseInt(p[0])+parseInt(p[1])/60;return isNaN(v)?null:v;}
 function boardLWCalHTML(){
   if(boardPerson==='全体'||boardWeekView||boardShowCal)return'';
   var dk=boardPerson+'||'+boardDate;
@@ -2185,15 +2186,17 @@ function boardLWCalHTML(){
   var events=[],curH=lwCalDayStart;
   items.forEach(function(item){
     var h=parseFloat(item.hours)||1,color=PLAN_CAT_COLORS[item.category]||'#1878c8';
-    var startH;
+    var startH,_fixed=false;
     if(lwDraggedTimes[item.id]!==undefined){
-      startH=lwDraggedTimes[item.id];
-      // curH は dragged 外のアイテムのシーケンシャル計算用に進める
+      startH=lwDraggedTimes[item.id];_fixed=true;
+    }else if(item.startTime&&lwParseTime(item.startTime)!==null){
+      startH=lwParseTime(item.startTime);_fixed=true;
+      curH=Math.max(curH,startH+h);
     }else{
       startH=_lwComputedStartH(item,curH);
       curH=startH+h;
     }
-    events.push({id:item.id,task:item.task,category:item.category,startH:startH,endH:startH+h,hours:h,done:item.done,color:color});
+    events.push({id:item.id,task:item.task,category:item.category,startH:startH,endH:startH+h,hours:h,done:item.done,color:color,fixed:_fixed});
   });
   var dayStart=8,dayEnd=19,pxPerHour=54,timelineH=(dayEnd-dayStart)*pxPerHour;
   var hourLines='';
@@ -2213,6 +2216,7 @@ function boardLWCalHTML(){
       'style="cursor:grab;top:'+top+'px;height:'+height+'px;left:42px;right:4px;background:'+ev.color+'1a;border-left:3px solid '+ev.color+';opacity:'+(ev.done?.5:1)+';transition:box-shadow .15s">'+
       '<div class="lw-ev-nm" style="color:'+ev.color+'">'+(ev.done?'✓ ':'')+xe(ev.task)+
         (isDragged?'<span style="font-size:9px;vertical-align:middle;margin-left:4px;opacity:.7">⠿</span>':'')+
+        (ev.fixed&&!isDragged?'<span style="font-size:9px;vertical-align:middle;margin-left:3px;opacity:.8">🔁</span>':'')+
       '</div>'+
       (height>28?'<div class="lw-ev-tm" style="color:var(--fm)">'+formatHHMM(ev.startH)+' – '+formatHHMM(ev.endH)+'</div>':'')+
       '</div>';
@@ -2368,6 +2372,9 @@ async function boardLWSync(){
     var startH;
     if(lwDraggedTimes[item.id]!==undefined){
       startH=lwDraggedTimes[item.id];
+    }else if(item.startTime&&lwParseTime(item.startTime)!==null){
+      startH=lwParseTime(item.startTime);
+      curH=Math.max(curH,startH+h);
     }else{
       startH=_lwComputedStartH(item,curH);
       curH=startH+h;
