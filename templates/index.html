@@ -3052,6 +3052,14 @@ async function renderInquiries(){
   var rows=await api.inquiries.list();
   inqData=rows;inqFilter='全て';inqAdding=false;inqEditId=null;inqTab='list';inqSearch='';inqRender();
 }
+function inqTsHtml(r){
+  if(!r.createdAt)return '';
+  var s=(r.createdAt||'').replace('T',' ').slice(0,16);
+  var parts=s.split(' ');
+  var d=(parts[0]||'').replace(/-/g,'/');
+  var t=parts[1]||'';
+  return '<div style="font-size:11px;color:var(--fm);margin-top:3px">受付: '+xe(d+(t?' '+t:''))+'</div>';
+}
 function inqRender(){
   var filters=['全て','未対応','対応中','解決済'];
   var fH=filters.map(function(f){var a=f===inqFilter;return '<button onclick="inqFilter=\''+f+'\';inqRender()" style="padding:5px 12px;border-radius:20px;border:1px solid '+(a?'var(--ac)':'var(--bd)')+';background:'+(a?'var(--ac)':'var(--sf)')+';color:'+(a?'#fff':'var(--fg)')+';font:13px sans-serif;cursor:pointer">'+f+'</button>';}).join('');
@@ -3082,7 +3090,7 @@ function inqRender(){
         var faqBadge=r.faq?'<span style="margin-left:4px;font-size:10px;padding:1px 5px;border-radius:3px;background:#fef3c7;color:#92400e">FAQ</span>':'';
         html+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
           '<td style="padding:9px 12px;white-space:nowrap;font-size:11.5px">'+catLabel+'</td>'+
-          '<td style="padding:9px 12px;max-width:220px"><span style="font-weight:600">'+xe(r.title)+'</span>'+faqBadge+(r.content?'<br><span style="font-size:11.5px;color:var(--fm)">'+xe(r.content.slice(0,60))+(r.content.length>60?'…':'')+'</span>':'')+'</td>'+
+          '<td style="padding:9px 12px;max-width:220px"><span style="font-weight:600">'+xe(r.title)+'</span>'+faqBadge+(r.content?'<br><span style="font-size:11.5px;color:var(--fm)">'+xe(r.content.slice(0,60))+(r.content.length>60?'…':'')+'</span>':'')+inqTsHtml(r)+'</td>'+
           '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.requester||'')+'</td>'+
           '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.assignee||'')+'</td>'+
           '<td style="padding:9px 12px"><span class="badge '+(r.priority==='高'?'re':r.priority==='低'?'gy':'bl')+'">'+xe(r.priority||'普通')+'</span></td>'+
@@ -3122,7 +3130,7 @@ function inqRenderTable(){
       var faqBadge=r.faq?'<span style="margin-left:4px;font-size:10px;padding:1px 5px;border-radius:3px;background:#fef3c7;color:#92400e">FAQ</span>':'';
       newContent+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
         '<td style="padding:9px 12px;white-space:nowrap;font-size:11.5px">'+catLabel+'</td>'+
-        '<td style="padding:9px 12px;max-width:220px"><span style="font-weight:600">'+xe(r.title)+'</span>'+faqBadge+(r.content?'<br><span style="font-size:11.5px;color:var(--fm)">'+xe(r.content.slice(0,60))+(r.content.length>60?'…':'')+'</span>':'')+'</td>'+
+        '<td style="padding:9px 12px;max-width:220px"><span style="font-weight:600">'+xe(r.title)+'</span>'+faqBadge+(r.content?'<br><span style="font-size:11.5px;color:var(--fm)">'+xe(r.content.slice(0,60))+(r.content.length>60?'…':'')+'</span>':'')+inqTsHtml(r)+'</td>'+
         '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.requester||'')+'</td>'+
         '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.assignee||'')+'</td>'+
         '<td style="padding:9px 12px"><span class="badge '+(r.priority==='高'?'re':r.priority==='低'?'gy':'bl')+'">'+xe(r.priority||'普通')+'</span></td>'+
