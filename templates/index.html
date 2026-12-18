@@ -954,6 +954,8 @@ function toggleStep(id){
 }
 var _setupTab='checklist';
 var _phoneTab='checklist';
+var _setupScrollPos={checklist:0,config:0,trouble:0};
+var _phoneScrollPos={checklist:0,config:0,trouble:0};
 var _sfnMode='pc';
 function sfnUpdate(mode){
   if(mode)_sfnMode=mode;
@@ -1010,6 +1012,8 @@ function sfnHide(){var nav=document.getElementById('setup-float-nav');if(nav)nav
   window._sfnInitDrag=sfnInitDrag;
 })();
 function switchSetupTab(tab){
+  var view=document.getElementById('view-pcsetup');
+  if(view)_setupScrollPos[_setupTab]=view.scrollTop;
   _setupTab=tab;
   document.querySelectorAll('.setup-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   document.getElementById('setup-checklist-panel').style.display=tab==='checklist'?'':'none';
@@ -1019,14 +1023,18 @@ function switchSetupTab(tab){
   const tp=document.getElementById('setup-trouble-panel');
   if(tp){tp.style.display=tab==='trouble'?'':'none';if(tab==='trouble')renderSetupTroublePanel();}
   sfnUpdate('pc');
+  if(view)view.scrollTop=_setupScrollPos[tab]||0;
 }
 function switchPhoneTab(tab){
+  var view=document.getElementById('view-phonesetup');
+  if(view)_phoneScrollPos[_phoneTab]=view.scrollTop;
   _phoneTab=tab;
   document.querySelectorAll('.phone-setup-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   var cp=document.getElementById('phone-checklist-panel');if(cp)cp.style.display=tab==='checklist'?'':'none';
   var pp=document.getElementById('phone-config-panel');if(pp){pp.style.display=tab==='config'?'':'none';if(tab==='config')renderPhoneConfigPanel();}
   var tp=document.getElementById('phone-trouble-panel');if(tp){tp.style.display=tab==='trouble'?'':'none';if(tab==='trouble')renderPhoneTroublePanel();}
   sfnUpdate('phone');
+  if(view)view.scrollTop=_phoneScrollPos[tab]||0;
 }
 function renderPhoneConfigPanel(){
   var cp=document.getElementById('phone-config-panel');if(!cp||cp.dataset.loaded)return;
