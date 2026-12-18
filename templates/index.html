@@ -3533,7 +3533,7 @@ async function renderPhoneSetup(){
         '<span class="sp-tgt '+(allStaff?'all':'cond')+'">'+(allStaff?'全員':'条件付き')+'</span>'+
         '<span class="sp-mini">'+sdone+'/'+subs.length+(sdone===subs.length?' ✓':'')+'</span>'+
         '<span class="sp-tog">▼</span></div>'+
-        '<div class="sp-ib hidden" id="phb-'+xe2(sno)+'">';
+        '<div class="sp-ib" id="phb-'+xe2(sno)+'">';
       subs.forEach(function(s){
         var st=phoneState[pkId(sno,s[0])]||0;
         var isCond=s[4]===1;
