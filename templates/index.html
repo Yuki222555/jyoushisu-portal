@@ -3230,8 +3230,8 @@ function inqListBodyHTML(shown){
     var faqBadge=r.faq?'<span style="margin-left:5px;font-size:10px;padding:1px 5px;border-radius:3px;background:#fef3c7;color:#92400e">FAQ</span>':'';
     var catStr=xe(r.category||'')+(r.subcategory?' › '+xe(r.subcategory):'');
     var assignStr=(r.requester?xe(r.requester):'')+(r.assignee?' → '+xe(r.assignee):'');
-    return '<div style="border:1px solid var(--bd);border-radius:8px;overflow:hidden">'+
-      '<div style="display:flex;align-items:center;gap:9px;padding:9px 14px;background:var(--sf2)">'+
+    return '<div onclick="inqEditId='+r.id+';inqAdding=false;inqRender()" style="border:1px solid var(--bd);border-radius:8px;overflow:hidden;cursor:pointer" onmouseover="this.style.borderColor=\'var(--ac)\'" onmouseout="this.style.borderColor=\'var(--bd)\'">'+
+      '<div style="display:flex;align-items:center;gap:9px;padding:9px 14px;background:var(--sf2);pointer-events:none">'+
       '<div style="flex:1;min-width:0">'+
       '<div style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(r.title)+faqBadge+'</div>'+
       (catStr?'<div style="font-size:10.5px;color:var(--fm);margin-top:2px">'+catStr+'</div>':'')+
@@ -3239,8 +3239,7 @@ function inqListBodyHTML(shown){
       (assignStr?'<span style="font-size:11px;color:var(--fm);white-space:nowrap">'+assignStr+'</span>':'')+
       '<span class="badge '+(r.priority==='高'?'re':r.priority==='低'?'gy':'bl')+'">'+xe(r.priority||'普通')+'</span>'+
       '<span class="badge '+(INQ_ST_CLS[r.status]||'gy')+'">'+xe(r.status)+'</span>'+
-      '<button onclick="inqEditId='+r.id+';inqAdding=false;inqRender()" style="font-size:11px;padding:3px 8px;border-radius:5px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button>'+
-      '<button onclick="inqDelete('+r.id+')" style="font-size:11px;padding:3px 8px;border-radius:5px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>'+
+      '<span style="font-size:11px;color:var(--fm)">›</span>'+
       '</div></div>';
   }).join('');
 }
@@ -3355,6 +3354,7 @@ function inqFormHTML(r){
     '<button onclick="inqSaveForm('+(isNew?'null':r.id)+')" class="btn" style="font-size:12px;padding:6px 14px">'+(isNew?'追加する':'更新する')+'</button>'+
     '<button onclick="inqAdding=false;inqEditId=null;inqRender()" class="btn2" style="font-size:12px;padding:6px 12px">キャンセル</button>'+
     '<div style="display:flex;align-items:center;gap:5px;font-size:12.5px"><input type="checkbox" id="inqf-faq"'+(v.faq?' checked':'')+' style="cursor:pointer"><label for="inqf-faq" style="cursor:pointer">FAQ候補にする</label></div>'+
+    (isNew?'':'<button onclick="inqDelete('+r.id+')" class="btn2" style="font-size:12px;padding:6px 12px;color:var(--re);border-color:var(--re);margin-left:auto">削除</button>')+
     '</div></div>';
 }
 function inqUpdateSubcat(cat){
