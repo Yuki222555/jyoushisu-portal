@@ -3194,7 +3194,7 @@ function inqRender(){
     '<input type="text" id="inq-search-inp" value="'+xe2(inqSearch)+'" placeholder="件名・依頼者・内容を検索…" autocomplete="off" oninput="inqSearch=this.value;inqRenderTable()" style="border:none;background:transparent;outline:none;font:inherit;color:var(--fg);font-size:12.5px;width:100%">'+
     (inqSearch?'<span onclick="inqSearch=\'\';inqRender()" style="cursor:pointer;color:var(--fm);font-size:14px;line-height:1;flex-shrink:0">✕</span>':'')+'</div>';
   var html='<div class="ph"><div><div class="ptw"><div class="pt">問い合わせ・依頼管理</div><button class="fbtn" id="fb-inquiries" onclick="toggleFav(\'inquiries\',\'問い合わせ・依頼管理\')">☆</button></div><div class="ps" style="margin-top:4px">社内からの問い合わせ・依頼の対応状況を管理</div></div>'+
-    '<div style="display:flex;align-items:center;gap:10px">'+(inqTab==='list'?searchBar:'')+(inqTab==='list'?'<button class="btn" onclick="inqAdding=!inqAdding;inqEditId=null;inqRender()" style="padding:6px 12px;font-size:13px">＋ 追加</button>':'')+'</div></div>';
+    '<div style="display:flex;align-items:center;gap:10px">'+(inqTab==='list'?'<button class="btn" onclick="inqAdding=!inqAdding;inqEditId=null;inqRender()" style="padding:6px 12px;font-size:13px">＋ 追加</button>':'')+'</div></div>';
   html+='<div style="border-bottom:1px solid var(--bd);padding:0 18px;display:flex;gap:4px">'+tabH+'</div>';
   if(inqTab==='faq'){html+=inqFaqHTML();}
   else{
@@ -3204,34 +3204,46 @@ function inqRender(){
       var searchOk=!ql||(r.title||'').toLowerCase().includes(ql)||(r.content||'').toLowerCase().includes(ql)||(r.requester||'').toLowerCase().includes(ql)||(r.assignee||'').toLowerCase().includes(ql)||(r.category||'').toLowerCase().includes(ql)||(r.subcategory||'').toLowerCase().includes(ql)||(r.solution||'').toLowerCase().includes(ql);
       return statusOk&&searchOk;
     }).sort(function(a,b){return a.id<b.id?1:-1;});
-    html+='<div class="sc" style="margin:14px 18px"><div style="display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 8px">'+fH+'</div>';
-    if(inqAdding){html+=inqFormHTML(null);}
-    if(shown.length===0){html+='<div style="padding:30px;text-align:center;color:var(--fm);font-size:13px">データがありません</div>';}
-    else{
-      html+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:var(--hs)"><th style="padding:9px 12px;text-align:left;white-space:nowrap">カテゴリ</th><th style="padding:9px 12px;text-align:left">件名</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">依頼者</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">担当</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">優先度</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">ステータス</th><th style="padding:9px 12px;width:90px"></th></tr></thead><tbody>';
-      shown.forEach(function(r){
-        if(inqEditId===r.id){html+='<tr><td colspan="7" style="padding:4px 8px">'+inqFormHTML(r)+'</td></tr>';return;}
-        var catLabel=xe(r.category||'')+(r.subcategory?'<br><span style="font-size:10.5px;color:var(--fm)">'+xe(r.subcategory)+'</span>':'');
-        var faqBadge=r.faq?'<span style="margin-left:4px;font-size:10px;padding:1px 5px;border-radius:3px;background:#fef3c7;color:#92400e">FAQ</span>':'';
-        html+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
-          '<td style="padding:9px 12px;white-space:nowrap;font-size:11.5px">'+catLabel+'</td>'+
-          '<td style="padding:9px 12px;max-width:220px"><span style="font-weight:600">'+xe(r.title)+'</span>'+faqBadge+(r.content?'<br><span style="font-size:11.5px;color:var(--fm)">'+xe(r.content.slice(0,60))+(r.content.length>60?'…':'')+'</span>':'')+inqTsHtml(r)+'</td>'+
-          '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.requester||'')+'</td>'+
-          '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.assignee||'')+'</td>'+
-          '<td style="padding:9px 12px"><span class="badge '+(r.priority==='高'?'re':r.priority==='低'?'gy':'bl')+'">'+xe(r.priority||'普通')+'</span></td>'+
-          '<td style="padding:9px 12px"><span class="badge '+(INQ_ST_CLS[r.status]||'gy')+'">'+xe(r.status)+'</span></td>'+
-          '<td style="padding:9px 12px;white-space:nowrap"><button onclick="inqEditId='+r.id+';inqAdding=false;inqRender()" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button> '+
-          '<button onclick="inqDelete('+r.id+')" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>'+
-          '</td></tr>';
-      });
-      html+='</tbody></table></div>';
-    }
+    html+='<div style="padding:0">';
+    /* 検索バー */
+    html+='<div style="padding:14px 18px 0">';
+    html+='<div style="display:flex;align-items:center;gap:8px;border:1.5px solid var(--bd);border-radius:8px;padding:0 12px;height:36px;background:var(--sf2)">';
+    html+='<span style="color:var(--fm);font-size:14px">🔍</span>';
+    html+='<input type="text" id="inq-search-inp" value="'+xe2(inqSearch)+'" placeholder="件名・依頼者・内容を検索…" autocomplete="off" oninput="inqSearch=this.value;inqRenderTable()" style="border:none;background:none;font:inherit;font-size:12.5px;color:var(--fg);flex:1;outline:none">';
+    html+='<span id="inq-search-clear" onclick="inqSearch=\'\';inqRender()" style="cursor:pointer;color:var(--fm);font-size:14px;line-height:1;flex-shrink:0;display:'+(inqSearch?'':'none')+'">✕</span>';
+    html+='</div>';
+    /* フィルターチップ */
+    html+='<div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 10px">';
+    filters.forEach(function(f){var a=f===inqFilter;html+='<button onclick="inqFilter=\''+f+'\';inqRender()" style="padding:4px 10px;border-radius:20px;font:inherit;font-size:11.5px;border:1.5px solid '+(a?'var(--ac)':'var(--bd)')+';color:'+(a?'var(--at)':'var(--fm)')+';background:'+(a?'var(--al)':'var(--sf2)')+';cursor:pointer;white-space:nowrap">'+f+'</button>';});
+    html+='</div></div>';
+    if(inqAdding){html+='<div style="padding:0 18px 10px">'+inqFormHTML(null)+'</div>';}
+    html+='<div id="inq-list-body" style="padding:0 18px 18px;display:flex;flex-direction:column;gap:4px">'+inqListBodyHTML(shown)+'</div>';
     html+='</div>';
   }
   document.getElementById('inqp').innerHTML=html;
   renderFavBtns();
 }
-// 検索入力中はテーブルだけ再描画（フォーカスを維持するため）
+function inqListBodyHTML(shown){
+  if(!shown.length)return '<div style="padding:30px;text-align:center;color:var(--fm);font-size:13px">データがありません</div>';
+  return shown.map(function(r){
+    if(inqEditId===r.id)return '<div style="padding:4px 0">'+inqFormHTML(r)+'</div>';
+    var faqBadge=r.faq?'<span style="margin-left:5px;font-size:10px;padding:1px 5px;border-radius:3px;background:#fef3c7;color:#92400e">FAQ</span>':'';
+    var catStr=xe(r.category||'')+(r.subcategory?' › '+xe(r.subcategory):'');
+    var assignStr=(r.requester?xe(r.requester):'')+(r.assignee?' → '+xe(r.assignee):'');
+    return '<div style="border:1px solid var(--bd);border-radius:8px;overflow:hidden">'+
+      '<div style="display:flex;align-items:center;gap:9px;padding:9px 14px;background:var(--sf2)">'+
+      '<div style="flex:1;min-width:0">'+
+      '<div style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(r.title)+faqBadge+'</div>'+
+      (catStr?'<div style="font-size:10.5px;color:var(--fm);margin-top:2px">'+catStr+'</div>':'')+
+      '</div>'+
+      (assignStr?'<span style="font-size:11px;color:var(--fm);white-space:nowrap">'+assignStr+'</span>':'')+
+      '<span class="badge '+(r.priority==='高'?'re':r.priority==='低'?'gy':'bl')+'">'+xe(r.priority||'普通')+'</span>'+
+      '<span class="badge '+(INQ_ST_CLS[r.status]||'gy')+'">'+xe(r.status)+'</span>'+
+      '<button onclick="inqEditId='+r.id+';inqAdding=false;inqRender()" style="font-size:11px;padding:3px 8px;border-radius:5px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button>'+
+      '<button onclick="inqDelete('+r.id+')" style="font-size:11px;padding:3px 8px;border-radius:5px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>'+
+      '</div></div>';
+  }).join('');
+}
 function inqRenderTable(){
   var ql=inqSearch.toLowerCase();
   var shown=inqData.filter(function(r){
@@ -3239,49 +3251,11 @@ function inqRenderTable(){
     var searchOk=!ql||(r.title||'').toLowerCase().includes(ql)||(r.content||'').toLowerCase().includes(ql)||(r.requester||'').toLowerCase().includes(ql)||(r.assignee||'').toLowerCase().includes(ql)||(r.category||'').toLowerCase().includes(ql)||(r.subcategory||'').toLowerCase().includes(ql)||(r.solution||'').toLowerCase().includes(ql);
     return statusOk&&searchOk;
   }).sort(function(a,b){return a.id<b.id?1:-1;});
-  // テーブルコンテナ（.sc内）だけ更新
-  var sc=document.querySelector('#inqp .sc');
-  if(!sc){inqRender();return;}
-  // フィルター行は残してテーブル部分だけ入れ替え
-  var filterDiv=sc.querySelector('div');
-  var newContent='';
-  if(inqAdding){newContent+=inqFormHTML(null);}
-  if(shown.length===0){newContent='<div style="padding:30px;text-align:center;color:var(--fm);font-size:13px">データがありません</div>';}
-  else{
-    newContent='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:var(--hs)"><th style="padding:9px 12px;text-align:left;white-space:nowrap">カテゴリ</th><th style="padding:9px 12px;text-align:left">件名</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">依頼者</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">担当</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">優先度</th><th style="padding:9px 12px;text-align:left;white-space:nowrap">ステータス</th><th style="padding:9px 12px;width:90px"></th></tr></thead><tbody>';
-    shown.forEach(function(r){
-      if(inqEditId===r.id){newContent+='<tr><td colspan="7" style="padding:4px 8px">'+inqFormHTML(r)+'</td></tr>';return;}
-      var catLabel=xe(r.category||'')+(r.subcategory?'<br><span style="font-size:10.5px;color:var(--fm)">'+xe(r.subcategory)+'</span>':'');
-      var faqBadge=r.faq?'<span style="margin-left:4px;font-size:10px;padding:1px 5px;border-radius:3px;background:#fef3c7;color:#92400e">FAQ</span>':'';
-      newContent+='<tr style="border-bottom:1px solid var(--bd)" onmouseover="this.style.background=\'var(--hs)\'" onmouseout="this.style.background=\'\'">'+
-        '<td style="padding:9px 12px;white-space:nowrap;font-size:11.5px">'+catLabel+'</td>'+
-        '<td style="padding:9px 12px;max-width:220px"><span style="font-weight:600">'+xe(r.title)+'</span>'+faqBadge+(r.content?'<br><span style="font-size:11.5px;color:var(--fm)">'+xe(r.content.slice(0,60))+(r.content.length>60?'…':'')+'</span>':'')+inqTsHtml(r)+'</td>'+
-        '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.requester||'')+'</td>'+
-        '<td style="padding:9px 12px;white-space:nowrap">'+xe(r.assignee||'')+'</td>'+
-        '<td style="padding:9px 12px"><span class="badge '+(r.priority==='高'?'re':r.priority==='低'?'gy':'bl')+'">'+xe(r.priority||'普通')+'</span></td>'+
-        '<td style="padding:9px 12px"><span class="badge '+(INQ_ST_CLS[r.status]||'gy')+'">'+xe(r.status)+'</span></td>'+
-        '<td style="padding:9px 12px;white-space:nowrap"><button onclick="inqEditId='+r.id+';inqAdding=false;inqRender()" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);cursor:pointer">編集</button> '+
-        '<button onclick="inqDelete('+r.id+')" style="font-size:11px;padding:3px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--sf);color:var(--re);cursor:pointer">削除</button>'+
-        '</td></tr>';
-    });
-    newContent+='</tbody></table></div>';
-  }
-  // フィルターボタンを残してテーブルだけ差し替え
-  sc.innerHTML='';
-  sc.appendChild(filterDiv);
-  var tmp=document.createElement('div');tmp.innerHTML=newContent;
-  while(tmp.firstChild)sc.appendChild(tmp.firstChild);
-  // ✕ボタンを更新（inqSearch有無で出し入れ）
+  var body=document.getElementById('inq-list-body');
+  if(!body){inqRender();return;}
+  body.innerHTML=inqListBodyHTML(shown);
   var clearBtn=document.getElementById('inq-search-clear');
   if(clearBtn)clearBtn.style.display=inqSearch?'':'none';
-  // 検索入力のクリアボタンをヘッダーで更新
-  var inp=document.getElementById('inq-search-inp');
-  var wrap=inp&&inp.parentNode;
-  if(wrap){
-    var ex=wrap.querySelector('[data-inq-clear]');
-    if(inqSearch&&!ex){var s=document.createElement('span');s.setAttribute('data-inq-clear','1');s.onclick=function(){inqSearch='';inp.value='';inqRender();};s.style.cssText='cursor:pointer;color:var(--fm);font-size:14px;line-height:1;flex-shrink:0';s.textContent='✕';wrap.appendChild(s);}
-    else if(!inqSearch&&ex){ex.remove();}
-  }
 }
 var _faqQ='',_faqCat='すべて';
 var _faqDotColors={'PC・ハードウェア':'#3b82f6','メール・Outlook':'#f59e0b','アカウント・パスワード':'#8b5cf6','AiiPo関連':'#06b6d4','WaWa関連':'#ec4899','ネットワーク・接続':'#10b981','スマートフォン':'#f97316','その他':'#6b7280'};
@@ -3310,11 +3284,9 @@ function inqFaqInnerHTML(){
   html+='<div id="faq-list" style="padding:0 18px 18px;display:flex;flex-direction:column;gap:4px">';
   faqs.forEach(function(r,i){
     var cat=r.category||'その他';
-    var dot=_faqDotColors[cat]||'#6b7280';
     var qAttr=xe2((r.title+' '+(r.content||'')+' '+(r.subcategory||'')).toLowerCase());
     html+='<div class="faq-item" data-cat="'+xe2(cat)+'" data-q="'+qAttr+'" style="border:1px solid var(--bd);border-radius:8px;overflow:hidden">';
     html+='<div onclick="inqFaqToggle('+i+')" style="display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;background:var(--sf2);user-select:none">';
-    html+='<span style="width:7px;height:7px;border-radius:50%;background:'+dot+';flex-shrink:0;display:inline-block"></span>';
     html+='<span style="font-size:12.5px;color:var(--fg);flex:1;line-height:1.4">'+xe(r.title)+'</span>';
     html+='<span style="font-size:10px;color:var(--fm);white-space:nowrap;margin-right:6px">'+xe(r.subcategory||cat)+'</span>';
     html+='<span id="fic-'+i+'" style="font-size:10px;color:var(--fm)">▶</span>';
