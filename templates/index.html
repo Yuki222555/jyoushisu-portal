@@ -3283,21 +3283,70 @@ function inqRenderTable(){
     else if(!inqSearch&&ex){ex.remove();}
   }
 }
-function inqFaqHTML(){
+var _faqQ='',_faqCat='すべて';
+var _faqDotColors={'PC・ハードウェア':'#3b82f6','メール・Outlook':'#f59e0b','アカウント・パスワード':'#8b5cf6','AiiPo関連':'#06b6d4','WaWa関連':'#ec4899','ネットワーク・接続':'#10b981','スマートフォン':'#f97316','その他':'#6b7280'};
+function inqFaqHTML(){return '<div id="faq-section-wrap">'+inqFaqInnerHTML()+'</div>';}
+function inqFaqInnerHTML(){
   var faqs=inqData.filter(function(r){return r.faq&&r.status==='解決済';});
-  if(faqs.length===0){return '<div class="sc" style="margin:14px 18px"><div style="padding:40px;text-align:center;color:var(--fm)">❓<br><br>FAQ候補がまだありません。<br>トラブル対応を「解決済」にしてFAQ候補にチェックを入れると自動で掲載されます。</div></div>';}
-  var groups={};
-  faqs.forEach(function(r){var key=r.subcategory||'その他';if(!groups[key])groups[key]=[];groups[key].push(r);});
-  var html='<div style="padding:14px 18px">';
-  Object.keys(groups).forEach(function(sub){
-    html+='<div class="sc" style="margin-bottom:12px"><div class="sh2"><div class="sti">'+xe(sub)+'</div></div>';
-    groups[sub].forEach(function(r){
-      html+='<div style="padding:14px 18px;border-bottom:1px solid var(--bd)"><div style="font-size:13.5px;font-weight:600;margin-bottom:6px">Q. '+xe(r.title)+'</div>'+(r.content?'<div style="font-size:12.5px;color:var(--fm);margin-bottom:8px">'+xe(r.content)+'</div>':'')+(r.solution?'<div style="background:var(--al);border-radius:6px;padding:10px 14px;font-size:12.5px"><span style="font-weight:600;color:var(--at)">A. </span>'+xe(r.solution)+'</div>':'<div style="font-size:12px;color:var(--fm)">（解決方法未記入）</div>')+'</div>';
-    });
-    html+='</div>';
-  });
+  if(!faqs.length)return '<div class="sc" style="margin:14px 18px"><div style="padding:40px;text-align:center;color:var(--fm)">❓<br><br>FAQ候補がまだありません。<br>トラブル対応を「解決済」にしてFAQ候補にチェックを入れると自動で掲載されます。</div></div>';
+  var cats=['すべて'];
+  faqs.forEach(function(r){if(r.category&&cats.indexOf(r.category)<0)cats.push(r.category);});
+  var html='<div>';
+  /* 検索バー */
+  html+='<div style="padding:14px 18px 0">';
+  html+='<div style="display:flex;align-items:center;gap:8px;border:1.5px solid var(--bd);border-radius:8px;padding:0 12px;height:36px;background:var(--sf2)">';
+  html+='<span style="color:var(--fm);font-size:14px">🔍</span>';
+  html+='<input id="faq-search" type="text" placeholder="キーワードで検索..." style="border:none;background:none;font:inherit;font-size:12.5px;color:var(--fg);flex:1;outline:none" oninput="inqFaqFilter()">';
+  html+='<span id="faq-count" style="font-size:11.5px;color:var(--fm);white-space:nowrap">'+faqs.length+'件</span>';
   html+='</div>';
+  /* フィルターチップ */
+  html+='<div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 10px">';
+  cats.forEach(function(cat){
+    var active=_faqCat===cat;
+    html+='<button onclick="inqFaqSetCat(\''+xe(cat)+'\')" style="padding:4px 10px;border-radius:20px;font:inherit;font-size:11.5px;border:1.5px solid '+(active?'var(--ac)':'var(--bd)')+';color:'+(active?'var(--at)':'var(--fm)')+';background:'+(active?'var(--al)':'var(--sf2)')+';cursor:pointer;white-space:nowrap">'+xe(cat)+'</button>';
+  });
+  html+='</div></div>';
+  /* FAQ リスト */
+  html+='<div id="faq-list" style="padding:0 18px 18px;display:flex;flex-direction:column;gap:4px">';
+  faqs.forEach(function(r,i){
+    var cat=r.category||'その他';
+    var dot=_faqDotColors[cat]||'#6b7280';
+    var qAttr=xe2((r.title+' '+(r.content||'')+' '+(r.subcategory||'')).toLowerCase());
+    html+='<div class="faq-item" data-cat="'+xe2(cat)+'" data-q="'+qAttr+'" style="border:1px solid var(--bd);border-radius:8px;overflow:hidden">';
+    html+='<div onclick="inqFaqToggle('+i+')" style="display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;background:var(--sf2);user-select:none">';
+    html+='<span style="width:7px;height:7px;border-radius:50%;background:'+dot+';flex-shrink:0;display:inline-block"></span>';
+    html+='<span style="font-size:12.5px;color:var(--fg);flex:1;line-height:1.4">'+xe(r.title)+'</span>';
+    html+='<span style="font-size:10px;color:var(--fm);white-space:nowrap;margin-right:6px">'+xe(r.subcategory||cat)+'</span>';
+    html+='<span id="fic-'+i+'" style="font-size:10px;color:var(--fm)">▶</span>';
+    html+='</div>';
+    html+='<div id="fib-'+i+'" style="display:none;padding:9px 12px 11px 27px;border-top:1px solid var(--bd)">';
+    html+=r.solution?'<span style="font-size:10px;font-weight:700;color:var(--at)">A.&nbsp;</span><span style="font-size:12.5px;color:var(--fm)">'+xe(r.solution)+'</span>':'<span style="font-size:12px;color:var(--fm)">（解決方法未記入）</span>';
+    html+='</div></div>';
+  });
+  html+='</div></div>';
   return html;
+}
+function inqFaqRender(){var w=document.getElementById('faq-section-wrap');if(w)w.innerHTML=inqFaqInnerHTML();_inqFaqApply();}
+function inqFaqSetCat(cat){_faqCat=cat;inqFaqRender();}
+function inqFaqFilter(){var inp=document.getElementById('faq-search');_faqQ=inp?inp.value.toLowerCase():'';_inqFaqApply();}
+function inqFaqToggle(i){
+  var body=document.getElementById('fib-'+i);
+  if(!body)return;
+  var open=body.style.display!=='none';
+  body.style.display=open?'none':'';
+  var chev=document.getElementById('fic-'+i);
+  if(chev)chev.textContent=open?'▶':'▼';
+}
+function _inqFaqApply(){
+  var items=document.querySelectorAll('.faq-item');
+  var vis=0;
+  items.forEach(function(item){
+    var catMatch=_faqCat==='すべて'||item.getAttribute('data-cat')===_faqCat;
+    var qMatch=!_faqQ||item.getAttribute('data-q').indexOf(_faqQ)>=0;
+    item.style.display=(catMatch&&qMatch)?'':'none';
+    if(catMatch&&qMatch)vis++;
+  });
+  var c=document.getElementById('faq-count');if(c)c.textContent=vis+'件';
 }
 function inqFormHTML(r){
   var isNew=!r;
