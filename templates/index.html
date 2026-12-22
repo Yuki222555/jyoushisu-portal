@@ -410,7 +410,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
     <div class="snl">管理</div>
     <div class="ni" data-v="pcinv" onclick="go('pcinv')"><span class="ic">💻</span>PC・機器台帳</div>
     <div class="ni" data-v="setuplist" onclick="go('setuplist')"><span class="ic">🗂</span>セットアップ一覧</div>
-    <div class="ni" data-v="accounts" onclick="go('accounts')"><span class="ic">👤</span>アカウント管理<span style="margin-left:auto;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bd);color:var(--fm)">準備中</span></div>
+    <div class="ni" data-v="accounts" onclick="go('accounts')"><span class="ic">👤</span>アカウント管理</div>
     <div class="ni" data-v="vendors" onclick="go('vendors')"><span class="ic">🤝</span>ヴァレイン関連</div>
     <div class="ni" data-v="software" onclick="go('software')"><span class="ic">📦</span>ソフトウェア一覧<span style="margin-left:auto;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bd);color:var(--fm)">準備中</span></div>
     <div class="ni" data-v="assets" onclick="go('assets')"><span class="ic">💼</span>IT資産・契約<span style="margin-left:auto;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bd);color:var(--fm)">準備中</span></div>
@@ -540,7 +540,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
   <div class="view" id="view-annual-flow"><div class="page" id="afp"></div></div>
   <div class="view" id="view-meeting"><div class="page" id="meetingp"></div></div>
   <div class="view" id="view-setuplist"><div class="page" id="setuplistp"></div></div>
-  <div class="view" id="view-accounts"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">アカウント管理</div><button class="fbtn" id="fb-accounts" onclick="toggleFav('accounts','アカウント管理')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">👤<br><br>このページは準備中です</div></div></div></div>
+  <div class="view" id="view-accounts"><div class="page" id="lcp"></div></div>
   <div class="view" id="view-vendors"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">ヴァレイン関連</div><button class="fbtn" id="fb-vendors" onclick="toggleFav('vendors','ヴァレイン関連')">☆</button></div><div class="ps">ヴァレインとの共有ドキュメント・管理表</div></div></div><div class="sc"><div class="sh2"><div class="sti">🔗 クイックリンク</div></div><div style="padding:18px"><div class="qst">クイックリンク</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a href="https://nf5100.sharepoint.com/:x:/r/sites/nf/_layouts/15/Doc.aspx?sourcedoc=%7B79AA02FD-56D1-4F26-8239-814A24CE0CDE%7D&file=AiiPo_%25u8ab2%25u984c%25u30fb%25u904b%25u7528%25u691c%25u8a0e%25u4e00%25u89a7.xlsx&action=default&mobileredirect=true" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">📊 AiiPo課題・運用検討一覧 <span style="color:var(--fm);font-size:11px">↗</span></a><a href="https://docs.google.com/spreadsheets/d/1fvgiVbzZH2AoVCstDPWvqpL7DoHs1swwFAy2r0rjza0/edit?gid=0#gid=0" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf);color:var(--fg);font-size:12.5px;text-decoration:none;white-space:nowrap;transition:.15s" onmouseover="this.style.background='var(--al)'" onmouseout="this.style.background='var(--sf)'">📋 2026.10以降工数管理表 <span style="color:var(--fm);font-size:11px">↗</span></a></div></div></div></div></div>
   <div class="view" id="view-software"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">ソフトウェア一覧</div><button class="fbtn" id="fb-software" onclick="toggleFav('software','ソフトウェア一覧')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">📦<br><br>このページは準備中です</div></div></div></div>
   <div class="view" id="view-assets"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">IT資産・契約</div><button class="fbtn" id="fb-assets" onclick="toggleFav('assets','IT資産・契約')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">💼<br><br>このページは準備中です</div></div></div></div>
@@ -677,6 +677,7 @@ function go(v){
   if(v==='kanban')renderKanban();
   if(v==='setuplist')renderSetupList();
   if(v==='annual-flow')afLoad();
+  if(v==='accounts')lcLoad();
   if(v==='admin'){
     if(!window.currentUser||window.currentUser.role!=='admin'){alert('管理者権限が必要です');return;}
     adminLoad();
@@ -6011,6 +6012,229 @@ async function afDelete(id){
     afData=afData.filter(function(r){return r.id!==id;});
     afEditId=null;afRender();
   }catch(e){alert('削除に失敗しました');}
+}
+
+checkAuth();
+
+// ===== ライセンス・アカウント管理 =====
+let lcD=null,_lcAddSw=false,_lcEditSwId=null,_lcAddAsgn=false;
+
+async function lcLoad(){
+  try{const r=await fetch('/api/licenses');lcD=await r.json();}
+  catch(e){lcD={software:[],assignments:[]};}
+  lcRender();
+}
+
+function lcRender(){
+  const p=document.getElementById('lcp');if(!p)return;
+  let h='<div class="ph"><div><div class="ptw"><div class="pt">アカウント管理</div>'+
+    '<button class="fbtn" id="fb-accounts" onclick="toggleFav(\'accounts\',\'アカウント管理\')">☆</button>'+
+    '</div></div></div><div class="sc">';
+  h+=lcSwSec()+lcAsgSec()+'</div>';
+  p.innerHTML=h;
+  const fb=document.getElementById('fb-accounts');
+  if(fb&&typeof updateFavBtn==='function')updateFavBtn('accounts',fb);
+}
+
+function lcGetStats(swId){
+  const sw=lcD.software.find(s=>s.id===swId);
+  if(!sw)return{total:0,used:0,remaining:0};
+  const used=lcD.assignments.filter(a=>a.software_id===swId).length;
+  return{total:sw.total_count,used,remaining:sw.total_count-used};
+}
+
+function lcInpSt(){return 'width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:4px;background:var(--bg);color:var(--tx);font-size:13px;box-sizing:border-box';}
+
+function lcBtn(label,onclick,style=''){return `<button onclick="${onclick}" style="padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;${style}">${label}</button>`;}
+
+function lcSwSec(){
+  let h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">'+
+    '<div style="font-size:13px;font-weight:500;color:var(--tx)">ライセンス残数</div>'+
+    lcBtn('+ ソフト追加','lcShowAddSw()','background:transparent;border:1px solid var(--bd);color:var(--tx)')+
+    '</div>';
+  if(_lcAddSw||_lcEditSwId){
+    const sw=_lcEditSwId?lcD.software.find(s=>s.id===_lcEditSwId):null;
+    h+=lcSwForm(sw);
+  }
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:28px">';
+  for(const sw of lcD.software){
+    const st=lcGetStats(sw.id);
+    const pct=st.total>0?Math.min(100,Math.round(st.used/st.total*100)):0;
+    const warn=st.remaining<=3&&st.total>0;
+    h+=`<div style="background:var(--sc);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;cursor:pointer" onclick="lcEditSw(${sw.id})">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+        <span style="width:10px;height:10px;border-radius:50%;background:${xe2(sw.color)};flex-shrink:0"></span>
+        <span style="font-weight:500;font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${xe(sw.name)}</span>
+      </div>
+      <div style="height:6px;background:var(--bd);border-radius:3px;margin-bottom:8px">
+        <div style="height:6px;border-radius:3px;width:${pct}%;background:${xe2(sw.color)}"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px">
+        <span style="color:var(--fm)">合計 <strong>${st.total}</strong></span>
+        <span style="color:var(--fm)">使用中 ${st.used}</span>
+        <span style="${warn?'color:#ef4444;font-weight:500':'color:var(--fm)'}">空き ${st.remaining}</span>
+      </div>
+      ${sw.renewal_date?`<div style="font-size:11px;color:var(--fm);margin-top:5px">更新期限: ${xe(sw.renewal_date)}</div>`:''}
+    </div>`;
+  }
+  if(!lcD.software.length)h+='<div style="color:var(--fm);font-size:13px;padding:20px 0">ソフトウェアを追加してください</div>';
+  h+='</div>';
+  return h;
+}
+
+function lcSwForm(sw){
+  return `<div style="background:var(--sc);border:1px solid var(--bd);border-radius:8px;padding:14px 16px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="font-weight:500;font-size:13px">${sw?'ソフトウェア編集':'新規ソフトウェア追加'}</div>
+      <button onclick="lcCancelSw()" style="border:none;background:none;cursor:pointer;color:var(--fm);font-size:16px">×</button>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 90px;gap:10px">
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">ソフトウェア名</div>
+        <input id="lc-sw-name" value="${sw?xe(sw.name):''}" placeholder="例: ウイルスバスター" style="${lcInpSt()}"></div>
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">ライセンス数</div>
+        <input id="lc-sw-total" type="number" value="${sw?sw.total_count:''}" placeholder="20" style="${lcInpSt()}"></div>
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">カラー</div>
+        <input id="lc-sw-color" type="color" value="${sw?sw.color:'#6b7280'}" style="width:100%;height:34px;border:1px solid var(--bd);border-radius:4px;cursor:pointer"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">更新期限（例: 2026/03）</div>
+        <input id="lc-sw-renewal" value="${sw?xe(sw.renewal_date):''}" placeholder="2026/03" style="${lcInpSt()}"></div>
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">メモ</div>
+        <input id="lc-sw-notes" value="${sw?xe(sw.notes):''}" placeholder="" style="${lcInpSt()}"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button onclick="lcSaveSw(${sw?sw.id:'null'})" style="padding:6px 14px;background:#1878c8;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px">保存</button>
+      ${sw?`<button onclick="lcDeleteSw(${sw.id})" style="padding:6px 14px;background:transparent;border:1px solid #ef4444;color:#ef4444;border-radius:4px;cursor:pointer;font-size:13px">削除</button>`:''}
+      <button onclick="lcCancelSw()" style="padding:6px 14px;background:transparent;border:1px solid var(--bd);color:var(--tx);border-radius:4px;cursor:pointer;font-size:13px">キャンセル</button>
+    </div>
+  </div>`;
+}
+
+function lcAsgSec(){
+  const sws=lcD.software;
+  const empMap={};
+  for(const a of lcD.assignments){
+    if(!empMap[a.employee_name])empMap[a.employee_name]={dept:a.department,asgns:[]};
+    empMap[a.employee_name].asgns.push(a);
+  }
+  const emps=Object.keys(empMap).sort((a,b)=>a.localeCompare(b,'ja'));
+  let h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">'+
+    '<div style="font-size:13px;font-weight:500;color:var(--tx)">付与一覧</div>'+
+    lcBtn('+ 新規付与','lcShowAddAsgn()','background:transparent;border:1px solid var(--bd);color:var(--tx)')+
+    '</div>';
+  if(_lcAddAsgn)h+=lcAsgnForm();
+  if(!sws.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">先にソフトウェアを追加してください</div>';return h;}
+  if(!emps.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">まだ付与記録がありません。「+ 新規付与」から追加してください</div>';return h;}
+  h+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">';
+  h+='<thead><tr><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);min-width:130px;color:var(--fm);font-weight:500">氏名 / 部署</th>';
+  for(const sw of sws){
+    h+=`<th style="text-align:center;padding:8px;border-bottom:1px solid var(--bd);min-width:90px;color:var(--fm);font-weight:500">
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${xe2(sw.color)};margin-right:3px;vertical-align:middle"></span>${xe(sw.name)}</th>`;
+  }
+  h+='<th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);color:var(--fm);font-weight:500;white-space:nowrap;font-size:12px">付与日</th>';
+  h+='<th style="border-bottom:1px solid var(--bd);width:40px"></th></tr></thead><tbody>';
+  for(const emp of emps){
+    const info=empMap[emp];
+    const dates=info.asgns.map(a=>a.assigned_date).filter(Boolean).sort();
+    const latestDate=dates.length?dates[dates.length-1]:'—';
+    h+=`<tr style="border-bottom:0.5px solid var(--bd)">
+      <td style="padding:8px 10px"><div style="font-weight:500">${xe(emp)}</div>${info.dept?`<div style="font-size:11px;color:var(--fm)">${xe(info.dept)}</div>`:''}</td>`;
+    for(const sw of sws){
+      const a=info.asgns.find(x=>x.software_id===sw.id);
+      if(a){
+        h+=`<td style="text-align:center;padding:8px"><span onclick="lcDelAsgn(${a.id},'${xe2(emp)}','${xe2(sw.name)}')" title="クリックで解除" style="cursor:pointer;display:inline-block;padding:2px 10px;border-radius:4px;font-size:11px;font-weight:500;background:${xe2(sw.color)}22;color:${xe2(sw.color)};border:1px solid ${xe2(sw.color)}55">付与済</span></td>`;
+      }else{
+        h+=`<td style="text-align:center;padding:8px"><span onclick="lcQuickAssign('${xe2(emp)}','${xe2(info.dept)}',${sw.id})" title="クリックで付与" style="cursor:pointer;display:inline-block;padding:2px 10px;border-radius:4px;font-size:11px;color:var(--fm);border:1px dashed var(--bd)">未付与</span></td>`;
+      }
+    }
+    h+=`<td style="padding:8px 10px;font-size:12px;color:var(--fm)">${xe(latestDate)}</td>`;
+    h+=`<td style="padding:8px;text-align:center"><button onclick="lcDelEmployee('${xe2(emp)}')" style="border:none;background:none;cursor:pointer;color:var(--fm);font-size:11px;padding:2px 4px">全解除</button></td>`;
+    h+='</tr>';
+  }
+  h+='</tbody></table></div>';
+  return h;
+}
+
+function lcAsgnForm(){
+  const opts=lcD.software.map(sw=>`<option value="${sw.id}">${xe(sw.name)}</option>`).join('');
+  const today=new Date().toISOString().slice(0,10);
+  return `<div style="background:var(--sc);border:1px solid var(--bd);border-radius:8px;padding:14px 16px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="font-weight:500;font-size:13px">アカウント付与</div>
+      <button onclick="lcCancelAsgn()" style="border:none;background:none;cursor:pointer;color:var(--fm);font-size:16px">×</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">氏名 *</div><input id="lc-a-name" placeholder="田中 一郎" style="${lcInpSt()}"></div>
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">部署</div><input id="lc-a-dept" placeholder="営業部" style="${lcInpSt()}"></div>
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">ソフトウェア *</div><select id="lc-a-sw" style="${lcInpSt()}">${opts}</select></div>
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">付与日</div><input id="lc-a-date" type="date" value="${today}" style="${lcInpSt()}"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button onclick="lcSaveAsgn()" style="padding:6px 14px;background:#1878c8;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px">付与する</button>
+      <button onclick="lcCancelAsgn()" style="padding:6px 14px;background:transparent;border:1px solid var(--bd);color:var(--tx);border-radius:4px;cursor:pointer;font-size:13px">キャンセル</button>
+    </div>
+  </div>`;
+}
+
+function lcShowAddSw(){_lcAddSw=true;_lcEditSwId=null;lcRender();setTimeout(()=>{const e=document.getElementById('lc-sw-name');if(e)e.focus();},50);}
+function lcEditSw(id){_lcEditSwId=id;_lcAddSw=false;lcRender();setTimeout(()=>{const e=document.getElementById('lc-sw-name');if(e)e.focus();},50);}
+function lcCancelSw(){_lcAddSw=false;_lcEditSwId=null;lcRender();}
+function lcShowAddAsgn(){_lcAddAsgn=true;lcRender();setTimeout(()=>{const e=document.getElementById('lc-a-name');if(e)e.focus();},50);}
+function lcCancelAsgn(){_lcAddAsgn=false;lcRender();}
+
+async function lcSaveSw(id){
+  const name=document.getElementById('lc-sw-name').value.trim();
+  if(!name){alert('ソフトウェア名を入力してください');return;}
+  const data={name,totalCount:parseInt(document.getElementById('lc-sw-total').value)||0,
+    color:document.getElementById('lc-sw-color').value,
+    renewalDate:document.getElementById('lc-sw-renewal').value,
+    notes:document.getElementById('lc-sw-notes').value};
+  const r=await fetch('/api/licenses/software'+(id?'/'+id:''),{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  if(!r.ok){alert('保存に失敗しました');return;}
+  _lcAddSw=false;_lcEditSwId=null;await lcLoad();
+}
+
+async function lcDeleteSw(id){
+  const sw=lcD.software.find(s=>s.id===id);
+  if(!confirm((sw?sw.name:'このソフト')+'を削除します。付与記録も全て削除されます。よろしいですか？'))return;
+  const r=await fetch('/api/licenses/software/'+id,{method:'DELETE'});
+  if(!r.ok){alert('削除に失敗しました');return;}
+  _lcEditSwId=null;await lcLoad();
+}
+
+async function lcSaveAsgn(){
+  const name=document.getElementById('lc-a-name').value.trim();
+  if(!name){alert('氏名を入力してください');return;}
+  const swId=document.getElementById('lc-a-sw').value;
+  const data={softwareId:parseInt(swId),employeeName:name,
+    department:document.getElementById('lc-a-dept').value,
+    assignedDate:document.getElementById('lc-a-date').value};
+  const r=await fetch('/api/licenses/assignments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  if(r.status===409){alert('すでに付与済みです');return;}
+  if(!r.ok){alert('付与に失敗しました');return;}
+  _lcAddAsgn=false;await lcLoad();
+}
+
+async function lcQuickAssign(empName,dept,swId){
+  const today=new Date().toISOString().slice(0,10);
+  const r=await fetch('/api/licenses/assignments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({softwareId:swId,employeeName:empName,department:dept,assignedDate:today})});
+  if(!r.ok){alert('付与に失敗しました');return;}
+  await lcLoad();
+}
+
+async function lcDelAsgn(id,empName,swName){
+  if(!confirm(empName+' の '+swName+' を解除しますか？'))return;
+  const r=await fetch('/api/licenses/assignments/'+id,{method:'DELETE'});
+  if(!r.ok){alert('解除に失敗しました');return;}
+  await lcLoad();
+}
+
+async function lcDelEmployee(empName){
+  if(!confirm(empName+' の全ての付与記録を削除しますか？'))return;
+  for(const a of lcD.assignments.filter(x=>x.employee_name===empName)){
+    await fetch('/api/licenses/assignments/'+a.id,{method:'DELETE'});
+  }
+  await lcLoad();
 }
 
 checkAuth();

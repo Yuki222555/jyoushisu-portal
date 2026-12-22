@@ -265,6 +265,28 @@ CREATE TABLE IF NOT EXISTS setup_config (
     sort_order INTEGER DEFAULT 0,
     updated_at TEXT DEFAULT (datetime('now','localtime'))
 );
+CREATE TABLE IF NOT EXISTS license_software (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    total_count INTEGER DEFAULT 0,
+    color TEXT DEFAULT '#6b7280',
+    renewal_date TEXT DEFAULT '',
+    notes TEXT DEFAULT '',
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS license_assignments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    software_id INTEGER NOT NULL,
+    employee_name TEXT NOT NULL,
+    department TEXT DEFAULT '',
+    assigned_date TEXT DEFAULT '',
+    notes TEXT DEFAULT '',
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime')),
+    FOREIGN KEY (software_id) REFERENCES license_software(id)
+);
 """
 
 
@@ -470,6 +492,17 @@ def _init_db():
                 " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 row
             )
+    # Seed license software if empty
+    if not conn.execute("SELECT 1 FROM license_software LIMIT 1").fetchone():
+        for name, total, color, sort in [
+            ('ウイルスバスター', 20, '#3b82f6', 10),
+            ('Lanscope', 50, '#10b981', 20),
+            ('Microsoft 365', 25, '#8b5cf6', 30),
+        ]:
+            conn.execute(
+                "INSERT INTO license_software (name, total_count, color, sort_order) VALUES (?,?,?,?)",
+                (name, total, color, sort)
+            )
     # Seed setup config if empty
     if not conn.execute("SELECT 1 FROM setup_config LIMIT 1").fetchone():
         seed_cfg = [
@@ -551,6 +584,7 @@ def create_app():
     from api.manuals import manuals_bp
     from api.lineworks import lw_bp
     from api.annual_flow import annual_flow_bp
+    from api.licenses import licenses_bp
 
     app.register_blueprint(board_bp,        url_prefix="/api/board")
     app.register_blueprint(devices_bp,      url_prefix="/api/devices")
@@ -565,6 +599,7 @@ def create_app():
     app.register_blueprint(manuals_bp,      url_prefix="/api/manuals")
     app.register_blueprint(lw_bp,           url_prefix="/api/lw")
     app.register_blueprint(annual_flow_bp,  url_prefix="/api/annual-flow")
+    app.register_blueprint(licenses_bp,     url_prefix="/api/licenses")
 
     @app.errorhandler(400)
     def bad_request(e):
