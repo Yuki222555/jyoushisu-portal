@@ -87,9 +87,9 @@ def add_assignment():
         ).fetchone():
             return jsonify(error="already assigned"), 409
         cur = conn.execute(
-            "INSERT INTO license_assignments (software_id, employee_name, department, assigned_date, notes) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (sw_id, name, data.get("department", ""),
+            "INSERT INTO license_assignments (software_id, employee_name, email, department, assigned_date, notes) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (sw_id, name, data.get("email", ""), data.get("department", ""),
              data.get("assignedDate", ""), data.get("notes", ""))
         )
         row = conn.execute(

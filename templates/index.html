@@ -6114,7 +6114,7 @@ function lcAsgSec(){
   const sws=lcD.software;
   const empMap={};
   for(const a of lcD.assignments){
-    if(!empMap[a.employee_name])empMap[a.employee_name]={dept:a.department,asgns:[]};
+    if(!empMap[a.employee_name])empMap[a.employee_name]={dept:a.department,email:a.email||'',asgns:[]};
     empMap[a.employee_name].asgns.push(a);
   }
   const emps=Object.keys(empMap).sort((a,b)=>a.localeCompare(b,'ja'));
@@ -6126,7 +6126,7 @@ function lcAsgSec(){
   if(!sws.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">先にソフトウェアを追加してください</div>';return h;}
   if(!emps.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">まだ付与記録がありません。「+ 新規付与」から追加してください</div>';return h;}
   h+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">';
-  h+='<thead><tr><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);min-width:130px;color:var(--fm);font-weight:500">氏名 / 部署</th>';
+  h+='<thead><tr><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);min-width:130px;color:var(--fm);font-weight:500">氏名 / 部署</th><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);min-width:160px;color:var(--fm);font-weight:500">メールアドレス</th>';
   for(const sw of sws){
     h+=`<th style="text-align:center;padding:8px;border-bottom:1px solid var(--bd);min-width:90px;color:var(--fm);font-weight:500">
       <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${xe2(sw.color)};margin-right:3px;vertical-align:middle"></span>${xe(sw.name)}</th>`;
@@ -6138,7 +6138,8 @@ function lcAsgSec(){
     const dates=info.asgns.map(a=>a.assigned_date).filter(Boolean).sort();
     const latestDate=dates.length?dates[dates.length-1]:'—';
     h+=`<tr style="border-bottom:0.5px solid var(--bd)">
-      <td style="padding:8px 10px"><div style="font-weight:500">${xe(emp)}</div>${info.dept?`<div style="font-size:11px;color:var(--fm)">${xe(info.dept)}</div>`:''}</td>`;
+      <td style="padding:8px 10px"><div style="font-weight:500">${xe(emp)}</div>${info.dept?`<div style="font-size:11px;color:var(--fm)">${xe(info.dept)}</div>`:''}</td>
+      <td style="padding:8px 10px;font-size:11px;color:var(--fm);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${xe2(info.email)}">${xe(info.email)}</td>`;
     for(const sw of sws){
       const a=info.asgns.find(x=>x.software_id===sw.id);
       if(a){
@@ -6163,10 +6164,14 @@ function lcAsgnForm(){
       <div style="font-weight:500;font-size:13px">アカウント付与</div>
       <button onclick="lcCancelAsgn()" style="border:none;background:none;cursor:pointer;color:var(--fm);font-size:16px">×</button>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
-      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">氏名 *</div><input id="lc-a-name" placeholder="田中 一郎" style="${lcInpSt()}"></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">苗字 *</div><input id="lc-a-last" placeholder="横井" style="${lcInpSt()}"></div>
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">名前</div><input id="lc-a-first" placeholder="里枝" style="${lcInpSt()}"></div>
       <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">部署</div><input id="lc-a-dept" placeholder="営業部" style="${lcInpSt()}"></div>
+      <div style="grid-column:span 2"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">メールアドレス</div><input id="lc-a-email" placeholder="xxx@nf5100.onmicrosoft.com" style="${lcInpSt()}"></div>
       <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">ソフトウェア *</div><select id="lc-a-sw" style="${lcInpSt()}">${opts}</select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:120px 1fr;gap:10px;margin-top:10px;align-items:end">
       <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">付与日</div><input id="lc-a-date" type="date" value="${today}" style="${lcInpSt()}"></div>
     </div>
     <div style="display:flex;gap:8px;margin-top:12px">
@@ -6203,10 +6208,13 @@ async function lcDeleteSw(id){
 }
 
 async function lcSaveAsgn(){
-  const name=document.getElementById('lc-a-name').value.trim();
-  if(!name){alert('氏名を入力してください');return;}
+  const last=document.getElementById('lc-a-last').value.trim();
+  const first=document.getElementById('lc-a-first').value.trim();
+  const name=(last+' '+first).trim();
+  if(!name){alert('苗字を入力してください');return;}
   const swId=document.getElementById('lc-a-sw').value;
   const data={softwareId:parseInt(swId),employeeName:name,
+    email:document.getElementById('lc-a-email').value.trim(),
     department:document.getElementById('lc-a-dept').value,
     assignedDate:document.getElementById('lc-a-date').value};
   const r=await fetch('/api/licenses/assignments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});

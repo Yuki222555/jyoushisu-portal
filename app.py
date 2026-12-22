@@ -280,6 +280,7 @@ CREATE TABLE IF NOT EXISTS license_assignments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     software_id INTEGER NOT NULL,
     employee_name TEXT NOT NULL,
+    email TEXT DEFAULT '',
     department TEXT DEFAULT '',
     assigned_date TEXT DEFAULT '',
     notes TEXT DEFAULT '',
@@ -313,6 +314,7 @@ def _init_db():
         "ALTER TABLE board_plans ADD COLUMN template_id INTEGER DEFAULT NULL",
         "ALTER TABLE kb_tasks ADD COLUMN created_by INTEGER DEFAULT NULL",
         "ALTER TABLE users ADD COLUMN notif_read_at TEXT DEFAULT NULL",
+        "ALTER TABLE license_assignments ADD COLUMN email TEXT DEFAULT ''",
     ]:
         try:
             conn.execute(sql)
@@ -494,15 +496,132 @@ def _init_db():
             )
     # Seed license software if empty
     if not conn.execute("SELECT 1 FROM license_software LIMIT 1").fetchone():
-        for name, total, color, sort in [
+        for _swname, _swtotal, _swcolor, _swsort in [
             ('ウイルスバスター', 20, '#3b82f6', 10),
             ('Lanscope', 50, '#10b981', 20),
-            ('Microsoft 365', 25, '#8b5cf6', 30),
+            ('Microsoft 365', 97, '#8b5cf6', 30),
         ]:
             conn.execute(
                 "INSERT INTO license_software (name, total_count, color, sort_order) VALUES (?,?,?,?)",
-                (name, total, color, sort)
+                (_swname, _swtotal, _swcolor, _swsort)
             )
+    else:
+        conn.execute(
+            "UPDATE license_software SET total_count=97 WHERE name='Microsoft 365' AND total_count<97"
+        )
+    # Seed license assignments from initial M365 user list if empty
+    if not conn.execute("SELECT 1 FROM license_assignments LIMIT 1").fetchone():
+        _m365 = conn.execute(
+            "SELECT id FROM license_software WHERE name='Microsoft 365' LIMIT 1"
+        ).fetchone()
+        if _m365:
+            _m365id = _m365[0]
+            _lc_users = [
+                ('admin 2','admin2@nf5100.onmicrosoft.com','2025-08-22'),
+                ('asai','asai_voyager-web.com#EXT#@nf5100.onmicrosoft.com','2026-04-10'),
+                ('インターン アカウント','Intern@nf5100.onmicrosoft.com','2026-11-17'),
+                ('nakayamafudousan5100','nakayamafudousan5100_gmail.com#EXT#@nf5100.onmicrosoft.com','2025-08-29'),
+                ('nakayamofudousan.line','nakayamofudousan.line_gmail.com#EXT#@nf5100.onmicrosoft.com','2025-08-22'),
+                ('NPC 1','npc.01@nf5100.onmicrosoft.com','2024-07-22'),
+                ('NPC 2','npc.02@nf5100.onmicrosoft.com','2024-07-22'),
+                ('NPC 3','npc.03@nf5100.onmicrosoft.com','2024-07-22'),
+                ('NPC 4','npc.04@nf5100.onmicrosoft.com','2024-07-22'),
+                ('recordingdata.server','recordingdata.server_gmail.com#EXT#@nf5100.onmicrosoft.com','2025-08-22'),
+                ('yaza','yaza_crestworksllc.com#EXT#@nf5100.onmicrosoft.com','2026-04-10'),
+                ('オリベイラ レビ','revi@nf5100.onmicrosoft.com','2024-03-28'),
+                ('管理 システム','admin@nf5100.onmicrosoft.com','2024-03-27'),
+                ('耕一 中山','k.nakayama@nf5100.onmicrosoft.com','2024-03-27'),
+                ('恭伺 中川','k.nakagawa@nf5100.onmicrosoft.com','2024-03-27'),
+                ('暁友 中野','a.nakano@nf5100.onmicrosoft.com','2024-03-27'),
+                ('井上 香乃','k.inoue@nf5100.onmicrosoft.com','2026-06-24'),
+                ('菜莉亜 今村','n.imamura@nf5100.onmicrosoft.com','2024-05-09'),
+                ('今枝 利夫','t.imaeda@nf5100.onmicrosoft.com','2026-07-28'),
+                ('仙田 尚宏','n.senda@nf5100.onmicrosoft.com','2025-10-29'),
+                ('伊藤 典子','n.ito@nf5100.onmicrosoft.com','2026-05-14'),
+                ('伊藤 遥人','h.ito@nf5100.onmicrosoft.com','2026-09-11'),
+                ('明代 伊藤','a.ito@nf5100.onmicrosoft.com','2024-03-27'),
+                ('住田 拓也','t.sumida@nf5100.onmicrosoft.com','2026-07-08'),
+                ('佐山 湊十','m.sayama@nf5100.onmicrosoft.com','2026-01-12'),
+                ('佐野 和大','k.sano@nf5100.onmicrosoft.com','2024-05-09'),
+                ('前川 紗也加','s.maegawa@nf5100.onmicrosoft.com','2025-07-14'),
+                ('恭子 前川','k.maekawa@nf5100.onmicrosoft.com','2024-03-27'),
+                ('前田 武乃','t.maeda@nf5100.onmicrosoft.com','2024-12-25'),
+                ('加藤 義一','y.kato@nf5100.onmicrosoft.com','2026-03-21'),
+                ('古田 光宏','m.furuta@nf5100.onmicrosoft.com','2024-09-25'),
+                ('浩二郎 吉田','k.yoshida@nf5100.onmicrosoft.com','2024-03-27'),
+                ('土江 祐生','y.tsuchie@nf5100.onmicrosoft.com','2024-03-28'),
+                ('土沢 歌澄','k.tsuchizawa@nf5100.onmicrosoft.com','2026-10-05'),
+                ('大部 理英','r.obu@nf5100.onmicrosoft.com','2025-06-25'),
+                ('太田 世那','s.ota@nf5100.onmicrosoft.com','2024-09-04'),
+                ('陽子 奥村','y.okumura@nf5100.onmicrosoft.com','2024-03-27'),
+                ('宮崎 哲','s.miyazaki@nf5100.onmicrosoft.com','2024-03-27'),
+                ('小島 夕季','y.kojima@nf5100.onmicrosoft.com','2026-09-28'),
+                ('小林 幸子','s.kobayashi@nf5100.onmicrosoft.com','2026-04-20'),
+                ('山中 琉聖','r.yamanaka@nf5100.onmicrosoft.com','2025-03-19'),
+                ('山本 壮士郎','s.yamamoto@nf5100.onmicrosoft.com','2026-11-02'),
+                ('山田 新之助','s.yamada@nf5100.onmicrosoft.com','2025-03-19'),
+                ('山田 紘菜','h.yamada@nf5100.onmicrosoft.com','2025-08-19'),
+                ('香奈 岡﨑','k.okazaki@nf5100.onmicrosoft.com','2024-03-27'),
+                ('川角 知弘','t.kawasumi@nf5100.onmicrosoft.com','2026-07-28'),
+                ('市橋 賢','k.ichihashi@nf5100.onmicrosoft.com','2024-03-27'),
+                ('平野 浩太郎','k.hirano@nf5100.onmicrosoft.com','2025-03-19'),
+                ('懸崎 諒','r.kakezaki@nf5100.onmicrosoft.com','2026-01-23'),
+                ('成田 翔紀','s.narita@nf5100.onmicrosoft.com','2026-01-12'),
+                ('日下部 麟乙','r.kusakabe@nf5100.onmicrosoft.com','2026-04-13'),
+                ('早川 綾','r.hayakawa@nf5100.onmicrosoft.com','2024-03-28'),
+                ('服部 拓也','t.hattori@nf5100.onmicrosoft.com','2024-03-27'),
+                ('村上 昌陽','m.murakami@nf5100.onmicrosoft.com','2025-03-31'),
+                ('村中 智光','t.muranaka@nf5100.onmicrosoft.com','2024-12-25'),
+                ('東川 雄哉','y.higashikawa@nf5100.onmicrosoft.com','2024-09-11'),
+                ('松山 慎','s.matsuyama@nf5100.onmicrosoft.com','2026-08-17'),
+                ('松浦 吉孝','y.matsuura@nf5100.onmicrosoft.com','2024-06-11'),
+                ('林 勇多','y.lin@nf5100.onmicrosoft.com','2025-04-30'),
+                ('槙坪 幸来','k.makitsubo@nf5100.onmicrosoft.com','2025-11-06'),
+                ('里枝 横井','r.yokoi@nf5100.onmicrosoft.com','2024-03-27'),
+                ('美幸 櫻井','m.sakurai@nf5100.onmicrosoft.com','2024-03-27'),
+                ('武仲 雅晴','m.takenaka@nf5100.onmicrosoft.com','2026-12-10'),
+                ('武田 諒','r.takeda@nf5100.onmicrosoft.com','2025-03-19'),
+                ('武藤 瑛美','e.muto@nf5100.onmicrosoft.com','2026-06-01'),
+                ('比嘉 優成','y.higa@nf5100.onmicrosoft.com','2026-10-26'),
+                ('沖廣 美保子','m.okihiro@nf5100.onmicrosoft.com','2024-05-28'),
+                ('清水 裕登','h.shimizu@nf5100.onmicrosoft.com','2024-03-27'),
+                ('渡邊 皓貴','k.watanabe@nf5100.onmicrosoft.com','2024-03-27'),
+                ('片桐 健成','k.katagiri@nf5100.onmicrosoft.com','2025-11-25'),
+                ('田中 美幸','m.tanaka@nf5100.onmicrosoft.com','2024-03-27'),
+                ('晶子 田富','a.tadomi@nf5100.onmicrosoft.com','2024-03-27'),
+                ('沙江 町田','s.maeda@nf5100.onmicrosoft.com','2024-03-27'),
+                ('益川 音々','n.masukawa@nf5100.onmicrosoft.com','2025-03-18'),
+                ('省二 相馬','s.souma@nf5100.onmicrosoft.com','2024-03-27'),
+                ('有希 福島','y.fukushima@nf5100.onmicrosoft.com','2024-03-27'),
+                ('稲葉 有俊','a.inaba@nf5100.onmicrosoft.com','2025-09-25'),
+                ('篤志 立石','a.tateishi@nf5100.onmicrosoft.com','2024-03-27'),
+                ('竹内 寛','h.takeuchi@nf5100.onmicrosoft.com','2025-03-07'),
+                ('筒井 敬士','t.tsutsui@nf5100.onmicrosoft.com','2025-09-11'),
+                ('米澤 由莉','y.yonezawa@nf5100.onmicrosoft.com','2026-04-16'),
+                ('経 理','keiripc@nf5100.onmicrosoft.com','2024-04-03'),
+                ('花木 美有紀','m.hanaki@nf5100.onmicrosoft.com','2026-06-30'),
+                ('落合 佑介','y.ochiai@nf5100.onmicrosoft.com','2024-04-23'),
+                ('赤廣 英駿','h.ako@nf5100.onmicrosoft.com','2025-01-31'),
+                ('越智 紘希','h.ochi@nf5100.onmicrosoft.com','2024-03-27'),
+                ('近藤 あかり','a.kondo@nf5100.onmicrosoft.com','2026-07-28'),
+                ('道岡 芳夫','y.michioka@nf5100.onmicrosoft.com','2024-03-27'),
+                ('野田 泰幸','y.noda@nf5100.onmicrosoft.com','2026-05-14'),
+                ('直希 野田','n.noda@nf5100.onmicrosoft.com','2024-03-27'),
+                ('金澤 駿','s.kanazawa@nf5100.onmicrosoft.com','2025-11-06'),
+                ('大地 鈴木','d.suzuki@nf5100.onmicrosoft.com','2024-03-27'),
+                ('長谷川 良江','y.hasegawa@nf5100.onmicrosoft.com','2026-12-18'),
+                ('青木 茉莉菜','m.aoki@nf5100.onmicrosoft.com','2026-12-17'),
+                ('翔 青木','s.aoki@nf5100.onmicrosoft.com','2024-03-27'),
+                ('奕忱 韓','e.kan@nf5100.onmicrosoft.com','2024-03-27'),
+                ('高松 孝次','k.takamatsu@nf5100.onmicrosoft.com','2024-03-27'),
+                ('和寿 鷲見','k.sumi@nf5100.onmicrosoft.com','2025-10-24'),
+            ]
+            for _uname, _uemail, _udate in _lc_users:
+                conn.execute(
+                    "INSERT OR IGNORE INTO license_assignments "
+                    "(software_id, employee_name, email, assigned_date) VALUES (?,?,?,?)",
+                    (_m365id, _uname, _uemail, _udate)
+                )
     # Seed setup config if empty
     if not conn.execute("SELECT 1 FROM setup_config LIMIT 1").fetchone():
         seed_cfg = [
