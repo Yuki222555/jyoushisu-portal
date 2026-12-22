@@ -282,6 +282,9 @@ CREATE TABLE IF NOT EXISTS license_assignments (
     employee_name TEXT NOT NULL,
     email TEXT DEFAULT '',
     department TEXT DEFAULT '',
+    employee_code TEXT DEFAULT '',
+    kanri_no TEXT DEFAULT '',
+    pc_name TEXT DEFAULT '',
     assigned_date TEXT DEFAULT '',
     notes TEXT DEFAULT '',
     created_at TEXT DEFAULT (datetime('now','localtime')),
@@ -315,6 +318,9 @@ def _init_db():
         "ALTER TABLE kb_tasks ADD COLUMN created_by INTEGER DEFAULT NULL",
         "ALTER TABLE users ADD COLUMN notif_read_at TEXT DEFAULT NULL",
         "ALTER TABLE license_assignments ADD COLUMN email TEXT DEFAULT ''",
+        "ALTER TABLE license_assignments ADD COLUMN employee_code TEXT DEFAULT ''",
+        "ALTER TABLE license_assignments ADD COLUMN kanri_no TEXT DEFAULT ''",
+        "ALTER TABLE license_assignments ADD COLUMN pc_name TEXT DEFAULT ''",
     ]:
         try:
             conn.execute(sql)
@@ -621,6 +627,122 @@ def _init_db():
                     "INSERT OR IGNORE INTO license_assignments "
                     "(software_id, employee_name, email, assigned_date) VALUES (?,?,?,?)",
                     (_m365id, _uname, _uemail, _udate)
+                )
+    # Update Lanscope total count
+    conn.execute(
+        "UPDATE license_software SET total_count=88 WHERE name='Lanscope' AND total_count<88"
+    )
+    # Seed Lanscope assignments if none exist
+    _lsrow = conn.execute("SELECT id FROM license_software WHERE name='Lanscope' LIMIT 1").fetchone()
+    if _lsrow and not conn.execute(
+        "SELECT 1 FROM license_assignments WHERE software_id=?", (_lsrow[0],)
+    ).fetchone():
+        _lsid = _lsrow[0]
+        # (lanscope_name, m365_name_in_db, emp_code, kanri_no, pc_name)
+        # m365_name_in_db=None means new user not in M365
+        _ls_data = [
+            ('加藤 璃空', None, '', '227', 'NF085'),
+            ('青木 茉莉菜', '青木 茉莉菜', '', '226', 'NF061'),
+            ('武仲 雅晴', '武仲 雅晴', '', '224', 'RTL12'),
+            ('加藤 大聖', None, '', '223', 'NF078'),
+            ('中川 恭伺', '恭伺 中川', '3', '222', 'RTL13'),
+            ('中山 耕一', '耕一 中山', '1', '219', 'RTL038'),
+            ('比嘉 優成', '比嘉 優成', '188', '218', 'NF070'),
+            ('益川 音々', '益川 音々', '147', '217', 'NF066'),
+            ('土沢 歌澄', '土沢 歌澄', '187', '216', 'RTL034'),
+            ('吉田 浩二郎', '浩二郎 吉田', '61', '215', 'RTL036'),
+            ('オリベイラ レビ', 'オリベイラ レビ', '114', '214', 'RTL037'),
+            ('鈴木 大地', '大地 鈴木', '63', '213', 'RTL035'),
+            ('小島 夕季', '小島 夕季', '2049', '211', 'RTL033'),
+            ('伊藤 遥人', '伊藤 遥人', '', '210', 'RTL032'),
+            ('松山 慎', '松山 慎', '186', '208', 'RTL031'),
+            ('竹内 寛', '竹内 寛', '137', '205', 'RTL030'),
+            ('林 勇多', '林 勇多', '149', '204', 'RTL029'),
+            ('立石 篤志', '篤志 立石', '24', '201', 'RTL028'),
+            ('今村 菜莉亜', '菜莉亜 今村', '116', '194', 'RTL024'),
+            ('花木 美有紀', '花木 美有紀', '2046', '193', 'RTL027'),
+            ('井上 香乃', '井上 香乃', '2045', '192', 'RTL026'),
+            ('武藤 瑛美', '武藤 瑛美', '179', '191', 'RTL025'),
+            ('野田 泰幸', '野田 泰幸', '2040', '189', 'RTL023'),
+            ('小林 幸子', '小林 幸子', '56', '188', 'RTL021'),
+            ('米澤 由莉', '米澤 由莉', '2039', '187', 'RTL022'),
+            ('横井 里枝', '里枝 横井', '36', '186', 'RTL020'),
+            ('高松 孝次', '高松 孝次', '4', '185', 'RTL019'),
+            ('片桐 健成', '片桐 健成', '168', '183', 'RTL016'),
+            ('加藤 義一', '加藤 義一', '169', '182', 'RTL017'),
+            ('佐山 湊十', '佐山 湊十', '172', '181', 'RTL018'),
+            ('奥村 陽子', '陽子 奥村', '6', '177', 'RTL002'),
+            ('懸﨑 諒', '懸崎 諒', '165', '176', 'RTL004'),
+            ('服部 拓也', '服部 拓也', '13', '173', 'NF103'),
+            ('相馬 省二', '省二 相馬', '86', '172', 'NF104'),
+            ('渡邊 皓貴', '渡邊 皓貴', '96', '170', 'RTL011'),
+            ('田富 晶子', '晶子 田富', '25', '169', 'NF053'),
+            ('奥村さん朝礼用', None, '', '168', 'NF034'),
+            ('前田 武乃', '前田 武乃', '140', '165', 'NF087'),
+            ('大部 理英', '大部 理英', '1083', '163', 'NF086'),
+            ('佐野 和大', '佐野 和大', '117', '162', 'NF068'),
+            ('日下部 麟乙', '日下部 麟乙', '175', '159', 'NF083'),
+            ('伊藤 明代', '明代 伊藤', '72', '158', 'NF051'),
+            ('櫻井 美幸', '美幸 櫻井', '84', '157', 'NF014'),
+            ('仙田 尚宏', '仙田 尚宏', '156', '154', 'RTL010'),
+            ('住田 拓也', '住田 拓也', '181', '153', 'RTL009'),
+            ('前川 紗也加', '前川 紗也加', '153', '152', 'RTL008'),
+            ('長谷川 良江', '長谷川 良江', '', '151', 'RTL007'),
+            ('福島 有希', '有希 福島', '48', '150', 'RTL005'),
+            ('山田 紘菜', '山田 紘菜', '160', '148', 'RTL006'),
+            ('経理共有', None, '', '144', 'RTL001'),
+            ('村中 智光', '村中 智光', '130', '142', 'RTL003'),
+            ('近藤 あかり', '近藤 あかり', '110', '138', 'NF101'),
+            ('村上 昌陽', '村上 昌陽', '148', '100', 'NF100'),
+            ('金澤 駿', '金澤 駿', '159', '97', 'NF099'),
+            ('宮﨑 哲', '宮崎 哲', '83', '96', 'NF098'),
+            ('山中 琉聖', '山中 琉聖', '146', '95', 'NF097'),
+            ('山田 新之助', '山田 新之助', '145', '94', 'NF096'),
+            ('平野 浩太郎', '平野 浩太郎', '143', '93', 'NF095'),
+            ('武田 諒', '武田 諒', '144', '92', 'NF094'),
+            ('韓 奕忱', '奕忱 韓', '98', '91', 'NF093'),
+            ('大原 梨加子', None, '', '87', 'NF081'),
+            ('青木 翔', '翔 青木', '51', '86', 'NF091'),
+            ('松浦 吉孝', '松浦 吉孝', '119', '85', 'NF090'),
+            ('赤廣 英駿', '赤廣 英駿', '141', '84', 'NF089'),
+            ('井口 思実', None, '2048', '83', 'NF058'),
+            ('槙坪 幸来', '槙坪 幸来', '174', '82', 'NF088'),
+            ('今枝 利夫', '今枝 利夫', '182', '78', 'NF063'),
+            ('川角 知弘', '川角 知弘', '183', '73', 'NF082'),
+            ('東川 雄哉', '東川 雄哉', '125', '72', 'NF080'),
+            ('古田 光宏', '古田 光宏', '124', '71', 'NF077'),
+            ('太田 世那', '太田 世那', '139', '69', 'NF079'),
+            ('市橋 賢', '市橋 賢', '66', '68', 'NF076'),
+            ('田中 美幸', '田中 美幸', '77', '67', 'NF075'),
+            ('成田 翔紀', '成田 翔紀', '173', '66', 'NF074'),
+            ('会計士', None, '', '64', 'NF064'),
+            ('山本 壮士郎', '山本 壮士郎', '1103', '63', 'NF073'),
+            ('野田 直希', '直希 野田', '17', '61', 'NF071'),
+            ('沖廣 美保子', '沖廣 美保子', '118', '60', 'NF069'),
+            ('中野 暁友', '暁友 中野', '97', '57', 'NF056'),
+            ('土江 祐生', '土江 祐生', '112', '56', 'NF067'),
+            ('早川 綾', '早川 綾', '113', '55', 'NF065'),
+            ('越智 紘希', '越智 紘希', '99', '49', 'NF059'),
+            ('道岡 芳夫', '道岡 芳夫', '100', '48', 'NF060'),
+            ('伊藤 典子', '伊藤 典子', '2041', '46', 'NF055'),
+            ('東京支店共有', None, '', '35', 'NF001'),
+            ('前川 恭子', '恭子 前川', '50', '27', 'NF019'),
+            ('岡﨑 香奈', '香奈 岡﨑', '59', '23', 'NF030'),
+            ('町田 沙江', '沙江 町田', '71', '17', 'NF044'),
+        ]
+        for _ls_name, _m365, _code, _kanri, _pc in _ls_data:
+            _emp = _m365 if _m365 else _ls_name
+            conn.execute(
+                "INSERT OR IGNORE INTO license_assignments "
+                "(software_id, employee_name, employee_code, kanri_no, pc_name, assigned_date) "
+                "VALUES (?,?,?,?,?,?)",
+                (_lsid, _emp, _code, _kanri, _pc, '2026-12-22')
+            )
+            if _code and _m365:
+                conn.execute(
+                    "UPDATE license_assignments SET employee_code=? "
+                    "WHERE employee_name=? AND (employee_code IS NULL OR employee_code='')",
+                    (_code, _m365)
                 )
     # Seed setup config if empty
     if not conn.execute("SELECT 1 FROM setup_config LIMIT 1").fetchone():

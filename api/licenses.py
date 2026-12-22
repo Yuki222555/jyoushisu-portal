@@ -87,9 +87,11 @@ def add_assignment():
         ).fetchone():
             return jsonify(error="already assigned"), 409
         cur = conn.execute(
-            "INSERT INTO license_assignments (software_id, employee_name, email, department, assigned_date, notes) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO license_assignments (software_id, employee_name, email, department, "
+            "employee_code, kanri_no, pc_name, assigned_date, notes) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (sw_id, name, data.get("email", ""), data.get("department", ""),
+             data.get("employeeCode", ""), data.get("kanriNo", ""), data.get("pcName", ""),
              data.get("assignedDate", ""), data.get("notes", ""))
         )
         row = conn.execute(
@@ -113,9 +115,10 @@ def update_employee():
         ).fetchone():
             return jsonify(error="employee not found"), 404
         conn.execute(
-            "UPDATE license_assignments SET employee_name=?, email=?, department=?, "
+            "UPDATE license_assignments SET employee_name=?, email=?, department=?, employee_code=?, "
             "updated_at=datetime('now','localtime') WHERE employee_name=?",
-            (new_name, data.get("email", ""), data.get("department", ""), old_name)
+            (new_name, data.get("email", ""), data.get("department", ""),
+             data.get("employeeCode", ""), old_name)
         )
     return jsonify(ok=True)
 

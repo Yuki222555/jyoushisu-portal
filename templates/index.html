@@ -6122,7 +6122,15 @@ function lcAsgSec(){
   const sws=lcD.software;
   const empMap={};
   for(const a of lcD.assignments){
-    if(!empMap[a.employee_name])empMap[a.employee_name]={dept:a.department,email:a.email||'',asgns:[]};
+    if(!empMap[a.employee_name]){
+      empMap[a.employee_name]={dept:a.department,email:a.email||'',
+        employee_code:a.employee_code||'',kanri_no:a.kanri_no||'',pc_name:a.pc_name||'',asgns:[]};
+    } else {
+      const em=empMap[a.employee_name];
+      if(!em.employee_code&&a.employee_code)em.employee_code=a.employee_code;
+      if(!em.kanri_no&&a.kanri_no)em.kanri_no=a.kanri_no;
+      if(!em.pc_name&&a.pc_name)em.pc_name=a.pc_name;
+    }
     empMap[a.employee_name].asgns.push(a);
   }
   const empDates={};
@@ -6153,7 +6161,8 @@ function lcAsgSec(){
     const arr=act?(_lcAsgSort.dir==='asc'?' ↑':' ↓'):'';
     return `<th onclick="lcAsgSortBy('${col}')" style="cursor:pointer;text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);font-weight:500;user-select:none;white-space:nowrap;${extraStyle}color:${act?'var(--tx)':'var(--fm)'}">${label}${arr}</th>`;
   };
-  h+='<thead><tr>'+_thS('name','氏名 / 部署','min-width:130px;')+_thS('email','メールアドレス','min-width:160px;');
+  const _thFixed=(label,style='')=>`<th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);font-weight:500;color:var(--fm);white-space:nowrap;font-size:12px;${style}">${label}</th>`;
+  h+='<thead><tr>'+_thS('name','氏名 / 部署','min-width:130px;')+_thFixed('社員コード','min-width:70px;')+_thS('email','メールアドレス','min-width:150px;')+_thFixed('PC管理番号','min-width:85px;')+_thFixed('管理No.','min-width:60px;');
   for(const sw of sws){
     h+=`<th style="text-align:center;padding:8px;border-bottom:1px solid var(--bd);min-width:90px;color:var(--fm);font-weight:500">
       <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${xe2(sw.color)};margin-right:3px;vertical-align:middle"></span>${xe(sw.name)}</th>`;
@@ -6165,7 +6174,10 @@ function lcAsgSec(){
     const latestDate=empDates[emp]||'—';
     h+=`<tr onclick="lcOpenEmpModal('${xe2(emp)}')" style="border-bottom:0.5px solid var(--bd);cursor:pointer" onmouseover="this.style.background='var(--sc)'" onmouseout="this.style.background=''">
       <td style="padding:8px 10px"><div style="font-weight:500">${xe(emp)}</div>${info.dept?`<div style="font-size:11px;color:var(--fm)">${xe(info.dept)}</div>`:''}</td>
-      <td style="padding:8px 10px;font-size:11px;color:var(--fm);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${xe2(info.email)}">${xe(info.email)}</td>`;
+      <td style="padding:8px 10px;font-size:12px;color:var(--fm)">${xe(info.employee_code)}</td>
+      <td style="padding:8px 10px;font-size:11px;color:var(--fm);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${xe2(info.email)}">${xe(info.email)}</td>
+      <td style="padding:8px 10px;font-size:12px;color:var(--fm)">${xe(info.pc_name)}</td>
+      <td style="padding:8px 10px;font-size:12px;color:var(--fm)">${xe(info.kanri_no)}</td>`;
     for(const sw of sws){
       const a=info.asgns.find(x=>x.software_id===sw.id);
       if(a){
