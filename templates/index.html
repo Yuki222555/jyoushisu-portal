@@ -6017,7 +6017,13 @@ async function afDelete(id){
 checkAuth();
 
 // ===== ライセンス・アカウント管理 =====
-let lcD=null,_lcAddSw=false,_lcEditSwId=null,_lcAddAsgn=false;
+let lcD=null,_lcAddSw=false,_lcEditSwId=null,_lcAddAsgn=false,_lcAsgSort={col:'name',dir:'asc'};
+
+function lcAsgSortBy(col){
+  if(_lcAsgSort.col===col){_lcAsgSort.dir=_lcAsgSort.dir==='asc'?'desc':'asc';}
+  else{_lcAsgSort={col,dir:'asc'};}
+  lcRender();
+}
 
 async function lcLoad(){
   try{const r=await fetch('/api/licenses');lcD=await r.json();}
@@ -6119,7 +6125,19 @@ function lcAsgSec(){
     if(!empMap[a.employee_name])empMap[a.employee_name]={dept:a.department,email:a.email||'',asgns:[]};
     empMap[a.employee_name].asgns.push(a);
   }
-  const emps=Object.keys(empMap).sort((a,b)=>a.localeCompare(b,'ja'));
+  const empDates={};
+  for(const e of Object.keys(empMap)){
+    const ds=empMap[e].asgns.map(a=>a.assigned_date).filter(Boolean).sort();
+    empDates[e]=ds.length?ds[ds.length-1]:'';
+  }
+  const emps=Object.keys(empMap).sort((a,b)=>{
+    let va,vb;
+    if(_lcAsgSort.col==='email'){va=empMap[a].email||'';vb=empMap[b].email||'';}
+    else if(_lcAsgSort.col==='date'){va=empDates[a]||'';vb=empDates[b]||'';}
+    else{va=a;vb=b;}
+    const cmp=_lcAsgSort.col==='name'?va.localeCompare(vb,'ja'):va.localeCompare(vb);
+    return _lcAsgSort.dir==='asc'?cmp:-cmp;
+  });
   let h='<div class="sc">';
   h+='<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px 14px">'+
     '<div style="font-size:13px;font-weight:500;color:var(--tx)">付与一覧</div>'+
@@ -6130,17 +6148,21 @@ function lcAsgSec(){
   if(!sws.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">先にソフトウェアを追加してください</div>';return h+'</div>';}
   if(!emps.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">まだ付与記録がありません。「+ 新規付与」から追加してください</div>';return h+'</div>';}
   h+='<div style="overflow-x:auto;padding:4px 24px 4px"><table style="width:100%;border-collapse:collapse;font-size:13px">';
-  h+='<thead><tr><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);min-width:130px;color:var(--fm);font-weight:500">氏名 / 部署</th><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);min-width:160px;color:var(--fm);font-weight:500">メールアドレス</th>';
+  const _thS=(col,label,extraStyle='')=>{
+    const act=_lcAsgSort.col===col;
+    const arr=act?(_lcAsgSort.dir==='asc'?' ↑':' ↓'):'';
+    return `<th onclick="lcAsgSortBy('${col}')" style="cursor:pointer;text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);font-weight:500;user-select:none;white-space:nowrap;${extraStyle}color:${act?'var(--tx)':'var(--fm)'}">${label}${arr}</th>`;
+  };
+  h+='<thead><tr>'+_thS('name','氏名 / 部署','min-width:130px;')+_thS('email','メールアドレス','min-width:160px;');
   for(const sw of sws){
     h+=`<th style="text-align:center;padding:8px;border-bottom:1px solid var(--bd);min-width:90px;color:var(--fm);font-weight:500">
       <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${xe2(sw.color)};margin-right:3px;vertical-align:middle"></span>${xe(sw.name)}</th>`;
   }
-  h+='<th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);color:var(--fm);font-weight:500;white-space:nowrap;font-size:12px">付与日</th>';
+  h+=_thS('date','付与日','font-size:12px;');
   h+='</tr></thead><tbody>';
   for(const emp of emps){
     const info=empMap[emp];
-    const dates=info.asgns.map(a=>a.assigned_date).filter(Boolean).sort();
-    const latestDate=dates.length?dates[dates.length-1]:'—';
+    const latestDate=empDates[emp]||'—';
     h+=`<tr onclick="lcOpenEmpModal('${xe2(emp)}')" style="border-bottom:0.5px solid var(--bd);cursor:pointer" onmouseover="this.style.background='var(--sc)'" onmouseout="this.style.background=''">
       <td style="padding:8px 10px"><div style="font-weight:500">${xe(emp)}</div>${info.dept?`<div style="font-size:11px;color:var(--fm)">${xe(info.dept)}</div>`:''}</td>
       <td style="padding:8px 10px;font-size:11px;color:var(--fm);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${xe2(info.email)}">${xe(info.email)}</td>`;
