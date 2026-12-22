@@ -6132,24 +6132,23 @@ function lcAsgSec(){
       <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${xe2(sw.color)};margin-right:3px;vertical-align:middle"></span>${xe(sw.name)}</th>`;
   }
   h+='<th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);color:var(--fm);font-weight:500;white-space:nowrap;font-size:12px">付与日</th>';
-  h+='<th style="border-bottom:1px solid var(--bd);width:40px"></th></tr></thead><tbody>';
+  h+='</tr></thead><tbody>';
   for(const emp of emps){
     const info=empMap[emp];
     const dates=info.asgns.map(a=>a.assigned_date).filter(Boolean).sort();
     const latestDate=dates.length?dates[dates.length-1]:'—';
-    h+=`<tr style="border-bottom:0.5px solid var(--bd)">
+    h+=`<tr onclick="lcOpenEmpModal('${xe2(emp)}')" style="border-bottom:0.5px solid var(--bd);cursor:pointer" onmouseover="this.style.background='var(--sc)'" onmouseout="this.style.background=''">
       <td style="padding:8px 10px"><div style="font-weight:500">${xe(emp)}</div>${info.dept?`<div style="font-size:11px;color:var(--fm)">${xe(info.dept)}</div>`:''}</td>
       <td style="padding:8px 10px;font-size:11px;color:var(--fm);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${xe2(info.email)}">${xe(info.email)}</td>`;
     for(const sw of sws){
       const a=info.asgns.find(x=>x.software_id===sw.id);
       if(a){
-        h+=`<td style="text-align:center;padding:8px"><span onclick="lcDelAsgn(${a.id},'${xe2(emp)}','${xe2(sw.name)}')" title="クリックで解除" style="cursor:pointer;display:inline-block;padding:2px 10px;border-radius:4px;font-size:11px;font-weight:500;background:${xe2(sw.color)}22;color:${xe2(sw.color)};border:1px solid ${xe2(sw.color)}55">付与済</span></td>`;
+        h+=`<td style="text-align:center;padding:8px"><span onclick="event.stopPropagation();lcDelAsgn(${a.id},'${xe2(emp)}','${xe2(sw.name)}')" title="クリックで解除" style="cursor:pointer;display:inline-block;padding:2px 10px;border-radius:4px;font-size:11px;font-weight:500;background:${xe2(sw.color)}22;color:${xe2(sw.color)};border:1px solid ${xe2(sw.color)}55">付与済</span></td>`;
       }else{
-        h+=`<td style="text-align:center;padding:8px"><span onclick="lcQuickAssign('${xe2(emp)}','${xe2(info.dept)}',${sw.id})" title="クリックで付与" style="cursor:pointer;display:inline-block;padding:2px 10px;border-radius:4px;font-size:11px;color:var(--fm);border:1px dashed var(--bd)">未付与</span></td>`;
+        h+=`<td style="text-align:center;padding:8px"><span onclick="event.stopPropagation();lcQuickAssign('${xe2(emp)}','${xe2(info.dept)}',${sw.id})" title="クリックで付与" style="cursor:pointer;display:inline-block;padding:2px 10px;border-radius:4px;font-size:11px;color:var(--fm);border:1px dashed var(--bd)">未付与</span></td>`;
       }
     }
     h+=`<td style="padding:8px 10px;font-size:12px;color:var(--fm)">${xe(latestDate)}</td>`;
-    h+=`<td style="padding:8px;text-align:center"><button onclick="lcDelEmployee('${xe2(emp)}')" style="border:none;background:none;cursor:pointer;color:var(--fm);font-size:11px;padding:2px 4px">全解除</button></td>`;
     h+='</tr>';
   }
   h+='</tbody></table></div>';
@@ -6240,6 +6239,68 @@ async function lcDelAsgn(id,empName,swName){
 async function lcDelEmployee(empName){
   if(!confirm(empName+' の全ての付与記録を削除しますか？'))return;
   for(const a of lcD.assignments.filter(x=>x.employee_name===empName)){
+    await fetch('/api/licenses/assignments/'+a.id,{method:'DELETE'});
+  }
+  await lcLoad();
+}
+
+let _lcEditEmp=null;
+function lcOpenEmpModal(emp){
+  _lcEditEmp=emp;
+  const asgns=lcD.assignments.filter(a=>a.employee_name===emp);
+  const email=(asgns[0]&&asgns[0].email)||'';
+  const dept=(asgns[0]&&asgns[0].department)||'';
+  const sp=emp.indexOf(' ');
+  const last=sp>0?emp.slice(0,sp):emp;
+  const first=sp>0?emp.slice(sp+1):'';
+  const swTags=asgns.map(a=>{
+    const sw=lcD.software.find(s=>s.id===a.software_id);
+    return sw?`<span style="display:inline-block;padding:2px 10px;border-radius:4px;font-size:11px;font-weight:500;background:${xe2(sw.color)}22;color:${xe2(sw.color)};border:1px solid ${xe2(sw.color)}55;margin:2px">${xe(sw.name)}</span>`:'';
+  }).join('');
+  let m=document.getElementById('lc-emp-modal');
+  if(!m){m=document.createElement('div');m.id='lc-emp-modal';document.body.appendChild(m);}
+  m.innerHTML=`<div onclick="lcCloseEmpModal()" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:2000;display:flex;align-items:center;justify-content:center">
+    <div onclick="event.stopPropagation()" style="background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:24px;width:420px;max-width:92vw;box-shadow:0 8px 40px rgba(0,0,0,0.25)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <div style="font-weight:600;font-size:14px">ユーザー情報の編集</div>
+        <button onclick="lcCloseEmpModal()" style="border:none;background:none;cursor:pointer;color:var(--fm);font-size:20px;line-height:1;padding:0 4px">×</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">苗字 *</div><input id="lc-em-last" value="${xe2(last)}" style="${lcInpSt()}"></div>
+        <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">名前</div><input id="lc-em-first" value="${xe2(first)}" style="${lcInpSt()}"></div>
+      </div>
+      <div style="margin-bottom:10px"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">メールアドレス</div><input id="lc-em-email" value="${xe2(email)}" style="${lcInpSt()}"></div>
+      <div style="margin-bottom:14px"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">部署</div><input id="lc-em-dept" value="${xe2(dept)}" style="${lcInpSt()}"></div>
+      <div style="margin-bottom:18px"><div style="font-size:11px;color:var(--fm);margin-bottom:5px">付与中のソフトウェア</div><div style="display:flex;flex-wrap:wrap;gap:4px">${swTags||'<span style="color:var(--fm);font-size:12px">なし</span>'}</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <button onclick="lcDeleteEmpModal()" style="padding:7px 14px;background:transparent;color:#c43030;border:1px solid #c43030;border-radius:4px;cursor:pointer;font-size:13px">削除</button>
+        <div style="display:flex;gap:8px">
+          <button onclick="lcCloseEmpModal()" style="padding:7px 14px;background:transparent;border:1px solid var(--bd);color:var(--tx);border-radius:4px;cursor:pointer;font-size:13px">キャンセル</button>
+          <button onclick="lcSaveEmpModal()" style="padding:7px 14px;background:#1878c8;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function lcCloseEmpModal(){
+  const m=document.getElementById('lc-emp-modal');
+  if(m)m.innerHTML='';
+}
+async function lcSaveEmpModal(){
+  const last=document.getElementById('lc-em-last').value.trim();
+  const first=document.getElementById('lc-em-first').value.trim();
+  const newName=(last+' '+first).trim();
+  if(!newName){alert('苗字を入力してください');return;}
+  const email=document.getElementById('lc-em-email').value.trim();
+  const dept=document.getElementById('lc-em-dept').value.trim();
+  const r=await fetch('/api/licenses/assignments/employee',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({oldName:_lcEditEmp,newName,email,department:dept})});
+  if(!r.ok){alert('保存に失敗しました');return;}
+  lcCloseEmpModal();await lcLoad();
+}
+async function lcDeleteEmpModal(){
+  if(!confirm(_lcEditEmp+' の全ての付与記録を削除しますか？'))return;
+  lcCloseEmpModal();
+  for(const a of lcD.assignments.filter(x=>x.employee_name===_lcEditEmp)){
     await fetch('/api/licenses/assignments/'+a.id,{method:'DELETE'});
   }
   await lcLoad();

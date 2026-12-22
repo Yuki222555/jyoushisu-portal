@@ -100,6 +100,26 @@ def add_assignment():
     return jsonify(dict(row)), 201
 
 
+@licenses_bp.put("/assignments/employee")
+def update_employee():
+    data = request.get_json(force=True) or {}
+    old_name = data.get("oldName", "").strip()
+    new_name = data.get("newName", "").strip()
+    if not old_name or not new_name:
+        return jsonify(error="oldName and newName required"), 400
+    with get_conn() as conn:
+        if not conn.execute(
+            "SELECT 1 FROM license_assignments WHERE employee_name=?", (old_name,)
+        ).fetchone():
+            return jsonify(error="employee not found"), 404
+        conn.execute(
+            "UPDATE license_assignments SET employee_name=?, email=?, department=?, "
+            "updated_at=datetime('now','localtime') WHERE employee_name=?",
+            (new_name, data.get("email", ""), data.get("department", ""), old_name)
+        )
+    return jsonify(ok=True)
+
+
 @licenses_bp.delete("/assignments/<int:asgn_id>")
 def delete_assignment(asgn_id):
     with get_conn() as conn:
