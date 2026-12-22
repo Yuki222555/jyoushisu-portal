@@ -499,12 +499,13 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
     <div class="page">
       <div class="ph">
         <div><div class="ptw"><div class="pt">手順書・ナレッジ</div><button class="fbtn" id="fb-knowledge" onclick="toggleFav('knowledge','手順書・ナレッジ')">☆</button></div><div class="ps">社内ITに関するマニュアル・手順書・ナレッジを集約</div></div>
-        <button class="btn">＋ 手順書を追加</button>
+        <button class="btn" onclick="knShowAdd()">＋ 手順書を追加</button>
       </div>
       <div class="kb"><div class="kbi"><span style="color:var(--fl);font-size:16px">🔍</span><input type="text" placeholder="手順書名・キーワードで検索…"></div><button class="btn2">カテゴリ ▾</button><button class="btn2">更新順 ▾</button></div>
       <div class="kbg">
-        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">💻</div><div><div class="kbcn">PC・セットアップ</div><div class="kbcc">1件の手順書</div></div></div>
+        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">💻</div><div><div class="kbcn">PC・セットアップ</div><div class="kbcc" id="kbcc-pc">2件の手順書</div></div></div>
           <div class="kbitem" onclick="go('pcsetup')"><div><div class="kbit">新入社員向けPCセットアップ手順</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v2.4</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
+          <div class="kbitem" onclick="go('msaccfix')"><div><div class="kbit">Microsoft アカウントが他のアカウントで使用中と表示された場合</div><div style="font-size:11.5px;color:var(--fm);margin-top:2px">M365アプリへのサインインエラー対処手順</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
         </div>
         <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--ol);color:var(--or)">👤</div><div><div class="kbcn">アカウント管理</div><div class="kbcc">手順書なし</div></div></div>
         </div>
@@ -520,8 +521,12 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
           <div class="kbitem" onclick="go('opsmanual')"><div><div class="kbit">情報システム課 作業別マニュアル</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
         </div>
       </div>
+      <div id="kbg-dynamic" style="margin-top:16px;padding:0 0 8px"></div>
     </div>
   </div>
+
+  <div class="view" id="view-msaccfix"><div class="page" id="msaccfixp"></div></div>
+  <div class="view" id="view-dynmanual"><div class="page" id="dynmanualpg"></div></div>
 
   <!-- PC SETUP CHECKLIST -->
   <div class="view" id="view-pcsetup">
@@ -668,6 +673,9 @@ function go(v){
   if(v==='testflight')renderTestFlight();
   if(v==='phonesetup')renderPhoneSetup();
   if(v==='opsmanual')renderOpsManual();
+  if(v==='msaccfix')renderMsAccFix();
+  if(v==='dynmanual')renderDynManual(_dynManKey);
+  if(v==='knowledge')renderKnowledge();
   if(v==='board')renderBoard();
 
   if(v==='schedule')renderSchedule();
@@ -3656,6 +3664,180 @@ var OM={
 ]},
 };
 var omPerson='';
+var _dynManKey=null;
+var _knIndex=null;
+
+function renderMsAccFix(){
+  var p=document.getElementById('msaccfixp');if(!p)return;
+  var apps=['Excel','Word','Outlook','Teams','OneDrive'];
+  p.innerHTML=
+    '<div class="ph">'+
+      '<div><div class="ptw"><button class="btn2" onclick="go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
+      '<div class="pt" style="margin-left:8px">Microsoft アカウントが他のアカウントで使用中と表示された場合</div></div>'+
+      '<div class="ps" style="margin-top:4px">PCのMicrosoftアカウント認証エラーの対処手順（M365共通）</div></div>'+
+      '<span class="vt">v1.0</span>'+
+    '</div>'+
+    '<div class="sc" style="padding:18px 20px">'+
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;padding:10px 14px;background:var(--al);border-radius:8px;font-size:12.5px">'+
+        '<span style="font-size:18px">⚠️</span>'+
+        '<span>「Microsoft アカウントが既に他のアカウントでログインしています」と表示されたとき、以下の手順で解決できます。</span>'+
+      '</div>'+
+      _mnStep(1,'var(--ac)','Microsoft 365 のアプリをすべて終了する',
+        '<div style="font-size:12.5px;color:var(--fm);margin-bottom:8px">まず、以下を閉じてください。</div>'+
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+
+          apps.map(function(a){return '<span style="padding:3px 10px;border-radius:12px;border:1px solid var(--bd);background:var(--sf2);font-size:12px">'+xe(a)+'</span>';}).join('')+
+        '</div>'+
+        '<div style="font-size:12px;color:var(--fm);padding:7px 10px;background:var(--sf2);border-radius:6px">※ 作業中のファイルは保存してください。</div>')+
+      _mnStep(2,'var(--ac)','対象フォルダを開く',
+        '<div style="display:flex;flex-direction:column;gap:7px">'+
+          '<div style="font-size:12.5px"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--bd);font-size:10px;font-weight:700;margin-right:6px;flex-shrink:0">1</span><b>Windows キー + R</b> を押す</div>'+
+          '<div style="font-size:12.5px"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--bd);font-size:10px;font-weight:700;margin-right:6px;flex-shrink:0">2</span>以下をコピーして貼り付ける</div>'+
+          '<div style="margin-left:24px;padding:8px 14px;background:#1e1e2e;color:#a6e3a1;border-radius:6px;font-family:monospace;font-size:13px;user-select:all">%localappdata%\\Microsoft</div>'+
+          '<div style="font-size:12.5px"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--bd);font-size:10px;font-weight:700;margin-right:6px;flex-shrink:0">3</span>Enter を押す</div>'+
+        '</div>')+
+      _mnStep(3,'var(--ac)','2つのフォルダをリネームする',
+        '<div style="font-size:12.5px;color:var(--fm);margin-bottom:8px">開いたフォルダの中から、以下を探してください。</div>'+
+        '<table style="border-collapse:collapse;font-size:12.5px;width:100%;max-width:360px">'+
+          '<thead><tr><th style="padding:7px 12px;border:1px solid var(--bd);background:var(--sf2);text-align:left">変更前</th><th style="padding:7px 12px;border:1px solid var(--bd);background:var(--sf2);text-align:left">変更後</th></tr></thead>'+
+          '<tbody>'+
+            '<tr><td style="padding:7px 12px;border:1px solid var(--bd);font-family:monospace">OneAuth</td><td style="padding:7px 12px;border:1px solid var(--bd);font-family:monospace;color:var(--fm)">OneAuth.old</td></tr>'+
+            '<tr><td style="padding:7px 12px;border:1px solid var(--bd);font-family:monospace">IdentityCache</td><td style="padding:7px 12px;border:1px solid var(--bd);font-family:monospace;color:var(--fm)">IdentityCache.old</td></tr>'+
+          '</tbody>'+
+        '</table>'+
+        '<div style="font-size:12px;color:var(--fm);margin-top:8px;padding:6px 10px;background:var(--sf2);border-radius:6px">フォルダを右クリック → 「名前の変更」 で変更できます。</div>')+
+      _mnStep(4,'var(--gr)','Microsoft 365 アプリを再起動してサインイン',
+        '<div style="font-size:12.5px;color:var(--fm)">任意のM365アプリ（Outlook など）を起動し、正しいアカウントでサインインしてください。</div>')+
+    '</div>';
+}
+function _mnStep(num,color,title,body){
+  return '<div style="margin-bottom:20px">'+
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+
+      '<div style="width:26px;height:26px;border-radius:50%;background:'+color+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">'+num+'</div>'+
+      '<div style="font-size:14px;font-weight:600">'+xe(title)+'</div>'+
+    '</div>'+
+    '<div style="padding-left:36px">'+body+'</div>'+
+  '</div>';
+}
+
+var _knIndexCache=null;
+async function renderKnowledge(){
+  var dyn=document.getElementById('kbg-dynamic');if(!dyn)return;
+  dyn.innerHTML='<div style="padding:0 0 4px 2px;font-size:11px;color:var(--fm)">読み込み中…</div>';
+  try{
+    var idx=await (await fetch('/api/manuals/_manuals_index',{credentials:'include'})).json();
+    _knIndexCache=idx;
+    if(!idx||!idx.list||!idx.list.length){dyn.innerHTML='';return;}
+    var cats={};
+    idx.list.forEach(function(m){
+      var c=m.category||'その他';
+      if(!cats[c])cats[c]=[];
+      cats[c].push(m);
+    });
+    var catIcons={'PC・セットアップ':'💻','アカウント管理':'👤','ネットワーク':'🌐','障害対応':'🚨','スマホ・端末':'📱','情シス定型作業':'📋','その他':'📄'};
+    var catColors={'PC・セットアップ':'var(--al)','アカウント管理':'var(--ol)','ネットワーク':'var(--gl)','障害対応':'var(--rl)','スマホ・端末':'var(--al)','情シス定型作業':'var(--ol)','その他':'var(--sf2)'};
+    var catTxt={'PC・セットアップ':'var(--at)','アカウント管理':'var(--or)','ネットワーク':'var(--gr)','障害対応':'var(--re)','スマホ・端末':'var(--at)','情シス定型作業':'var(--or)','その他':'var(--fm)'};
+    var isAdmin=window.currentUser&&window.currentUser.role==='admin';
+    var html='<div style="padding:0 0 6px 2px;font-size:12px;font-weight:600;color:var(--fm)">追加された手順書</div><div class="kbg">';
+    Object.keys(cats).forEach(function(cat){
+      var items=cats[cat];
+      var ic=catIcons[cat]||'📄',bg=catColors[cat]||'var(--sf2)',tc=catTxt[cat]||'var(--fm)';
+      html+='<div class="kbc"><div class="kbch"><div class="kbci" style="background:'+bg+';color:'+tc+'">'+ic+'</div>'+
+        '<div><div class="kbcn">'+xe(cat)+'</div><div class="kbcc">'+items.length+'件の手順書</div></div></div>';
+      items.forEach(function(m){
+        html+='<div class="kbitem" onclick="goManual(\''+xe2(m.key)+'\')">'+
+          '<div><div class="kbit">'+xe(m.title)+'</div></div>'+
+          '<div style="display:flex;gap:4px;align-items:center">'+
+            '<span class="vt">'+xe(m.version||'v1.0')+'</span>'+
+            (isAdmin?'<button onclick="event.stopPropagation();knDeleteManual(\''+xe2(m.key)+'\',\''+xe2(m.title)+'\')" style="font-size:10px;padding:1px 6px;border:1px solid var(--bd);border-radius:4px;background:none;color:var(--fm);cursor:pointer">削除</button>':'')+
+          '</div>'+
+        '</div>';
+      });
+      html+='</div>';
+    });
+    html+='</div>';
+    dyn.innerHTML=html;
+  }catch(e){dyn.innerHTML='';}
+}
+function goManual(key){_dynManKey=key;go('dynmanual');}
+async function renderDynManual(key){
+  var p=document.getElementById('dynmanualpg');if(!p)return;
+  p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">読み込み中…</div>';
+  try{
+    var d=await (await fetch('/api/manuals/'+encodeURIComponent(key),{credentials:'include'})).json();
+    if(!d){p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">手順書が見つかりませんでした</div>';return;}
+    var isAdmin=window.currentUser&&window.currentUser.role==='admin';
+    var bodyHtml=xe(d.content||'').replace(/\n/g,'<br>');
+    p.innerHTML=
+      '<div class="ph">'+
+        '<div><div class="ptw"><button class="btn2" onclick="go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
+        '<div class="pt" style="margin-left:8px">'+xe(d.title||'手順書')+'</div></div>'+
+        '<div class="ps" style="margin-top:4px">'+xe(d.category||'')+'</div></div>'+
+        '<span class="vt">'+xe(d.version||'v1.0')+'</span>'+
+      '</div>'+
+      '<div class="sc" style="padding:20px 24px;font-size:13.5px;line-height:1.75;white-space:pre-wrap">'+bodyHtml+'</div>';
+  }catch(e){p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">読み込みエラー</div>';}
+}
+
+var KN_CATS=['PC・セットアップ','アカウント管理','ネットワーク','障害対応','スマホ・端末','情シス定型作業','その他'];
+function knShowAdd(){
+  var exists=document.getElementById('kn-add-modal');if(exists)exists.remove();
+  document.body.insertAdjacentHTML('beforeend',
+    '<div id="kn-add-modal" class="lw-modal-bg" onclick="if(event.target===this)knCancelAdd()">'+
+    '<div class="lw-modal-bx" style="width:min(560px,96vw)">'+
+    '<div style="padding:14px 18px 10px;border-bottom:.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between">'+
+      '<div style="font-size:14px;font-weight:700">手順書を追加</div>'+
+      '<button onclick="knCancelAdd()" style="border:none;background:none;font-size:18px;cursor:pointer;color:var(--fm);padding:2px 6px">×</button>'+
+    '</div>'+
+    '<div style="padding:18px 20px;display:flex;flex-direction:column;gap:14px">'+
+      '<div><label style="font-size:12px;color:var(--fm);display:block;margin-bottom:4px">タイトル <span style="color:var(--re)">*</span></label>'+
+        '<input id="kn-add-title" type="text" style="width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;font-size:13px;background:var(--sf);color:var(--fg)" placeholder="手順書のタイトルを入力"></div>'+
+      '<div style="display:flex;gap:12px">'+
+        '<div style="flex:1"><label style="font-size:12px;color:var(--fm);display:block;margin-bottom:4px">カテゴリ</label>'+
+          '<select id="kn-add-cat" style="width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;font-size:13px;background:var(--sf);color:var(--fg)">'+
+          KN_CATS.map(function(c){return'<option>'+xe(c)+'</option>';}).join('')+'</select></div>'+
+        '<div style="width:90px"><label style="font-size:12px;color:var(--fm);display:block;margin-bottom:4px">バージョン</label>'+
+          '<input id="kn-add-ver" type="text" style="width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;font-size:13px;background:var(--sf);color:var(--fg)" value="v1.0"></div>'+
+      '</div>'+
+      '<div><label style="font-size:12px;color:var(--fm);display:block;margin-bottom:4px">内容</label>'+
+        '<textarea id="kn-add-body" style="width:100%;height:200px;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;font-size:13px;background:var(--sf);color:var(--fg);resize:vertical;line-height:1.6" placeholder="手順の内容を入力してください。&#10;空行で段落を区切れます。"></textarea></div>'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end">'+
+        '<button onclick="knCancelAdd()" class="btn2" style="padding:7px 16px">キャンセル</button>'+
+        '<button onclick="knSaveAdd()" class="btn" style="padding:7px 16px">保存する</button>'+
+      '</div>'+
+    '</div></div></div>');
+  setTimeout(function(){var el=document.getElementById('kn-add-title');if(el)el.focus();},100);
+}
+function knCancelAdd(){var m=document.getElementById('kn-add-modal');if(m)m.remove();}
+async function knSaveAdd(){
+  var title=(document.getElementById('kn-add-title')||{}).value||'';
+  var cat=(document.getElementById('kn-add-cat')||{}).value||'その他';
+  var ver=(document.getElementById('kn-add-ver')||{}).value||'v1.0';
+  var body=(document.getElementById('kn-add-body')||{}).value||'';
+  if(!title.trim()){alert('タイトルを入力してください。');return;}
+  var slug='dyn_'+Date.now();
+  var data={title:title.trim(),category:cat,version:ver.trim(),content:body,createdAt:new Date().toLocaleDateString('ja-JP')};
+  try{
+    await mSave(slug,data);
+    var idx=null;
+    try{idx=await (await fetch('/api/manuals/_manuals_index',{credentials:'include'})).json();}catch(e){}
+    if(!idx||!idx.list)idx={list:[]};
+    idx.list.push({key:slug,title:title.trim(),category:cat,version:ver.trim()});
+    await mSave('_manuals_index',idx);
+    _knIndexCache=idx;
+    knCancelAdd();
+    renderKnowledge();
+  }catch(e){alert('保存に失敗しました：'+e.message);}
+}
+async function knDeleteManual(key,title){
+  if(!confirm('「'+title+'」を削除しますか？'))return;
+  try{
+    var idx=null;
+    try{idx=await (await fetch('/api/manuals/_manuals_index',{credentials:'include'})).json();}catch(e){}
+    if(idx&&idx.list)idx.list=idx.list.filter(function(m){return m.key!==key;});
+    await mSave('_manuals_index',idx||{list:[]});
+    renderKnowledge();
+  }catch(e){alert('削除に失敗しました：'+e.message);}
+}
 function omPersonKey(){return 'it-ops:'+(omPerson.trim()||'__default__');}
 function omSave(){
   try{
