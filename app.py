@@ -223,6 +223,24 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     sort_order INTEGER DEFAULT 0,
     created_at TEXT DEFAULT (datetime('now','localtime'))
 );
+CREATE TABLE IF NOT EXISTS annual_flow_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    type TEXT NOT NULL DEFAULT 'regular',
+    category TEXT DEFAULT '',
+    content TEXT NOT NULL DEFAULT '',
+    detail TEXT DEFAULT '',
+    person TEXT DEFAULT '',
+    freq TEXT DEFAULT '',
+    start_month INTEGER DEFAULT 0,
+    end_month INTEGER DEFAULT 0,
+    status TEXT DEFAULT '未',
+    color TEXT DEFAULT '#6b7280',
+    memo TEXT DEFAULT '',
+    link TEXT DEFAULT '',
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+);
 CREATE TABLE IF NOT EXISTS manual_pages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     page_key TEXT NOT NULL UNIQUE,
@@ -313,6 +331,29 @@ def _init_db():
         for name, color, order in label_defaults:
             conn.execute("INSERT INTO kb_labels (name, color, sort_order) VALUES (?,?,?)",
                          (name, color, order))
+    # Seed annual flow items if empty
+    if not conn.execute("SELECT 1 FROM annual_flow_items LIMIT 1").fetchone():
+        af_seed = [
+            ('regular', '年間行事・社内教育', '社内教育', 'セキュリティ定期研修（全体）', 'オンライン講座', '年1回+α', 0, 0, '未', '#3b82f6', '追加開催は横井が対応', '', 10),
+            ('regular', '入退社管理', 'アカウント管理', 'LANSCOPEインストール・削除', '情報システム課', '入退社時', 0, 0, '未', '#10b981', '', '', 20),
+            ('regular', '入退社管理', 'アカウント管理', 'メールアカウント作成・削除', '情報システム課', '入退社時', 0, 0, '未', '#10b981', '', '', 30),
+            ('regular', '入退社管理', '機器管理', 'PCレンタル手配・初期設定', '情報システム課', '増員時', 0, 0, '未', '#f59e0b', '', '', 40),
+            ('regular', '社内OAサポート', 'wawaOffice', '既存機能のメンテナンス・質問対応', '情報システム課', '適宜', 0, 0, '未', '#8b5cf6', '', '', 50),
+            ('regular', '社内OAサポート', 'PC・OA機器管理', 'PC管理台帳メンテナンス', '情報システム課', '適宜', 0, 0, '未', '#6b7280', '', '', 60),
+            ('improve', 'IT整備', 'IT監査対応', 'IT環境調査書定期更新（年2回）', '横井', '', 0, 3, '未', '#3b82f6', 'かがやき監査法人', '', 10),
+            ('improve', 'インフラ整備', 'SharePoint整備', 'フォルダ権限の見直し・整理', '情報システム課', '', 1, 5, '未', '#f59e0b', '', '', 20),
+            ('improve', 'セキュリティ', 'セキュリティ規程の見直し', '社内セキュリティポリシーの更新', '丹羽・横井', '', 5, 8, '未', '#ef4444', 'M&A管理表を基準に', '', 30),
+            ('improve', '業務改善', 'AiiPo機能改善', '仕様変更・追加要件の対応', '情報システム課', '', 0, 11, '未', '#8b5cf6', '随時対応', '', 40),
+            ('improve', '業務効率化', 'マニュアル整備', '各種マニュアルの作成・NAVIサイト掲載', '情報システム課', '', 2, 7, '未', '#10b981', 'NAVIサイトに掲載予定', '', 50),
+        ]
+        for row in af_seed:
+            conn.execute(
+                "INSERT INTO annual_flow_items"
+                " (type, category, content, detail, person, freq,"
+                "  start_month, end_month, status, color, memo, link, sort_order)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                row
+            )
     # Seed setup config if empty
     if not conn.execute("SELECT 1 FROM setup_config LIMIT 1").fetchone():
         seed_cfg = [
@@ -393,6 +434,7 @@ def create_app():
     from api.setup_config import setup_config_bp
     from api.manuals import manuals_bp
     from api.lineworks import lw_bp
+    from api.annual_flow import annual_flow_bp
 
     app.register_blueprint(board_bp,        url_prefix="/api/board")
     app.register_blueprint(devices_bp,      url_prefix="/api/devices")
@@ -406,6 +448,7 @@ def create_app():
     app.register_blueprint(setup_config_bp, url_prefix="/api/setup-config")
     app.register_blueprint(manuals_bp,      url_prefix="/api/manuals")
     app.register_blueprint(lw_bp,           url_prefix="/api/lw")
+    app.register_blueprint(annual_flow_bp,  url_prefix="/api/annual-flow")
 
     @app.errorhandler(400)
     def bad_request(e):

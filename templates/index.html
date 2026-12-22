@@ -406,6 +406,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
     <div class="ni" data-v="board" onclick="go('board')"><span class="ic">📋</span>スケジュール管理</div>
     <div class="ni" data-v="kanban" onclick="go('kanban')"><span class="ic">🗂</span>タスクボード</div>
     <div class="ni" data-v="inquiries" onclick="go('inquiries')"><span class="ic">📨</span>問い合わせ・依頼管理</div>
+    <div class="ni" data-v="annual-flow" onclick="go('annual-flow')"><span class="ic">📅</span>年間業務フロー</div>
     <div class="snl">管理</div>
     <div class="ni" data-v="pcinv" onclick="go('pcinv')"><span class="ic">💻</span>PC・機器台帳</div>
     <div class="ni" data-v="setuplist" onclick="go('setuplist')"><span class="ic">🗂</span>セットアップ一覧</div>
@@ -536,6 +537,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 
   <!-- PLACEHOLDER VIEWS -->
   <div class="view" id="view-inquiries"><div class="page" id="inqp"></div></div>
+  <div class="view" id="view-annual-flow"><div class="page" id="afp"></div></div>
   <div class="view" id="view-meeting"><div class="page" id="meetingp"></div></div>
   <div class="view" id="view-setuplist"><div class="page" id="setuplistp"></div></div>
   <div class="view" id="view-accounts"><div class="page"><div class="ph"><div><div class="ptw"><div class="pt">アカウント管理</div><button class="fbtn" id="fb-accounts" onclick="toggleFav('accounts','アカウント管理')">☆</button></div></div></div><div class="sc"><div style="padding:40px;text-align:center;color:var(--fm)">👤<br><br>このページは準備中です</div></div></div></div>
@@ -674,6 +676,7 @@ function go(v){
   if(v==='meeting')renderMeeting();
   if(v==='kanban')renderKanban();
   if(v==='setuplist')renderSetupList();
+  if(v==='annual-flow')afLoad();
   if(v==='admin'){
     if(!window.currentUser||window.currentUser.role!=='admin'){alert('管理者権限が必要です');return;}
     adminLoad();
@@ -5762,6 +5765,252 @@ function notifGoToTask(taskId){
     }
     kbOpenModal(taskId);
   },200);
+}
+
+/* ===== 年間業務フロー ===== */
+var afData=[];
+var afTab='regular';
+var afEditId=null;
+var afAdding=null;
+var afPickId=null;
+var AF_MONTHS=['4月','5月','6月','7月','8月','9月','10月','11月','12月','1月','2月','3月'];
+var AF_COLORS=['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#f97316','#84cc16','#6b7280'];
+var AF_STATUS=['未','対応中','済'];
+var AF_ST_STYLE={'未':'background:#f1f5f9;color:#64748b','対応中':'background:#dbeafe;color:#1d4ed8','済':'background:#dcfce7;color:#15803d'};
+
+async function afLoad(){
+  try{var r=await fetch('/api/annual-flow');afData=await r.json();}catch(e){afData=[];}
+  afRender();
+}
+function afRegItems(){return afData.filter(function(r){return r.type==='regular'});}
+function afImpItems(){return afData.filter(function(r){return r.type==='improve'});}
+function afStats(){
+  var reg=afRegItems(),imp=afImpItems();
+  var rd=reg.filter(function(r){return r.status==='済'}).length;
+  var id2=imp.filter(function(r){return r.status==='済'}).length;
+  var tot=reg.length+imp.length,done=rd+id2;
+  return{pct:tot?Math.round(done/tot*100):0,rd:rd,rt:reg.length,id:id2,it:imp.length};
+}
+function afGantt(item){
+  var mx=AF_MONTHS.map(function(m){return'<div style="flex:1;text-align:center;font-size:8px;color:var(--fm);line-height:1">'+m.slice(0,-1)+'</div>';}).join('');
+  var l=Math.round(item.startMonth/12*100);
+  var w=Math.round((item.endMonth-item.startMonth+1)/12*100);
+  if(w<=0)w=8;
+  return'<div style="min-width:176px;max-width:176px">'+
+    '<div style="display:flex;margin-bottom:2px">'+mx+'</div>'+
+    '<div style="position:relative;height:10px;background:var(--bd);border-radius:3px">'+
+      '<div style="position:absolute;left:'+l+'%;width:'+w+'%;height:100%;background:'+xe2(item.color)+';border-radius:3px;opacity:.8"></div>'+
+    '</div>'+
+    '<div style="font-size:9px;color:var(--fm);margin-top:1px">'+xe(AF_MONTHS[item.startMonth])+' 〜 '+xe(AF_MONTHS[item.endMonth])+'</div>'+
+  '</div>';
+}
+function afStBadge(st,id){
+  return'<span style="'+(AF_ST_STYLE[st]||AF_ST_STYLE['未'])+';padding:2px 9px;border-radius:20px;font-size:11px;cursor:pointer;user-select:none;white-space:nowrap;font-weight:500;border:none" onclick="afCycSt('+id+')" title="クリックで変更">'+xe(st)+'</span>';
+}
+function afDot(item){
+  return'<div style="width:11px;height:11px;border-radius:50%;flex-shrink:0;cursor:pointer;border:.5px solid rgba(0,0,0,.12);background:'+xe2(item.color)+'" onclick="afTogglePick('+item.id+')" title="カラー変更"></div>';
+}
+function afPickerHTML(id){
+  if(afPickId!==id)return'';
+  return'<div style="position:absolute;left:10px;top:28px;background:var(--sf);border:.5px solid var(--bd);border-radius:8px;padding:6px;display:flex;gap:4px;z-index:20;flex-wrap:wrap;width:112px;box-shadow:0 4px 12px rgba(0,0,0,.12)">'+
+    AF_COLORS.map(function(c){return'<div style="width:17px;height:17px;border-radius:50%;cursor:pointer;border:.5px solid rgba(0,0,0,.1);background:'+c+'" onclick="afSetColor('+id+',\''+c+'\')"></div>';}).join('')+
+  '</div>';
+}
+function afInp(id,val,ph){
+  return'<input id="'+id+'" style="font-size:12px;width:100%;box-sizing:border-box;padding:4px 7px;border:.5px solid var(--bd);border-radius:6px;background:var(--sf);color:var(--fg)" value="'+xe(val)+'" placeholder="'+xe(ph)+'">';
+}
+function afSel(id,opts,curVal){
+  return'<select id="'+id+'" style="font-size:12px;width:100%;padding:4px 7px;border:.5px solid var(--bd);border-radius:6px;background:var(--sf);color:var(--fg)">'+
+    opts.map(function(o){return'<option value="'+(o.v!==undefined?o.v:o.l)+'"'+(String(o.v!==undefined?o.v:o.l)===String(curVal)?' selected':'')+'>'+o.l+'</option>';}).join('')+
+  '</select>';
+}
+function afLabel(t){return'<div style="font-size:10px;color:var(--fm);margin-bottom:3px">'+t+'</div>';}
+function afFormWrap(inner,id,isNew,type){
+  return'<div style="background:var(--sf2);border:.5px solid var(--bd);border-radius:8px;padding:12px;margin:4px 10px">'+inner+
+    '<div style="display:flex;align-items:center;gap:8px">'+
+      '<button onclick="afSave('+type+','+( isNew?'null':id)+')" style="font-size:12px;padding:4px 14px;background:var(--ac);color:#fff;border:none;border-radius:6px;cursor:pointer">'+(isNew?'追加する':'更新する')+'</button>'+
+      '<button onclick="afCancelEdit()" style="font-size:12px;padding:4px 12px;border:.5px solid var(--bd);border-radius:6px;cursor:pointer;background:none;color:var(--fg)">キャンセル</button>'+
+      (!isNew?'<button onclick="afDelete('+id+')" style="font-size:12px;padding:4px 12px;border:.5px solid var(--re);border-radius:6px;cursor:pointer;background:none;color:var(--re);margin-left:auto">削除</button>':'')+
+    '</div>'+
+  '</div>';
+}
+function afRegForm(item){
+  var v=item||{category:'',content:'',detail:'',person:'',freq:'',status:'未',memo:'',link:''};
+  var inner=
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">'+
+      '<div>'+afLabel('大カテゴリ')+afInp('af-cat',v.category,'入退社管理')+'</div>'+
+      '<div>'+afLabel('内容')+afInp('af-cont',v.content,'アカウント管理')+'</div>'+
+      '<div>'+afLabel('担当')+afInp('af-person',v.person,'情報システム課')+'</div>'+
+    '</div>'+
+    '<div style="margin-bottom:8px">'+afLabel('内容詳細')+afInp('af-detail',v.detail,'詳細内容')+'</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">'+
+      '<div>'+afLabel('頻度・目標時期')+afInp('af-freq',v.freq,'入退社時 / 年1回')+'</div>'+
+      '<div>'+afLabel('進捗')+afSel('af-status',[{l:'未'},{l:'対応中'},{l:'済'}],v.status)+'</div>'+
+      '<div>'+afLabel('マニュアル / リンク')+afInp('af-link',v.link,'https://...')+'</div>'+
+    '</div>'+
+    '<div style="margin-bottom:12px">'+afLabel('備考')+afInp('af-memo',v.memo,'メモ・注意事項')+'</div>';
+  return afFormWrap(inner,item?item.id:null,!item,'\'regular\'');
+}
+function afImpForm(item){
+  var v=item||{category:'',content:'',detail:'',person:'',startMonth:0,endMonth:5,status:'未',memo:'',link:''};
+  var mOpts=AF_MONTHS.map(function(m,i){return{l:m,v:i};});
+  var inner=
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">'+
+      '<div>'+afLabel('大カテゴリ')+afInp('af-cat',v.category,'IT整備')+'</div>'+
+      '<div>'+afLabel('内容')+afInp('af-cont',v.content,'IT監査対応')+'</div>'+
+      '<div>'+afLabel('担当')+afInp('af-person',v.person,'横井')+'</div>'+
+    '</div>'+
+    '<div style="margin-bottom:8px">'+afLabel('内容詳細')+afInp('af-detail',v.detail,'詳細内容')+'</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px">'+
+      '<div>'+afLabel('開始月')+afSel('af-start',mOpts,v.startMonth)+'</div>'+
+      '<div>'+afLabel('終了月（納期）')+afSel('af-end',mOpts,v.endMonth)+'</div>'+
+      '<div>'+afLabel('進捗')+afSel('af-status',[{l:'未'},{l:'対応中'},{l:'済'}],v.status)+'</div>'+
+      '<div>'+afLabel('マニュアル / リンク')+afInp('af-link',v.link,'https://...')+'</div>'+
+    '</div>'+
+    '<div style="margin-bottom:12px">'+afLabel('備考')+afInp('af-memo',v.memo,'メモ・注意事項')+'</div>';
+  return afFormWrap(inner,item?item.id:null,!item,'\'improve\'');
+}
+function afRegRow(item){
+  if(afEditId===item.id)return afRegForm(item);
+  return'<div style="display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
+    afDot(item)+afPickerHTML(item.id)+
+    '<div style="flex:1;min-width:0">'+
+      '<div style="font-size:9px;color:var(--fm)">'+xe(item.category)+'</div>'+
+      '<div style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(item.content)+'</div>'+
+      '<div style="font-size:10px;color:var(--fm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(item.detail)+'</div>'+
+    '</div>'+
+    '<div style="min-width:68px;max-width:68px;font-size:11px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.person)+'</div>'+
+    '<div style="min-width:58px;max-width:58px;font-size:11px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.freq)+'</div>'+
+    afStBadge(item.status,item.id)+
+    '<div style="min-width:72px;max-width:72px;font-size:10px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.memo||'—')+'</div>'+
+    (item.link?'<a href="'+xe2(item.link)+'" target="_blank" rel="noopener" style="font-size:10px;color:var(--ac);min-width:46px;white-space:nowrap;text-decoration:none" title="'+xe(item.link)+'">🔗 リンク</a>':'<span style="min-width:46px;font-size:10px;color:var(--fm)">—</span>')+
+    '<button style="font-size:11px;padding:2px 9px;border:.5px solid var(--bd);border-radius:6px;cursor:pointer;background:none;color:var(--fg);white-space:nowrap" onclick="afStartEdit('+item.id+')">編集</button>'+
+  '</div>';
+}
+function afImpRow(item){
+  if(afEditId===item.id)return afImpForm(item);
+  return'<div style="display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
+    afDot(item)+afPickerHTML(item.id)+
+    '<div style="min-width:130px;max-width:130px">'+
+      '<div style="font-size:9px;color:var(--fm)">'+xe(item.category)+'</div>'+
+      '<div style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(item.content)+'</div>'+
+      '<div style="font-size:10px;color:var(--fm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(item.detail)+'</div>'+
+    '</div>'+
+    '<div style="min-width:58px;max-width:58px;font-size:11px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.person)+'</div>'+
+    afGantt(item)+
+    afStBadge(item.status,item.id)+
+    '<div style="min-width:66px;max-width:66px;font-size:10px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.memo||'—')+'</div>'+
+    (item.link?'<a href="'+xe2(item.link)+'" target="_blank" rel="noopener" style="font-size:10px;color:var(--ac);text-decoration:none;min-width:16px" title="'+xe(item.link)+'">🔗</a>':'<span style="min-width:16px"></span>')+
+    '<button style="font-size:11px;padding:2px 9px;border:.5px solid var(--bd);border-radius:6px;cursor:pointer;background:none;color:var(--fg)" onclick="afStartEdit('+item.id+')">編集</button>'+
+  '</div>';
+}
+function afRender(){
+  var p=document.getElementById('afp');if(!p)return;
+  var s=afStats();
+  var gH=AF_MONTHS.map(function(m){return'<div style="flex:1;text-align:center;font-size:9px;color:var(--fm)">'+m.slice(0,-1)+'</div>';}).join('');
+  var html='<div class="ph"><div><div class="ptw"><div class="pt">年間業務フロー</div><button class="fbtn" id="fb-annual-flow" onclick="toggleFav(\'annual-flow\',\'年間業務フロー\')">☆</button></div><div class="ps">情報システム課 / 17期（2027年度）の活動管理</div></div>'+
+    '<div class="pca"><button class="btn" onclick="afStartAdd()">＋ 案件を追加</button></div></div>';
+  html+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 20px 16px">';
+  html+='<div class="sc" style="padding:12px 16px"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">全体進捗</div>'+
+    '<div style="font-size:22px;font-weight:500">'+s.pct+'%</div>'+
+    '<div style="height:4px;background:var(--bd);border-radius:2px;margin-top:5px"><div style="height:100%;width:'+s.pct+'%;background:var(--ac);border-radius:2px"></div></div></div>';
+  html+='<div class="sc" style="padding:12px 16px"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">定常業務</div>'+
+    '<div style="font-size:20px;font-weight:500">'+s.rd+' <span style="font-size:12px;color:var(--fm)">/ '+s.rt+' 件完了</span></div></div>';
+  html+='<div class="sc" style="padding:12px 16px"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">改善・スポット</div>'+
+    '<div style="font-size:20px;font-weight:500">'+s.id+' <span style="font-size:12px;color:var(--fm)">/ '+s.it+' 件完了</span></div></div>';
+  html+='</div><div class="sc">';
+  html+='<div style="display:flex;border-bottom:.5px solid var(--bd);padding:0 2px">'+
+    '<button onclick="afSwTab(\'regular\')" style="padding:10px 18px;border:none;border-bottom:2px solid '+(afTab==='regular'?'var(--ac)':'transparent')+';background:none;color:'+(afTab==='regular'?'var(--ac)':'var(--fm)')+';font-size:13px;font-weight:'+(afTab==='regular'?500:400)+';cursor:pointer">📋 定常業務 ('+s.rt+')</button>'+
+    '<button onclick="afSwTab(\'improve\')" style="padding:10px 18px;border:none;border-bottom:2px solid '+(afTab==='improve'?'var(--ac)':'transparent')+';background:none;color:'+(afTab==='improve'?'var(--ac)':'var(--fm)')+';font-size:13px;font-weight:'+(afTab==='improve'?500:400)+';cursor:pointer">🚀 改善・スポット ('+s.it+')</button>'+
+  '</div>';
+  if(afTab==='regular'){
+    if(afAdding==='regular')html+=afRegForm(null);
+    html+='<div style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:.5px solid var(--bd);background:var(--sf2);font-size:10px;color:var(--fm);font-weight:500">'+
+      '<div style="width:11px;flex-shrink:0"></div><div style="flex:1">大カテゴリ / 内容 / 詳細</div>'+
+      '<div style="min-width:68px;max-width:68px">担当</div><div style="min-width:58px;max-width:58px">頻度・時期</div>'+
+      '<div style="min-width:52px">進捗</div><div style="min-width:72px;max-width:72px">備考</div>'+
+      '<div style="min-width:46px">マニュアル</div><div style="min-width:40px"></div></div>';
+    var ri=afRegItems();
+    if(!ri.length)html+='<div style="padding:40px;text-align:center;color:var(--fm)">定常業務がまだありません</div>';
+    else ri.forEach(function(r){html+=afRegRow(r);});
+  }else{
+    if(afAdding==='improve')html+=afImpForm(null);
+    html+='<div style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:.5px solid var(--bd);background:var(--sf2);font-size:10px;color:var(--fm);font-weight:500">'+
+      '<div style="width:11px;flex-shrink:0"></div><div style="min-width:130px;max-width:130px">大カテゴリ / 内容 / 詳細</div>'+
+      '<div style="min-width:58px;max-width:58px">担当</div>'+
+      '<div style="min-width:176px;max-width:176px;display:flex">'+gH+'</div>'+
+      '<div style="min-width:52px">進捗</div><div style="min-width:66px;max-width:66px">備考</div>'+
+      '<div style="min-width:16px"></div><div style="min-width:40px"></div></div>';
+    var ii=afImpItems();
+    if(!ii.length)html+='<div style="padding:40px;text-align:center;color:var(--fm)">改善・スポット案件がまだありません</div>';
+    else ii.forEach(function(r){html+=afImpRow(r);});
+  }
+  html+='</div>';
+  p.innerHTML=html;
+  renderFavBtns();
+}
+function afSwTab(t){afTab=t;afEditId=null;afAdding=null;afPickId=null;afRender();}
+function afStartAdd(){afAdding=afTab;afEditId=null;afPickId=null;afRender();}
+function afCancelEdit(){afEditId=null;afAdding=null;afRender();}
+function afStartEdit(id){afEditId=id;afAdding=null;afPickId=null;afRender();}
+async function afCycSt(id){
+  var item=afData.find(function(r){return r.id===id;});if(!item)return;
+  var ns=AF_STATUS[(AF_STATUS.indexOf(item.status)+1)%AF_STATUS.length];
+  try{
+    var r=await fetch('/api/annual-flow/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:ns})});
+    var upd=await r.json();
+    var i=afData.findIndex(function(x){return x.id===id;});if(i>=0)afData[i]=upd;
+    afRender();
+  }catch(e){}
+}
+function afTogglePick(id){afPickId=afPickId===id?null:id;afRender();}
+async function afSetColor(id,color){
+  try{
+    var r=await fetch('/api/annual-flow/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({color:color})});
+    var upd=await r.json();
+    var i=afData.findIndex(function(x){return x.id===id;});if(i>=0)afData[i]=upd;
+  }catch(e){}
+  afPickId=null;afRender();
+}
+async function afSave(type,id){
+  var cont=document.getElementById('af-cont');
+  if(!cont||!cont.value.trim())return;
+  var existItem=id?afData.find(function(r){return r.id===id;}):null;
+  var body={
+    type:type,
+    color:existItem?existItem.color:'#6b7280',
+    category:(document.getElementById('af-cat')||{}).value||'',
+    content:cont.value.trim(),
+    detail:(document.getElementById('af-detail')||{}).value||'',
+    person:(document.getElementById('af-person')||{}).value||'',
+    status:(document.getElementById('af-status')||{}).value||'未',
+    memo:(document.getElementById('af-memo')||{}).value||'',
+    link:(document.getElementById('af-link')||{}).value||''
+  };
+  if(type==='regular'){
+    body.freq=(document.getElementById('af-freq')||{}).value||'';
+  }else{
+    var sv=parseInt((document.getElementById('af-start')||{}).value||0);
+    var ev=parseInt((document.getElementById('af-end')||{}).value||0);
+    body.startMonth=sv;body.endMonth=ev<sv?sv:ev;
+  }
+  try{
+    var r=await fetch(id?'/api/annual-flow/'+id:'/api/annual-flow',{
+      method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+    });
+    var saved=await r.json();
+    if(id){var i=afData.findIndex(function(x){return x.id===id;});if(i>=0)afData[i]=saved;}
+    else afData.push(saved);
+    afEditId=null;afAdding=null;afRender();
+  }catch(e){alert('保存に失敗しました');}
+}
+async function afDelete(id){
+  if(!confirm('削除しますか？'))return;
+  try{
+    await fetch('/api/annual-flow/'+id,{method:'DELETE'});
+    afData=afData.filter(function(r){return r.id!==id;});
+    afEditId=null;afRender();
+  }catch(e){alert('削除に失敗しました');}
 }
 
 checkAuth();
