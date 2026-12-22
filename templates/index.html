@@ -5961,7 +5961,7 @@ var AF_MONTHS=['4月','5月','6月','7月','8月','9月','10月','11月','12月'
 var AF_COLORS=['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#f97316','#84cc16','#6b7280'];
 var AF_STATUS=['未','対応中','済'];
 var AF_ST_STYLE={'未':'background:#f1f5f9;color:#64748b','対応中':'background:#dbeafe;color:#1d4ed8','済':'background:#dcfce7;color:#15803d'};
-var _afColW={content:170,person:80,freq:80,memo:80,gantt:220};
+var _afColW={category:80,main:140,detail:110,person:80,freq:80,memo:80,gantt:220};
 var _afResizing=null;
 function afResizeStart(e,col){
   e.preventDefault();e.stopPropagation();
@@ -5971,7 +5971,7 @@ function afResizeStart(e,col){
 }
 function _afResizeMove(e){
   if(!_afResizing)return;
-  var w=Math.max(50,_afResizing.startW+(e.clientX-_afResizing.startX));
+  var w=Math.max(40,_afResizing.startW+(e.clientX-_afResizing.startX));
   _afColW[_afResizing.col]=w;
   var isFlex=_afResizing.col==='gantt';
   document.querySelectorAll('[data-afcol="'+_afResizing.col+'"]').forEach(function(el){
@@ -5986,13 +5986,13 @@ function _afResizeEnd(){
 }
 function _afHdrCell(col,label){
   var w=_afColW[col];
-  return '<div data-afcol="'+col+'" style="position:relative;min-width:'+w+'px;max-width:'+w+'px;width:'+w+'px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+label+
-    '<div onmousedown="afResizeStart(event,\''+col+'\')" style="position:absolute;right:-2px;top:0;bottom:0;width:5px;cursor:col-resize;user-select:none;z-index:5;background:transparent"></div></div>';
+  return '<div data-afcol="'+col+'" style="position:relative;min-width:'+w+'px;max-width:'+w+'px;width:'+w+'px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1.5px solid var(--bd)">'+label+
+    '<div onmousedown="afResizeStart(event,\''+col+'\')" title="列幅を変更" style="position:absolute;right:-3px;top:0;bottom:0;width:6px;cursor:col-resize;user-select:none;z-index:5"></div></div>';
 }
 function _afHdrFlex(col,label){
   var w=_afColW[col];
-  return '<div data-afcol="'+col+'" style="position:relative;flex:1;min-width:'+w+'px;overflow:hidden">'+label+
-    '<div onmousedown="afResizeStart(event,\''+col+'\')" style="position:absolute;right:-2px;top:0;bottom:0;width:5px;cursor:col-resize;user-select:none;z-index:5;background:transparent"></div></div>';
+  return '<div data-afcol="'+col+'" style="position:relative;flex:1;min-width:'+w+'px;overflow:hidden;border-right:1.5px solid var(--bd)">'+label+
+    '<div onmousedown="afResizeStart(event,\''+col+'\')" title="列幅を変更" style="position:absolute;right:-3px;top:0;bottom:0;width:6px;cursor:col-resize;user-select:none;z-index:5"></div></div>';
 }
 function _afTd(col,content,style){
   var w=_afColW[col];
@@ -6099,10 +6099,9 @@ function afRegRow(item){
   var stW=60;
   return'<div style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative;cursor:pointer" onclick="afStartEdit('+item.id+')" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
     afDot(item)+afPickerHTML(item.id)+
-    _afTd('content',
-      '<div style="font-size:9px;color:var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.category)+'</div>'+
-      '<div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.content)+'</div>'+
-      '<div style="font-size:10px;color:var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.detail)+'</div>')+
+    _afTd('category',xe(item.category),'font-size:11px;color:var(--fm);white-space:nowrap;')+
+    _afTd('main',xe(item.content),'font-weight:500;white-space:nowrap;')+
+    _afTd('detail',xe(item.detail),'font-size:10px;color:var(--fm);white-space:nowrap;')+
     _afTd('person',xe(item.person),'font-size:11px;color:var(--fm);white-space:nowrap;')+
     _afTd('freq',xe(item.freq),'font-size:11px;color:var(--fm);white-space:nowrap;')+
     '<div style="min-width:'+stW+'px;max-width:'+stW+'px;width:'+stW+'px">'+afStBadge(item.status,item.id)+'</div>'+
@@ -6114,10 +6113,9 @@ function afImpRow(item){
   var stW=60;
   return'<div style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative;cursor:pointer" onclick="afStartEdit('+item.id+')" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
     afDot(item)+afPickerHTML(item.id)+
-    _afTd('content',
-      '<div style="font-size:9px;color:var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.category)+'</div>'+
-      '<div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.content)+'</div>'+
-      '<div style="font-size:10px;color:var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.detail)+'</div>')+
+    _afTd('category',xe(item.category),'font-size:11px;color:var(--fm);white-space:nowrap;')+
+    _afTd('main',xe(item.content),'font-weight:500;white-space:nowrap;')+
+    _afTd('detail',xe(item.detail),'font-size:10px;color:var(--fm);white-space:nowrap;')+
     _afTd('person',xe(item.person),'font-size:11px;color:var(--fm);white-space:nowrap;')+
     afGantt(item)+
     '<div style="min-width:'+stW+'px;max-width:'+stW+'px;width:'+stW+'px">'+afStBadge(item.status,item.id)+'</div>'+
@@ -6149,10 +6147,12 @@ function afRender(){
     if(afAdding==='regular')html+=afRegForm(null);
     html+='<div style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:.5px solid var(--bd);background:var(--sf2);font-size:10px;color:var(--fm);font-weight:500">'+
       '<div style="width:11px;flex-shrink:0"></div>'+
-      _afHdrCell('content','大カテゴリ / 内容 / 詳細')+
+      _afHdrCell('category','大カテゴリ')+
+      _afHdrCell('main','内容')+
+      _afHdrCell('detail','詳細')+
       _afHdrCell('person','担当')+
       _afHdrCell('freq','頻度・時期')+
-      '<div style="min-width:'+stW+'px;max-width:'+stW+'px;width:'+stW+'px">進捗</div>'+
+      '<div style="min-width:'+stW+'px;max-width:'+stW+'px;width:'+stW+'px;border-right:1.5px solid var(--bd)">進捗</div>'+
       _afHdrCell('memo','備考')+
       '<div style="min-width:48px;flex-shrink:0">マニュアル</div></div>';
     var ri=afRegItems();
@@ -6162,10 +6162,12 @@ function afRender(){
     if(afAdding==='improve')html+=afImpForm(null);
     html+='<div style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:.5px solid var(--bd);background:var(--sf2);font-size:10px;color:var(--fm);font-weight:500">'+
       '<div style="width:11px;flex-shrink:0"></div>'+
-      _afHdrCell('content','大カテゴリ / 内容 / 詳細')+
+      _afHdrCell('category','大カテゴリ')+
+      _afHdrCell('main','内容')+
+      _afHdrCell('detail','詳細')+
       _afHdrCell('person','担当')+
       _afHdrFlex('gantt','<div style="display:flex">'+gH+'</div>')+
-      '<div style="min-width:'+stW+'px;max-width:'+stW+'px;width:'+stW+'px">進捗</div>'+
+      '<div style="min-width:'+stW+'px;max-width:'+stW+'px;width:'+stW+'px;border-right:1.5px solid var(--bd)">進捗</div>'+
       _afHdrCell('memo','備考')+
       '<div style="min-width:20px;flex-shrink:0"></div></div>';
     var ii=afImpItems();
