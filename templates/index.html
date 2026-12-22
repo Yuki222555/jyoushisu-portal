@@ -502,22 +502,20 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
         <button class="btn" onclick="knShowAdd()">＋ 手順書を追加</button>
       </div>
       <div class="kb"><div class="kbi"><span style="color:var(--fl);font-size:16px">🔍</span><input type="text" placeholder="手順書名・キーワードで検索…"></div><button class="btn2">カテゴリ ▾</button><button class="btn2">更新順 ▾</button></div>
-      <div class="kbg">
-        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">💻</div><div><div class="kbcn">PC・セットアップ</div><div class="kbcc" id="kbcc-pc">2件の手順書</div></div></div>
+      <div class="kbg" id="kbg-static">
+        <div class="kbc" id="kbc-pc"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">💻</div><div><div class="kbcn">PC・セットアップ</div><div class="kbcc" id="kbcc-pc">2件の手順書</div></div></div>
           <div class="kbitem" onclick="go('pcsetup')"><div><div class="kbit">新入社員向けPCセットアップ手順</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v2.4</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
           <div class="kbitem" onclick="go('msaccfix')"><div><div class="kbit">Microsoft アカウントが他のアカウントで使用中と表示された場合</div><div style="font-size:11.5px;color:var(--fm);margin-top:2px">M365アプリへのサインインエラー対処手順</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
         </div>
-        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--ol);color:var(--or)">👤</div><div><div class="kbcn">アカウント管理</div><div class="kbcc">手順書なし</div></div></div>
+        <div class="kbc" id="kbc-net"><div class="kbch"><div class="kbci" style="background:var(--gl);color:var(--gr)">🌐</div><div><div class="kbcn">ネットワーク</div><div class="kbcc">手順書なし</div></div></div>
         </div>
-        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--gl);color:var(--gr)">🌐</div><div><div class="kbcn">ネットワーク</div><div class="kbcc">手順書なし</div></div></div>
+        <div class="kbc" id="kbc-trouble"><div class="kbch"><div class="kbci" style="background:var(--rl);color:var(--re)">🚨</div><div><div class="kbcn">障害対応</div><div class="kbcc">手順書なし</div></div></div>
         </div>
-        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--rl);color:var(--re)">🚨</div><div><div class="kbcn">障害対応</div><div class="kbcc">手順書なし</div></div></div>
-        </div>
-        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">📱</div><div><div class="kbcn">スマホ・端末</div><div class="kbcc">2件の手順書</div></div></div>
+        <div class="kbc" id="kbc-mobile"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">📱</div><div><div class="kbcn">スマホ・端末</div><div class="kbcc">2件の手順書</div></div></div>
           <div class="kbitem" onclick="go('phonesetup')"><div><div class="kbit">スマホ（iPhone）新規セットアップ手順</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
           <div class="kbitem" onclick="go('testflight')"><div><div class="kbit">TestFlight テストアプリのインストール手順</div></div><span class="vt">v1.0</span></div>
         </div>
-        <div class="kbc"><div class="kbch"><div class="kbci" style="background:var(--ol);color:var(--or)">📋</div><div><div class="kbcn">情シス定型作業</div><div class="kbcc">1件の手順書</div></div></div>
+        <div class="kbc" id="kbc-ops"><div class="kbch"><div class="kbci" style="background:var(--ol);color:var(--or)">📋</div><div><div class="kbcn">情シス定型作業</div><div class="kbcc">1件の手順書</div></div></div>
           <div class="kbitem" onclick="go('opsmanual')"><div><div class="kbit">情報システム課 作業別マニュアル</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v1.0</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
         </div>
       </div>
@@ -675,7 +673,7 @@ function go(v){
   if(v==='opsmanual')renderOpsManual();
   if(v==='msaccfix')renderMsAccFix();
   if(v==='dynmanual')renderDynManual(_dynManKey);
-  if(v==='knowledge')renderKnowledge();
+  if(v==='knowledge'){_dynManEdit=false;renderKnowledge();}
   if(v==='board')renderBoard();
 
   if(v==='schedule')renderSchedule();
@@ -1311,14 +1309,21 @@ async function renderSetupConfigPanel(){
 }
 function scCopy(id,val){
   if(!val)return;
-  navigator.clipboard.writeText(val).then(()=>{
-    const el=document.getElementById('scv-'+id);
-    if(!el)return;
-    const orig=el.innerHTML;
-    el.classList.add('copied');
-    el.textContent='✓ コピー済み';
-    setTimeout(()=>{el.classList.remove('copied');el.innerHTML=orig;},1500);
-  }).catch(()=>{});
+  var doCopied=function(){
+    var el=document.getElementById('scv-'+id);if(!el)return;
+    var orig=el.innerHTML;el.classList.add('copied');el.textContent='✓ コピー済み';
+    setTimeout(function(){el.classList.remove('copied');el.innerHTML=orig;},1500);
+  };
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(val).then(doCopied).catch(function(){_scCopyFallback(val,doCopied);});
+  }else{_scCopyFallback(val,doCopied);}
+}
+function _scCopyFallback(val,cb){
+  var ta=document.createElement('textarea');ta.value=val;
+  ta.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand('copy');if(cb)cb();}catch(e){}
+  document.body.removeChild(ta);
 }
 function scmOpen(id){
   _scEditId=id||null;
@@ -3719,8 +3724,135 @@ function _mnStep(num,color,title,body){
   '</div>';
 }
 
+var _dynManEdit=false;
 var _knIndexCache=null;
+async function renderDynManual(key){
+  if(!key)return;
+  _dynManKey=key;
+  var p=document.getElementById('dynmanualpg');if(!p)return;
+  p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">読み込み中…</div>';
+  try{
+    var d=await (await fetch('/api/manuals/'+encodeURIComponent(key),{credentials:'include'})).json();
+    if(!d){p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">手順書が見つかりませんでした</div>';return;}
+    var isAdmin=window.currentUser&&window.currentUser.role==='admin';
+    var steps=d.steps||(d.content?[{title:'',body:d.content}]:[{title:'',body:''}]);
+    if(_dynManEdit&&isAdmin){
+      var rows=steps.map(function(s,i){
+        return '<div class="m-edit-row">'+
+          '<button class="m-edit-del" onclick="this.closest(\'.m-edit-row\').remove()">削除</button>'+
+          '<input class="m-edit-inp" placeholder="ステップのタイトル（任意）" value="'+xe2(s.title||'')+'">'+
+          '<textarea class="m-edit-ta" placeholder="ステップの内容（Enterで改行）" style="min-height:60px;resize:vertical">'+xe(s.body||'')+'</textarea>'+
+        '</div>';
+      }).join('');
+      p.innerHTML=
+        '<div class="m-edit-bar">✏ 編集モード　'+
+          '<button class="btn" onclick="dynManSave(\''+xe2(key)+'\')" style="padding:5px 14px;font-size:13px">保存する</button>'+
+          '<button class="btn2" onclick="_dynManEdit=false;renderDynManual(\''+xe2(key)+'\')" style="padding:5px 10px;font-size:13px">キャンセル</button>'+
+        '</div>'+
+        '<div class="ph">'+
+          '<div><div class="ptw"><button class="btn2" onclick="_dynManEdit=false;go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
+          '<div class="pt" style="margin-left:8px">'+xe(d.title||'手順書')+'</div></div></div>'+
+        '</div>'+
+        '<div class="sc" style="padding:16px 20px;display:flex;flex-direction:column;gap:14px">'+
+          '<div style="display:grid;grid-template-columns:1fr auto;gap:12px">'+
+            '<div><label style="font-size:12px;color:var(--fm);display:block;margin-bottom:4px">タイトル</label><input class="fi2" id="dynman-title-inp" value="'+xe2(d.title||'')+'"></div>'+
+            '<div style="display:flex;gap:8px;align-items:flex-end">'+
+              '<div><label style="font-size:12px;color:var(--fm);display:block;margin-bottom:4px">カテゴリ</label><select class="fs" id="dynman-cat-inp">'+
+                KN_CATS.map(function(c){return'<option'+(c===d.category?' selected':'')+'>'+xe(c)+'</option>';}).join('')+
+              '</select></div>'+
+              '<div style="width:80px"><label style="font-size:12px;color:var(--fm);display:block;margin-bottom:4px">バージョン</label><input class="fi2" id="dynman-ver-inp" value="'+xe2(d.version||'v1.0')+'"></div>'+
+            '</div>'+
+          '</div>'+
+          '<div id="dynman-edit-list" style="display:flex;flex-direction:column;gap:8px">'+rows+'</div>'+
+          '<div><button class="btn2" onclick="dynManAddStep()" style="font-size:13px">＋ ステップを追加</button></div>'+
+        '</div>';
+    }else{
+      var stepsHtml=steps.map(function(s,i){
+        var body=xe(s.body||'').replace(/\n/g,'<br>');
+        return _mnStep(i+1,'var(--ac)',s.title||('手順 '+(i+1)),body);
+      }).join('');
+      p.innerHTML=
+        '<div class="ph">'+
+          '<div><div class="ptw"><button class="btn2" onclick="_dynManEdit=false;go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
+          '<div class="pt" style="margin-left:8px">'+xe(d.title||'手順書')+'</div></div>'+
+          '<div class="ps" style="margin-top:4px">'+xe(d.category||'')+'</div></div>'+
+          '<div style="display:flex;align-items:center;gap:8px">'+
+            '<span class="vt">'+xe(d.version||'v1.0')+'</span>'+
+            (isAdmin?'<button class="btn2" onclick="_dynManEdit=true;renderDynManual(\''+xe2(key)+'\')" style="padding:5px 10px;font-size:12px">✏ 編集</button>':'')+
+          '</div>'+
+        '</div>'+
+        '<div class="sc" style="padding:18px 20px">'+stepsHtml+'</div>';
+    }
+  }catch(e){p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">読み込みエラー</div>';}
+}
+function dynManAddStep(){
+  var list=document.getElementById('dynman-edit-list');if(!list)return;
+  var div=document.createElement('div');div.className='m-edit-row';
+  div.innerHTML='<button class="m-edit-del" onclick="this.closest(\'.m-edit-row\').remove()">削除</button>'+
+    '<input class="m-edit-inp" placeholder="ステップのタイトル（任意）" value="">'+
+    '<textarea class="m-edit-ta" placeholder="ステップの内容（Enterで改行）" style="min-height:60px;resize:vertical"></textarea>';
+  list.appendChild(div);div.scrollIntoView({behavior:'smooth'});
+}
+async function dynManSave(key){
+  var title=(document.getElementById('dynman-title-inp')||{}).value||'';
+  var cat=(document.getElementById('dynman-cat-inp')||{}).value||'その他';
+  var ver=(document.getElementById('dynman-ver-inp')||{}).value||'v1.0';
+  if(!title.trim()){alert('タイトルを入力してください。');return;}
+  var rows=document.querySelectorAll('#dynman-edit-list .m-edit-row');
+  var steps=Array.from(rows).map(function(row){
+    var inp=row.querySelector('input.m-edit-inp');
+    var ta=row.querySelector('textarea.m-edit-ta');
+    return {title:(inp?inp.value:'').trim(),body:(ta?ta.value:'').trim()};
+  }).filter(function(s){return s.title||s.body;});
+  var existing=null;
+  try{existing=await (await fetch('/api/manuals/'+encodeURIComponent(key),{credentials:'include'})).json();}catch(e){}
+  var data=Object.assign({},existing||{},{title:title.trim(),category:cat,version:ver.trim(),steps:steps});
+  delete data.content;
+  try{
+    await mSave(key,data);
+    var idx=null;
+    try{idx=await (await fetch('/api/manuals/_manuals_index',{credentials:'include'})).json();}catch(e){}
+    if(idx&&idx.list){
+      idx.list=idx.list.map(function(m){return m.key===key?Object.assign({},m,{title:title.trim(),category:cat,version:ver.trim()}):m;});
+      await mSave('_manuals_index',idx);
+    }
+    _dynManEdit=false;renderDynManual(key);renderKnowledge();
+  }catch(e){alert('保存に失敗しました：'+e.message);}
+}
+function knHideCard(id){
+  var hidden=JSON.parse(localStorage.getItem('kn-hidden-cards')||'[]');
+  if(hidden.indexOf(id)<0)hidden.push(id);
+  localStorage.setItem('kn-hidden-cards',JSON.stringify(hidden));
+  renderKnowledge();
+}
+function knRestoreCards(){localStorage.removeItem('kn-hidden-cards');renderKnowledge();}
 async function renderKnowledge(){
+  var STATIC_CARDS=['kbc-pc','kbc-net','kbc-trouble','kbc-mobile','kbc-ops'];
+  var hidden=JSON.parse(localStorage.getItem('kn-hidden-cards')||'[]');
+  var isAdmin=window.currentUser&&window.currentUser.role==='admin';
+  STATIC_CARDS.forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    var isHidden=hidden.indexOf(id)>=0;
+    el.style.display=isHidden?'none':'';
+    var ex=el.querySelector('.kbc-close-btn');if(ex)ex.remove();
+    if(isAdmin&&!isHidden){
+      el.style.position='relative';
+      var btn=document.createElement('button');
+      btn.className='kbc-close-btn';btn.innerHTML='×';
+      btn.title='このカードを非表示';
+      btn.style.cssText='position:absolute;top:8px;right:8px;border:1px solid var(--bd);border-radius:4px;background:var(--bg);color:var(--fm);cursor:pointer;font-size:14px;width:22px;height:22px;line-height:1;z-index:2;padding:0';
+      btn.onclick=function(e){e.stopPropagation();knHideCard(id);};
+      el.appendChild(btn);
+    }
+  });
+  var restoreEl=document.getElementById('kbc-restore-row');if(restoreEl)restoreEl.remove();
+  if(isAdmin&&hidden.length>0){
+    var row=document.createElement('div');row.id='kbc-restore-row';
+    row.style.cssText='text-align:center;padding:6px 0 4px';
+    row.innerHTML='<button onclick="knRestoreCards()" class="btn2" style="font-size:12px;padding:4px 12px">非表示にしたカード('+hidden.length+'件)を復元</button>';
+    var kbgEl=document.getElementById('kbg-static');
+    if(kbgEl&&kbgEl.parentNode)kbgEl.parentNode.insertBefore(row,kbgEl.nextSibling);
+  }
   var dyn=document.getElementById('kbg-dynamic');if(!dyn)return;
   dyn.innerHTML='<div style="padding:0 0 4px 2px;font-size:11px;color:var(--fm)">読み込み中…</div>';
   try{
@@ -3728,15 +3860,10 @@ async function renderKnowledge(){
     _knIndexCache=idx;
     if(!idx||!idx.list||!idx.list.length){dyn.innerHTML='';return;}
     var cats={};
-    idx.list.forEach(function(m){
-      var c=m.category||'その他';
-      if(!cats[c])cats[c]=[];
-      cats[c].push(m);
-    });
+    idx.list.forEach(function(m){var c=m.category||'その他';if(!cats[c])cats[c]=[];cats[c].push(m);});
     var catIcons={'PC・セットアップ':'💻','アカウント管理':'👤','ネットワーク':'🌐','障害対応':'🚨','スマホ・端末':'📱','情シス定型作業':'📋','その他':'📄'};
     var catColors={'PC・セットアップ':'var(--al)','アカウント管理':'var(--ol)','ネットワーク':'var(--gl)','障害対応':'var(--rl)','スマホ・端末':'var(--al)','情シス定型作業':'var(--ol)','その他':'var(--sf2)'};
     var catTxt={'PC・セットアップ':'var(--at)','アカウント管理':'var(--or)','ネットワーク':'var(--gr)','障害対応':'var(--re)','スマホ・端末':'var(--at)','情シス定型作業':'var(--or)','その他':'var(--fm)'};
-    var isAdmin=window.currentUser&&window.currentUser.role==='admin';
     var html='<div style="padding:0 0 6px 2px;font-size:12px;font-weight:600;color:var(--fm)">追加された手順書</div><div class="kbg">';
     Object.keys(cats).forEach(function(cat){
       var items=cats[cat];
@@ -3759,24 +3886,6 @@ async function renderKnowledge(){
   }catch(e){dyn.innerHTML='';}
 }
 function goManual(key){_dynManKey=key;go('dynmanual');}
-async function renderDynManual(key){
-  var p=document.getElementById('dynmanualpg');if(!p)return;
-  p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">読み込み中…</div>';
-  try{
-    var d=await (await fetch('/api/manuals/'+encodeURIComponent(key),{credentials:'include'})).json();
-    if(!d){p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">手順書が見つかりませんでした</div>';return;}
-    var isAdmin=window.currentUser&&window.currentUser.role==='admin';
-    var bodyHtml=xe(d.content||'').replace(/\n/g,'<br>');
-    p.innerHTML=
-      '<div class="ph">'+
-        '<div><div class="ptw"><button class="btn2" onclick="go(\'knowledge\')" style="padding:7px 12px;font-size:13px">← 戻る</button>'+
-        '<div class="pt" style="margin-left:8px">'+xe(d.title||'手順書')+'</div></div>'+
-        '<div class="ps" style="margin-top:4px">'+xe(d.category||'')+'</div></div>'+
-        '<span class="vt">'+xe(d.version||'v1.0')+'</span>'+
-      '</div>'+
-      '<div class="sc" style="padding:20px 24px;font-size:13.5px;line-height:1.75;white-space:pre-wrap">'+bodyHtml+'</div>';
-  }catch(e){p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">読み込みエラー</div>';}
-}
 
 var KN_CATS=['PC・セットアップ','アカウント管理','ネットワーク','障害対応','スマホ・端末','情シス定型作業','その他'];
 function knShowAdd(){
@@ -3815,7 +3924,8 @@ async function knSaveAdd(){
   var body=(document.getElementById('kn-add-body')||{}).value||'';
   if(!title.trim()){alert('タイトルを入力してください。');return;}
   var slug='dyn_'+Date.now();
-  var data={title:title.trim(),category:cat,version:ver.trim(),content:body,createdAt:new Date().toLocaleDateString('ja-JP')};
+  var steps=body.trim()?[{title:'',body:body.trim()}]:[];
+  var data={title:title.trim(),category:cat,version:ver.trim(),steps:steps,createdAt:new Date().toLocaleDateString('ja-JP')};
   try{
     await mSave(slug,data);
     var idx=null;
