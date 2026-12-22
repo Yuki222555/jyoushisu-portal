@@ -5910,7 +5910,7 @@ function afRender(){
   var p=document.getElementById('afp');if(!p)return;
   var s=afStats();
   var gH=AF_MONTHS.map(function(m){return'<div style="flex:1;text-align:center;font-size:9px;color:var(--fm)">'+m.slice(0,-1)+'</div>';}).join('');
-  var html='<div class="ph"><div><div class="ptw"><div class="pt">年間業務フロー</div><button class="fbtn" id="fb-annual-flow" onclick="toggleFav(\'annual-flow\',\'年間業務フロー\')">☆</button></div><div class="ps">情報システム課 / 17期（2027年度）の活動管理</div></div>'+
+  var html='<div class="ph"><div><div class="ptw"><div class="pt">年間業務フロー</div><button class="fbtn" id="fb-annual-flow" onclick="toggleFav(\'annual-flow\',\'年間業務フロー\')">☆</button></div></div>'+
     '<div class="pca"><button class="btn" onclick="afStartAdd()">＋ 案件を追加</button></div></div>';
   html+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 20px 16px">';
   html+='<div class="sc" style="padding:12px 16px"><div style="font-size:11px;color:var(--fm);margin-bottom:3px">全体進捗</div>'+
