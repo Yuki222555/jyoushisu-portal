@@ -501,7 +501,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
         <div><div class="ptw"><div class="pt">手順書・ナレッジ</div><button class="fbtn" id="fb-knowledge" onclick="toggleFav('knowledge','手順書・ナレッジ')">☆</button></div><div class="ps">社内ITに関するマニュアル・手順書・ナレッジを集約</div></div>
         <button class="btn" onclick="knShowAdd()">＋ 手順書を追加</button>
       </div>
-      <div class="kb"><div class="kbi"><span style="color:var(--fl);font-size:16px">🔍</span><input type="text" placeholder="手順書名・キーワードで検索…"></div><button class="btn2">カテゴリ ▾</button><button class="btn2">更新順 ▾</button></div>
+      <div class="kb"><div class="kbi"><span style="color:var(--fl);font-size:16px">🔍</span><input type="text" placeholder="手順書名・キーワードで検索…" id="kn-search-inp" oninput="knSearch(this.value)"></div><button class="btn2" id="kn-cat-btn" onclick="knOpenCatFilter(this)">カテゴリ ▾</button><button class="btn2" id="kn-sort-btn" onclick="knOpenSort(this)">更新順 ▾</button></div>
       <div class="kbg" id="kbg-static">
         <div class="kbc" id="kbc-pc"><div class="kbch"><div class="kbci" style="background:var(--al);color:var(--at)">💻</div><div><div class="kbcn">PC・セットアップ</div><div class="kbcc" id="kbcc-pc">2件の手順書</div></div></div>
           <div class="kbitem" onclick="go('pcsetup')"><div><div class="kbit">新入社員向けPCセットアップ手順</div></div><div style="display:flex;gap:4px;align-items:center"><span class="vt">v2.4</span><span class="badge gr" style="font-size:11px">最新版</span></div></div>
@@ -3725,7 +3725,57 @@ function _mnStep(num,color,title,body){
 }
 
 var _dynManEdit=false;
+var _knFilter=null;
+var _knSort='updated';
 var _knIndexCache=null;
+var _KN_STATIC_CATS={'kbc-pc':'PC・セットアップ','kbc-net':'ネットワーク','kbc-trouble':'障害対応','kbc-mobile':'スマホ・端末','kbc-ops':'情シス定型作業'};
+function knOpenCatFilter(btn){
+  var allCats=['すべて','PC・セットアップ','ネットワーク','障害対応','スマホ・端末','情シス定型作業','その他'];
+  if(_knIndexCache&&_knIndexCache.list){
+    _knIndexCache.list.forEach(function(m){var c=m.category||'その他';if(allCats.indexOf(c)<0)allCats.push(c);});
+  }
+  _knShowDrop(btn,allCats.map(function(c){
+    var val=c==='すべて'?null:c;
+    return {label:c,active:_knFilter===val,action:'knSetFilter('+(val?'\''+xe2(val)+'\'':'null')+')'};
+  }));
+}
+function knSetFilter(val){
+  _knFilter=val||null;
+  var el=document.getElementById('kn-cat-btn');
+  if(el){el.textContent=(_knFilter||'すべて')+' ▾';el.style.color=_knFilter?'var(--ac)':'';}
+  renderKnowledge();
+}
+function knOpenSort(btn){
+  var SORTS=[{v:'updated',l:'更新順（新しい順）'},{v:'name',l:'名前順'}];
+  _knShowDrop(btn,SORTS.map(function(s){
+    return {label:s.l,active:_knSort===s.v,action:'knSetSort(\''+s.v+'\')'};
+  }));
+}
+function knSetSort(val){
+  _knSort=val;
+  var el=document.getElementById('kn-sort-btn');
+  if(el)el.textContent=({'updated':'更新順','name':'名前順'}[val]||val)+' ▾';
+  renderKnowledge();
+}
+function _knShowDrop(btn,items){
+  var ex=document.getElementById('kn-drop-pop');if(ex)ex.remove();
+  var r=btn.getBoundingClientRect();
+  var html=items.map(function(item){
+    return '<div onclick="document.getElementById(\'kn-drop-pop\').remove();'+item.action+'" '+
+      'style="padding:8px 14px;cursor:pointer;font-size:13px;'+(item.active?'background:var(--al);color:var(--ac);font-weight:600':'color:var(--fg)')+';white-space:nowrap" '+
+      'onmouseover="if(!'+item.active+')this.style.background=\'var(--sf2)\'" onmouseout="if(!'+item.active+')this.style.background=\'\'">'+
+      (item.active?'✓ ':'')+xe(item.label)+'</div>';
+  }).join('');
+  var pop=document.createElement('div');pop.id='kn-drop-pop';
+  pop.style.cssText='position:fixed;top:'+(r.bottom+4)+'px;left:'+r.left+'px;min-width:160px;background:var(--sf);border:1px solid var(--bd);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:300;padding:4px 0;overflow:hidden';
+  pop.innerHTML=html;
+  document.body.appendChild(pop);
+  setTimeout(function(){
+    document.addEventListener('click',function _h(e){
+      if(!pop.contains(e.target)){pop.remove();document.removeEventListener('click',_h);}
+    });
+  },0);
+}
 async function renderDynManual(key){
   if(!key)return;
   _dynManKey=key;
@@ -3826,6 +3876,8 @@ function knHideCard(id){
   renderKnowledge();
 }
 function knRestoreCards(){localStorage.removeItem('kn-hidden-cards');renderKnowledge();}
+var _knSearchQ='';
+function knSearch(q){_knSearchQ=(q||'').trim().toLowerCase();renderKnowledge();}
 async function renderKnowledge(){
   var STATIC_CARDS=['kbc-pc','kbc-net','kbc-trouble','kbc-mobile','kbc-ops'];
   var hidden=JSON.parse(localStorage.getItem('kn-hidden-cards')||'[]');
@@ -3833,7 +3885,17 @@ async function renderKnowledge(){
   STATIC_CARDS.forEach(function(id){
     var el=document.getElementById(id);if(!el)return;
     var isHidden=hidden.indexOf(id)>=0;
-    el.style.display=isHidden?'none':'';
+    var catMatch=!_knFilter||_KN_STATIC_CATS[id]===_knFilter;
+    if(isHidden||!catMatch){el.style.display='none';return;}
+    // Apply search to items within card
+    if(_knSearchQ){
+      var items=el.querySelectorAll('.kbitem'),anyMatch=false;
+      items.forEach(function(it){var m=it.textContent.toLowerCase().indexOf(_knSearchQ)>=0;it.style.display=m?'':'none';if(m)anyMatch=true;});
+      el.style.display=anyMatch?'':'none';
+    }else{
+      el.querySelectorAll('.kbitem').forEach(function(it){it.style.display='';});
+      el.style.display='';
+    }
     var ex=el.querySelector('.kbc-close-btn');if(ex)ex.remove();
     if(isAdmin&&!isHidden){
       el.style.position='relative';
@@ -3859,8 +3921,14 @@ async function renderKnowledge(){
     var idx=await (await fetch('/api/manuals/_manuals_index',{credentials:'include'})).json();
     _knIndexCache=idx;
     if(!idx||!idx.list||!idx.list.length){dyn.innerHTML='';return;}
+    var list=idx.list.slice();
+    if(_knSort==='name'){list.sort(function(a,b){return (a.title||'').localeCompare(b.title,'ja');});}
+    else{list=list.slice().reverse();}
+    if(_knFilter){list=list.filter(function(m){return (m.category||'その他')===_knFilter;});}
+    if(_knSearchQ){list=list.filter(function(m){return (m.title||'').toLowerCase().indexOf(_knSearchQ)>=0;});}
+    if(!list.length){dyn.innerHTML='';return;}
     var cats={};
-    idx.list.forEach(function(m){var c=m.category||'その他';if(!cats[c])cats[c]=[];cats[c].push(m);});
+    list.forEach(function(m){var c=m.category||'その他';if(!cats[c])cats[c]=[];cats[c].push(m);});
     var catIcons={'PC・セットアップ':'💻','アカウント管理':'👤','ネットワーク':'🌐','障害対応':'🚨','スマホ・端末':'📱','情シス定型作業':'📋','その他':'📄'};
     var catColors={'PC・セットアップ':'var(--al)','アカウント管理':'var(--ol)','ネットワーク':'var(--gl)','障害対応':'var(--rl)','スマホ・端末':'var(--al)','情シス定型作業':'var(--ol)','その他':'var(--sf2)'};
     var catTxt={'PC・セットアップ':'var(--at)','アカウント管理':'var(--or)','ネットワーク':'var(--gr)','障害対応':'var(--re)','スマホ・端末':'var(--at)','情シス定型作業':'var(--or)','その他':'var(--fm)'};
