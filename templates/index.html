@@ -3847,7 +3847,7 @@ async function renderDynManual(key){
         '</div>'+
         '<div class="sc" style="padding:18px 20px">'+stepsHtml+'</div>';
       if(isAdmin)mnFlEdit("_dynManEdit=true;renderDynManual('"+xe2(key)+"')");else mnFlHide();
-    }else{mnFlHide();}
+    }
   }catch(e){p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">読み込みエラー</div>';mnFlHide();}
 }
 function dynManAddStep(){
