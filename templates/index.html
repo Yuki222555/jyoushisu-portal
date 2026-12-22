@@ -5779,6 +5779,47 @@ var AF_MONTHS=['4月','5月','6月','7月','8月','9月','10月','11月','12月'
 var AF_COLORS=['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#f97316','#84cc16','#6b7280'];
 var AF_STATUS=['未','対応中','済'];
 var AF_ST_STYLE={'未':'background:#f1f5f9;color:#64748b','対応中':'background:#dbeafe;color:#1d4ed8','済':'background:#dcfce7;color:#15803d'};
+var _afColW={content:170,person:80,freq:80,memo:80,gantt:220};
+var _afResizing=null;
+function afResizeStart(e,col){
+  e.preventDefault();e.stopPropagation();
+  _afResizing={col:col,startX:e.clientX,startW:_afColW[col]};
+  document.addEventListener('mousemove',_afResizeMove);
+  document.addEventListener('mouseup',_afResizeEnd);
+}
+function _afResizeMove(e){
+  if(!_afResizing)return;
+  var w=Math.max(50,_afResizing.startW+(e.clientX-_afResizing.startX));
+  _afColW[_afResizing.col]=w;
+  var isFlex=_afResizing.col==='gantt';
+  document.querySelectorAll('[data-afcol="'+_afResizing.col+'"]').forEach(function(el){
+    el.style.minWidth=w+'px';
+    if(!isFlex){el.style.maxWidth=w+'px';el.style.width=w+'px';}
+  });
+}
+function _afResizeEnd(){
+  document.removeEventListener('mousemove',_afResizeMove);
+  document.removeEventListener('mouseup',_afResizeEnd);
+  _afResizing=null;
+}
+function _afHdrCell(col,label){
+  var w=_afColW[col];
+  return '<div data-afcol="'+col+'" style="position:relative;min-width:'+w+'px;max-width:'+w+'px;width:'+w+'px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+label+
+    '<div onmousedown="afResizeStart(event,\''+col+'\')" style="position:absolute;right:-2px;top:0;bottom:0;width:5px;cursor:col-resize;user-select:none;z-index:5;background:transparent"></div></div>';
+}
+function _afHdrFlex(col,label){
+  var w=_afColW[col];
+  return '<div data-afcol="'+col+'" style="position:relative;flex:1;min-width:'+w+'px;overflow:hidden">'+label+
+    '<div onmousedown="afResizeStart(event,\''+col+'\')" style="position:absolute;right:-2px;top:0;bottom:0;width:5px;cursor:col-resize;user-select:none;z-index:5;background:transparent"></div></div>';
+}
+function _afTd(col,content,style){
+  var w=_afColW[col];
+  return '<div data-afcol="'+col+'" style="min-width:'+w+'px;max-width:'+w+'px;width:'+w+'px;overflow:hidden;text-overflow:ellipsis;'+(style||'')+'">'+content+'</div>';
+}
+function _afTdFlex(col,content,style){
+  var w=_afColW[col];
+  return '<div data-afcol="'+col+'" style="flex:1;min-width:'+w+'px;overflow:hidden;'+(style||'')+'">'+content+'</div>';
+}
 
 async function afLoad(){
   try{var r=await fetch('/api/annual-flow');afData=await r.json();}catch(e){afData=[];}
@@ -5798,7 +5839,7 @@ function afGantt(item){
   var l=Math.round(item.startMonth/12*100);
   var w=Math.round((item.endMonth-item.startMonth+1)/12*100);
   if(w<=0)w=8;
-  return'<div style="min-width:176px;max-width:176px">'+
+  return'<div data-afcol="gantt" style="flex:1;min-width:'+_afColW.gantt+'px;padding:0 4px">'+
     '<div style="display:flex;margin-bottom:2px">'+mx+'</div>'+
     '<div style="position:relative;height:10px;background:var(--bd);border-radius:3px">'+
       '<div style="position:absolute;left:'+l+'%;width:'+w+'%;height:100%;background:'+xe2(item.color)+';border-radius:3px;opacity:.8"></div>'+
@@ -5873,33 +5914,33 @@ function afImpForm(item){
   return afFormWrap(inner,item?item.id:null,!item,'\'improve\'');
 }
 function afRegRow(item){
-  return'<div style="display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative;cursor:pointer" onclick="afStartEdit('+item.id+')" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
+  var stW=60;
+  return'<div style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative;cursor:pointer" onclick="afStartEdit('+item.id+')" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
     afDot(item)+afPickerHTML(item.id)+
-    '<div style="flex:1;min-width:0">'+
-      '<div style="font-size:9px;color:var(--fm)">'+xe(item.category)+'</div>'+
-      '<div style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(item.content)+'</div>'+
-      '<div style="font-size:10px;color:var(--fm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(item.detail)+'</div>'+
-    '</div>'+
-    '<div style="min-width:68px;max-width:68px;font-size:11px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.person)+'</div>'+
-    '<div style="min-width:58px;max-width:58px;font-size:11px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.freq)+'</div>'+
-    afStBadge(item.status,item.id)+
-    '<div style="min-width:72px;max-width:72px;font-size:10px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.memo||'—')+'</div>'+
-    (item.link?'<a href="'+xe2(item.link)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:10px;color:var(--ac);min-width:46px;white-space:nowrap;text-decoration:none" title="'+xe(item.link)+'">🔗 リンク</a>':'<span style="min-width:46px;font-size:10px;color:var(--fm)">—</span>')+
+    _afTd('content',
+      '<div style="font-size:9px;color:var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.category)+'</div>'+
+      '<div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.content)+'</div>'+
+      '<div style="font-size:10px;color:var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.detail)+'</div>')+
+    _afTd('person',xe(item.person),'font-size:11px;color:var(--fm);white-space:nowrap;')+
+    _afTd('freq',xe(item.freq),'font-size:11px;color:var(--fm);white-space:nowrap;')+
+    '<div style="min-width:'+stW+'px;max-width:'+stW+'px;width:'+stW+'px">'+afStBadge(item.status,item.id)+'</div>'+
+    _afTd('memo',xe(item.memo||'—'),'font-size:10px;color:var(--fm);white-space:nowrap;')+
+    (item.link?'<a href="'+xe2(item.link)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:10px;color:var(--ac);min-width:48px;white-space:nowrap;text-decoration:none;flex-shrink:0" title="'+xe(item.link)+'">🔗 リンク</a>':'<span style="min-width:48px;font-size:10px;color:var(--fm);flex-shrink:0">—</span>')+
   '</div>';
 }
 function afImpRow(item){
-  return'<div style="display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative;cursor:pointer" onclick="afStartEdit('+item.id+')" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
+  var stW=60;
+  return'<div style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative;cursor:pointer" onclick="afStartEdit('+item.id+')" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
     afDot(item)+afPickerHTML(item.id)+
-    '<div style="flex:1;min-width:0">'+
-      '<div style="font-size:9px;color:var(--fm)">'+xe(item.category)+'</div>'+
-      '<div style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(item.content)+'</div>'+
-      '<div style="font-size:10px;color:var(--fm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(item.detail)+'</div>'+
-    '</div>'+
-    '<div style="min-width:58px;max-width:58px;font-size:11px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.person)+'</div>'+
+    _afTd('content',
+      '<div style="font-size:9px;color:var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.category)+'</div>'+
+      '<div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.content)+'</div>'+
+      '<div style="font-size:10px;color:var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+xe(item.detail)+'</div>')+
+    _afTd('person',xe(item.person),'font-size:11px;color:var(--fm);white-space:nowrap;')+
     afGantt(item)+
-    afStBadge(item.status,item.id)+
-    '<div style="min-width:66px;max-width:66px;font-size:10px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.memo||'—')+'</div>'+
-    (item.link?'<a href="'+xe2(item.link)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:10px;color:var(--ac);text-decoration:none;min-width:16px" title="'+xe(item.link)+'">🔗</a>':'<span style="min-width:16px"></span>')+
+    '<div style="min-width:'+stW+'px;max-width:'+stW+'px;width:'+stW+'px">'+afStBadge(item.status,item.id)+'</div>'+
+    _afTd('memo',xe(item.memo||'—'),'font-size:10px;color:var(--fm);white-space:nowrap;')+
+    (item.link?'<a href="'+xe2(item.link)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:10px;color:var(--ac);text-decoration:none;min-width:20px;flex-shrink:0" title="'+xe(item.link)+'">🔗</a>':'<span style="min-width:20px;flex-shrink:0"></span>')+
   '</div>';
 }
 function afRender(){
@@ -5921,24 +5962,30 @@ function afRender(){
     '<button onclick="afSwTab(\'regular\')" style="padding:10px 18px;border:none;border-bottom:2px solid '+(afTab==='regular'?'var(--ac)':'transparent')+';background:none;color:'+(afTab==='regular'?'var(--ac)':'var(--fm)')+';font-size:13px;font-weight:'+(afTab==='regular'?500:400)+';cursor:pointer">📋 定常業務 ('+s.rt+')</button>'+
     '<button onclick="afSwTab(\'improve\')" style="padding:10px 18px;border:none;border-bottom:2px solid '+(afTab==='improve'?'var(--ac)':'transparent')+';background:none;color:'+(afTab==='improve'?'var(--ac)':'var(--fm)')+';font-size:13px;font-weight:'+(afTab==='improve'?500:400)+';cursor:pointer">🚀 改善・スポット ('+s.it+')</button>'+
   '</div>';
+  var stW=60;
   if(afTab==='regular'){
     if(afAdding==='regular')html+=afRegForm(null);
     html+='<div style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:.5px solid var(--bd);background:var(--sf2);font-size:10px;color:var(--fm);font-weight:500">'+
-      '<div style="width:11px;flex-shrink:0"></div><div style="flex:1">大カテゴリ / 内容 / 詳細</div>'+
-      '<div style="min-width:68px;max-width:68px">担当</div><div style="min-width:58px;max-width:58px">頻度・時期</div>'+
-      '<div style="min-width:52px">進捗</div><div style="min-width:72px;max-width:72px">備考</div>'+
-      '<div style="min-width:46px">マニュアル</div><div style="min-width:40px"></div></div>';
+      '<div style="width:11px;flex-shrink:0"></div>'+
+      _afHdrCell('content','大カテゴリ / 内容 / 詳細')+
+      _afHdrCell('person','担当')+
+      _afHdrCell('freq','頻度・時期')+
+      '<div style="min-width:'+stW+'px;max-width:'+stW+'px;width:'+stW+'px">進捗</div>'+
+      _afHdrCell('memo','備考')+
+      '<div style="min-width:48px;flex-shrink:0">マニュアル</div></div>';
     var ri=afRegItems();
     if(!ri.length)html+='<div style="padding:40px;text-align:center;color:var(--fm)">定常業務がまだありません</div>';
     else ri.forEach(function(r){html+=afRegRow(r);});
   }else{
     if(afAdding==='improve')html+=afImpForm(null);
     html+='<div style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:.5px solid var(--bd);background:var(--sf2);font-size:10px;color:var(--fm);font-weight:500">'+
-      '<div style="width:11px;flex-shrink:0"></div><div style="flex:1;min-width:0">大カテゴリ / 内容 / 詳細</div>'+
-      '<div style="min-width:58px;max-width:58px">担当</div>'+
-      '<div style="min-width:176px;max-width:176px;display:flex">'+gH+'</div>'+
-      '<div style="min-width:52px">進捗</div><div style="min-width:66px;max-width:66px">備考</div>'+
-      '<div style="min-width:16px"></div></div>';
+      '<div style="width:11px;flex-shrink:0"></div>'+
+      _afHdrCell('content','大カテゴリ / 内容 / 詳細')+
+      _afHdrCell('person','担当')+
+      _afHdrFlex('gantt','<div style="display:flex">'+gH+'</div>')+
+      '<div style="min-width:'+stW+'px;max-width:'+stW+'px;width:'+stW+'px">進捗</div>'+
+      _afHdrCell('memo','備考')+
+      '<div style="min-width:20px;flex-shrink:0"></div></div>';
     var ii=afImpItems();
     if(!ii.length)html+='<div style="padding:40px;text-align:center;color:var(--fm)">改善・スポット案件がまだありません</div>';
     else ii.forEach(function(r){html+=afImpRow(r);});
