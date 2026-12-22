@@ -5807,14 +5807,14 @@ function afGantt(item){
   '</div>';
 }
 function afStBadge(st,id){
-  return'<span style="'+(AF_ST_STYLE[st]||AF_ST_STYLE['未'])+';padding:2px 9px;border-radius:20px;font-size:11px;cursor:pointer;user-select:none;white-space:nowrap;font-weight:500;border:none" onclick="afCycSt('+id+')" title="クリックで変更">'+xe(st)+'</span>';
+  return'<span style="'+(AF_ST_STYLE[st]||AF_ST_STYLE['未'])+';padding:2px 9px;border-radius:20px;font-size:11px;cursor:pointer;user-select:none;white-space:nowrap;font-weight:500;border:none" onclick="event.stopPropagation();afCycSt('+id+')" title="クリックで変更">'+xe(st)+'</span>';
 }
 function afDot(item){
-  return'<div style="width:11px;height:11px;border-radius:50%;flex-shrink:0;cursor:pointer;border:.5px solid rgba(0,0,0,.12);background:'+xe2(item.color)+'" onclick="afTogglePick('+item.id+')" title="カラー変更"></div>';
+  return'<div style="width:11px;height:11px;border-radius:50%;flex-shrink:0;cursor:pointer;border:.5px solid rgba(0,0,0,.12);background:'+xe2(item.color)+'" onclick="event.stopPropagation();afTogglePick('+item.id+')" title="カラー変更"></div>';
 }
 function afPickerHTML(id){
   if(afPickId!==id)return'';
-  return'<div style="position:absolute;left:10px;top:28px;background:var(--sf);border:.5px solid var(--bd);border-radius:8px;padding:6px;display:flex;gap:4px;z-index:20;flex-wrap:wrap;width:112px;box-shadow:0 4px 12px rgba(0,0,0,.12)">'+
+  return'<div style="position:absolute;left:10px;top:28px;background:var(--sf);border:.5px solid var(--bd);border-radius:8px;padding:6px;display:flex;gap:4px;z-index:20;flex-wrap:wrap;width:112px;box-shadow:0 4px 12px rgba(0,0,0,.12)" onclick="event.stopPropagation()">'+
     AF_COLORS.map(function(c){return'<div style="width:17px;height:17px;border-radius:50%;cursor:pointer;border:.5px solid rgba(0,0,0,.1);background:'+c+'" onclick="afSetColor('+id+',\''+c+'\')"></div>';}).join('')+
   '</div>';
 }
@@ -5873,8 +5873,7 @@ function afImpForm(item){
   return afFormWrap(inner,item?item.id:null,!item,'\'improve\'');
 }
 function afRegRow(item){
-  if(afEditId===item.id)return afRegForm(item);
-  return'<div style="display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
+  return'<div style="display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative;cursor:pointer" onclick="afStartEdit('+item.id+')" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
     afDot(item)+afPickerHTML(item.id)+
     '<div style="flex:1;min-width:0">'+
       '<div style="font-size:9px;color:var(--fm)">'+xe(item.category)+'</div>'+
@@ -5885,15 +5884,13 @@ function afRegRow(item){
     '<div style="min-width:58px;max-width:58px;font-size:11px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.freq)+'</div>'+
     afStBadge(item.status,item.id)+
     '<div style="min-width:72px;max-width:72px;font-size:10px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.memo||'—')+'</div>'+
-    (item.link?'<a href="'+xe2(item.link)+'" target="_blank" rel="noopener" style="font-size:10px;color:var(--ac);min-width:46px;white-space:nowrap;text-decoration:none" title="'+xe(item.link)+'">🔗 リンク</a>':'<span style="min-width:46px;font-size:10px;color:var(--fm)">—</span>')+
-    '<button style="font-size:11px;padding:2px 9px;border:.5px solid var(--bd);border-radius:6px;cursor:pointer;background:none;color:var(--fg);white-space:nowrap" onclick="afStartEdit('+item.id+')">編集</button>'+
+    (item.link?'<a href="'+xe2(item.link)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:10px;color:var(--ac);min-width:46px;white-space:nowrap;text-decoration:none" title="'+xe(item.link)+'">🔗 リンク</a>':'<span style="min-width:46px;font-size:10px;color:var(--fm)">—</span>')+
   '</div>';
 }
 function afImpRow(item){
-  if(afEditId===item.id)return afImpForm(item);
-  return'<div style="display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
+  return'<div style="display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:.5px solid var(--bd);font-size:12px;position:relative;cursor:pointer" onclick="afStartEdit('+item.id+')" onmouseover="this.style.background=\'var(--sf2)\'" onmouseout="this.style.background=\'\'">'+
     afDot(item)+afPickerHTML(item.id)+
-    '<div style="min-width:130px;max-width:130px">'+
+    '<div style="flex:1;min-width:0">'+
       '<div style="font-size:9px;color:var(--fm)">'+xe(item.category)+'</div>'+
       '<div style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(item.content)+'</div>'+
       '<div style="font-size:10px;color:var(--fm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+xe(item.detail)+'</div>'+
@@ -5902,8 +5899,7 @@ function afImpRow(item){
     afGantt(item)+
     afStBadge(item.status,item.id)+
     '<div style="min-width:66px;max-width:66px;font-size:10px;color:var(--fm);overflow:hidden;text-overflow:ellipsis">'+xe(item.memo||'—')+'</div>'+
-    (item.link?'<a href="'+xe2(item.link)+'" target="_blank" rel="noopener" style="font-size:10px;color:var(--ac);text-decoration:none;min-width:16px" title="'+xe(item.link)+'">🔗</a>':'<span style="min-width:16px"></span>')+
-    '<button style="font-size:11px;padding:2px 9px;border:.5px solid var(--bd);border-radius:6px;cursor:pointer;background:none;color:var(--fg)" onclick="afStartEdit('+item.id+')">編集</button>'+
+    (item.link?'<a href="'+xe2(item.link)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:10px;color:var(--ac);text-decoration:none;min-width:16px" title="'+xe(item.link)+'">🔗</a>':'<span style="min-width:16px"></span>')+
   '</div>';
 }
 function afRender(){
@@ -5938,11 +5934,11 @@ function afRender(){
   }else{
     if(afAdding==='improve')html+=afImpForm(null);
     html+='<div style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:.5px solid var(--bd);background:var(--sf2);font-size:10px;color:var(--fm);font-weight:500">'+
-      '<div style="width:11px;flex-shrink:0"></div><div style="min-width:130px;max-width:130px">大カテゴリ / 内容 / 詳細</div>'+
+      '<div style="width:11px;flex-shrink:0"></div><div style="flex:1;min-width:0">大カテゴリ / 内容 / 詳細</div>'+
       '<div style="min-width:58px;max-width:58px">担当</div>'+
       '<div style="min-width:176px;max-width:176px;display:flex">'+gH+'</div>'+
       '<div style="min-width:52px">進捗</div><div style="min-width:66px;max-width:66px">備考</div>'+
-      '<div style="min-width:16px"></div><div style="min-width:40px"></div></div>';
+      '<div style="min-width:16px"></div></div>';
     var ii=afImpItems();
     if(!ii.length)html+='<div style="padding:40px;text-align:center;color:var(--fm)">改善・スポット案件がまだありません</div>';
     else ii.forEach(function(r){html+=afImpRow(r);});
@@ -5951,10 +5947,24 @@ function afRender(){
   p.innerHTML=html;
   renderFavBtns();
 }
-function afSwTab(t){afTab=t;afEditId=null;afAdding=null;afPickId=null;afRender();}
+function afSwTab(t){afTab=t;afEditId=null;afAdding=null;afPickId=null;var m=document.getElementById('af-modal');if(m)m.remove();afRender();}
 function afStartAdd(){afAdding=afTab;afEditId=null;afPickId=null;afRender();}
-function afCancelEdit(){afEditId=null;afAdding=null;afRender();}
-function afStartEdit(id){afEditId=id;afAdding=null;afPickId=null;afRender();}
+function afCancelEdit(){var m=document.getElementById('af-modal');if(m)m.remove();afEditId=null;afAdding=null;afRender();}
+function afStartEdit(id){
+  afEditId=id;afAdding=null;afPickId=null;
+  var item=afData.find(function(r){return r.id===id;});if(!item)return;
+  var formHTML=item.type==='regular'?afRegForm(item):afImpForm(item);
+  var exists=document.getElementById('af-modal');if(exists)exists.remove();
+  document.body.insertAdjacentHTML('beforeend',
+    '<div id="af-modal" class="lw-modal-bg" onclick="if(event.target===this)afCancelEdit()">'+
+    '<div class="lw-modal-bx" style="width:min(620px,96vw)">'+
+    '<div style="padding:14px 18px 10px;border-bottom:.5px solid var(--bd);display:flex;justify-content:space-between;align-items:center">'+
+    '<div style="font-size:14px;font-weight:700">案件を編集</div>'+
+    '<button onclick="afCancelEdit()" style="font-size:20px;border:none;background:none;cursor:pointer;color:var(--fm);line-height:1;padding:0 4px">×</button>'+
+    '</div>'+
+    '<div>'+formHTML+'</div>'+
+    '</div></div>');
+}
 async function afCycSt(id){
   var item=afData.find(function(r){return r.id===id;});if(!item)return;
   var ns=AF_STATUS[(AF_STATUS.indexOf(item.status)+1)%AF_STATUS.length];
@@ -6003,6 +6013,7 @@ async function afSave(type,id){
     var saved=await r.json();
     if(id){var i=afData.findIndex(function(x){return x.id===id;});if(i>=0)afData[i]=saved;}
     else afData.push(saved);
+    var _m=document.getElementById('af-modal');if(_m)_m.remove();
     afEditId=null;afAdding=null;afRender();
   }catch(e){alert('保存に失敗しました');}
 }
@@ -6011,6 +6022,7 @@ async function afDelete(id){
   try{
     await fetch('/api/annual-flow/'+id,{method:'DELETE'});
     afData=afData.filter(function(r){return r.id!==id;});
+    var _dm=document.getElementById('af-modal');if(_dm)_dm.remove();
     afEditId=null;afRender();
   }catch(e){alert('削除に失敗しました');}
 }
