@@ -6029,8 +6029,8 @@ function lcRender(){
   const p=document.getElementById('lcp');if(!p)return;
   let h='<div class="ph"><div><div class="ptw"><div class="pt">アカウント管理</div>'+
     '<button class="fbtn" id="fb-accounts" onclick="toggleFav(\'accounts\',\'アカウント管理\')">☆</button>'+
-    '</div></div></div><div class="sc">';
-  h+=lcSwSec()+lcAsgSec()+'</div>';
+    '</div></div></div>';
+  h+=lcSwSec()+lcAsgSec();
   p.innerHTML=h;
   const fb=document.getElementById('fb-accounts');
   if(fb&&typeof updateFavBtn==='function')updateFavBtn('accounts',fb);
@@ -6048,15 +6048,17 @@ function lcInpSt(){return 'width:100%;padding:6px 8px;border:1px solid var(--bd)
 function lcBtn(label,onclick,style=''){return `<button onclick="${onclick}" style="padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;${style}">${label}</button>`;}
 
 function lcSwSec(){
-  let h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">'+
+  let h='<div class="sc">';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px 14px">'+
     '<div style="font-size:13px;font-weight:500;color:var(--tx)">ライセンス残数</div>'+
     lcBtn('+ ソフト追加','lcShowAddSw()','background:transparent;border:1px solid var(--bd);color:var(--tx)')+
     '</div>';
+  h+='<div style="padding:0 24px 20px">';
   if(_lcAddSw||_lcEditSwId){
     const sw=_lcEditSwId?lcD.software.find(s=>s.id===_lcEditSwId):null;
     h+=lcSwForm(sw);
   }
-  h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:28px">';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px">';
   for(const sw of lcD.software){
     const st=lcGetStats(sw.id);
     const pct=st.total>0?Math.min(100,Math.round(st.used/st.total*100)):0;
@@ -6078,7 +6080,7 @@ function lcSwSec(){
     </div>`;
   }
   if(!lcD.software.length)h+='<div style="color:var(--fm);font-size:13px;padding:20px 0">ソフトウェアを追加してください</div>';
-  h+='</div>';
+  h+='</div></div></div>';
   return h;
 }
 
@@ -6118,14 +6120,16 @@ function lcAsgSec(){
     empMap[a.employee_name].asgns.push(a);
   }
   const emps=Object.keys(empMap).sort((a,b)=>a.localeCompare(b,'ja'));
-  let h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">'+
+  let h='<div class="sc">';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px 14px">'+
     '<div style="font-size:13px;font-weight:500;color:var(--tx)">付与一覧</div>'+
     lcBtn('+ 新規付与','lcShowAddAsgn()','background:transparent;border:1px solid var(--bd);color:var(--tx)')+
     '</div>';
-  if(_lcAddAsgn)h+=lcAsgnForm();
-  if(!sws.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">先にソフトウェアを追加してください</div>';return h;}
-  if(!emps.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">まだ付与記録がありません。「+ 新規付与」から追加してください</div>';return h;}
-  h+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">';
+  h+='<div style="height:0.5px;background:var(--bd)"></div>';
+  if(_lcAddAsgn)h+='<div style="padding:16px 24px 0">'+lcAsgnForm()+'</div>';
+  if(!sws.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">先にソフトウェアを追加してください</div>';return h+'</div>';}
+  if(!emps.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">まだ付与記録がありません。「+ 新規付与」から追加してください</div>';return h+'</div>';}
+  h+='<div style="overflow-x:auto;padding:4px 24px 4px"><table style="width:100%;border-collapse:collapse;font-size:13px">';
   h+='<thead><tr><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);min-width:130px;color:var(--fm);font-weight:500">氏名 / 部署</th><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);min-width:160px;color:var(--fm);font-weight:500">メールアドレス</th>';
   for(const sw of sws){
     h+=`<th style="text-align:center;padding:8px;border-bottom:1px solid var(--bd);min-width:90px;color:var(--fm);font-weight:500">
@@ -6152,6 +6156,8 @@ function lcAsgSec(){
     h+='</tr>';
   }
   h+='</tbody></table></div>';
+  h+='<div style="font-size:10px;color:var(--fm);padding:5px 24px 12px;font-style:italic">行をクリックして情報を編集</div>';
+  h+='</div>';
   return h;
 }
 
