@@ -181,6 +181,8 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--fg)}
 /* ── セットアップタブ ── */
 /* Manual edit mode */
 .m-edit-bar{position:sticky;top:0;z-index:50;background:#fef3c7;border-bottom:1.5px solid #fde68a;padding:9px 16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#92400e}
+#mnfl-edit{position:fixed;bottom:24px;right:24px;z-index:150;display:none}
+#mnfl-edit.vis{display:block}
 .m-edit-inp{width:100%;border:1.5px solid var(--ac);border-radius:6px;padding:5px 8px;font:inherit;font-size:13px;color:var(--fg);background:var(--bg);box-sizing:border-box}
 .m-edit-ta{width:100%;border:1.5px solid var(--bd);border-radius:6px;padding:5px 8px;font:inherit;font-size:12.5px;color:var(--fm);background:var(--bg);resize:vertical;min-height:38px;box-sizing:border-box}
 .m-edit-row{background:var(--al);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;position:relative}
@@ -658,6 +660,7 @@ function delPC(id){if(!confirm('「'+id+'」を削除しますか？'))return;pc
 var _viewScroll={};
 function go(v){
   if(window.currentUser&&window.currentUser.role!=='admin'&&v!=='inquiries'){v='inquiries';}
+  mnFlHide();
   var curView=document.querySelector('.view.active');
   if(curView)_viewScroll[curView.id]=curView.scrollTop;
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
@@ -987,13 +990,23 @@ function sfnUpdate(mode){
   if(window._sfnInitDrag)window._sfnInitDrag();
 }
 function sfnHide(){var nav=document.getElementById('setup-float-nav');if(nav)nav.classList.remove('vis');}
+function mnFlEdit(onclickFn){
+  var el=document.getElementById('mnfl-edit');if(!el)return;
+  el.innerHTML='<button class="btn2" onclick="'+xe2(onclickFn)+'" style="padding:9px 18px;font-size:13px;border-radius:20px;box-shadow:0 3px 14px rgba(0,0,0,.2);display:flex;align-items:center;gap:5px">✏ 編集</button>';
+  el.classList.add('vis');
+}
+function mnFlHide(){var el=document.getElementById('mnfl-edit');if(el)el.classList.remove('vis');}
 (function(){
   var dragging=false,dx=0,dy=0,startX=0,startY=0,navEl=null;
   function sfnInitDrag(){
     navEl=document.getElementById('setup-float-nav');
     if(!navEl)return;
     var saved=null;try{saved=JSON.parse(localStorage.getItem('sfn-pos')||'null');}catch(e){}
-    if(saved&&saved.top!=null&&saved.left!=null){navEl.style.top=saved.top+'px';navEl.style.left=saved.left+'px';navEl.style.right='auto';}
+    if(saved&&saved.top!=null&&saved.left!=null){
+      var t=Math.max(0,Math.min(window.innerHeight-100,saved.top));
+      var l=Math.max(0,Math.min(window.innerWidth-80,saved.left));
+      navEl.style.top=t+'px';navEl.style.left=l+'px';navEl.style.right='auto';
+    }
     var hd=navEl.querySelector('.sfn-hd');
     if(!hd||hd._sfnDrag)return;
     hd._sfnDrag=true;
@@ -1203,6 +1216,7 @@ async function renderSetup(){
   if(!isEdit){updateProgress();}
   if(_setupTab==='config')renderSetupConfigPanel();
   if(_setupTab==='trouble')renderSetupTroublePanel();
+  if(!isEdit&&isAdmin)mnFlEdit("_mEdit.pcsetup=true;renderSetup()");else mnFlHide();
 }
 async function sdSave(type){
   var orig=JSON.parse(JSON.stringify(type==='pc'?(_mCache.pcsetup||SD):(_mCache.phonesetup||SDP)));
@@ -1297,7 +1311,7 @@ async function renderSetupConfigPanel(){
       h+=`<tr>`;
       if(i===0)h+=`<td rowspan="${rows.length}" style="font-weight:700;color:var(--fg);border-right:1px solid var(--bd);white-space:nowrap;vertical-align:top;padding-top:11px">${xe(cat)}</td>`;
       h+=`<td style="white-space:nowrap">${xe(item.itemName)}</td>`;
-      h+=`<td><span class="sc-val" id="scv-${item.id}" onclick="scCopy(${item.id},${JSON.stringify(item.value)})">${dispVal}</span></td>`;
+      h+=`<td><span class="sc-val" id="scv-${item.id}" data-val="${xe2(item.value||'')}" onclick="scCopy(${item.id},this.dataset.val)">${dispVal}</span></td>`;
       h+=`<td><span class="sc-note">${xe(item.notes)}</span></td>`;
       if(isAdmin)h+=`<td class="sc-act"><button class="sc-ebtn" onclick="scmOpen(${item.id})">編集</button><button class="sc-dbtn" onclick="scDel(${item.id})">削除</button></td>`;
       h+='</tr>';
@@ -1320,7 +1334,7 @@ function scCopy(id,val){
 }
 function _scCopyFallback(val,cb){
   var ta=document.createElement('textarea');ta.value=val;
-  ta.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+  ta.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none';
   document.body.appendChild(ta);ta.focus();ta.select();
   try{document.execCommand('copy');if(cb)cb();}catch(e){}
   document.body.removeChild(ta);
@@ -3832,8 +3846,9 @@ async function renderDynManual(key){
           '</div>'+
         '</div>'+
         '<div class="sc" style="padding:18px 20px">'+stepsHtml+'</div>';
-    }
-  }catch(e){p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">読み込みエラー</div>';}
+      if(isAdmin)mnFlEdit("_dynManEdit=true;renderDynManual('"+xe2(key)+"')");else mnFlHide();
+    }else{mnFlHide();}
+  }catch(e){p.innerHTML='<div style="padding:40px;text-align:center;color:var(--fm)">読み込みエラー</div>';mnFlHide();}
 }
 function dynManAddStep(){
   var list=document.getElementById('dynman-edit-list');if(!list)return;
@@ -4120,6 +4135,7 @@ async function renderOpsManual(){
     '<div class="sc"><div class="sh2"><div class="sti">'+xe2(icon)+' '+xe2(omType)+'の作業チェックリスト</div></div>'+
     listHtml+'</div>';
   if(_ov&&_oScroll)setTimeout(function(){_ov.scrollTop=_oScroll;},30);
+  if(!isEdit&&isAdmin)mnFlEdit("_mEdit.opsmanual=true;renderOpsManual()");else mnFlHide();
 }
 function omAddItem(){
   var list=document.getElementById('om-edit-list');
@@ -6139,7 +6155,7 @@ var AF_MONTHS=['4月','5月','6月','7月','8月','9月','10月','11月','12月'
 var AF_COLORS=['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#f97316','#84cc16','#6b7280'];
 var AF_STATUS=['未','対応中','済'];
 var AF_ST_STYLE={'未':'background:#f1f5f9;color:#64748b','対応中':'background:#dbeafe;color:#1d4ed8','済':'background:#dcfce7;color:#15803d'};
-var _afColW={category:80,main:140,detail:110,person:80,freq:80,memo:80,gantt:220};
+var _afColW={category:115,main:155,detail:175,person:150,freq:90,memo:200,gantt:220};
 var _afResizing=null;
 function afResizeStart(e,col){
   e.preventDefault();e.stopPropagation();
@@ -6774,4 +6790,5 @@ checkAuth();
 
 
 <div id="setup-float-nav"></div>
+<div id="mnfl-edit"></div>
 </body></html>
