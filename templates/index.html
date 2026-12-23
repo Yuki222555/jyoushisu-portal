@@ -6583,7 +6583,6 @@ function lcAsgSec(){
     const cmp=_lcAsgSort.col==='name'?va.localeCompare(vb,'ja'):va.localeCompare(vb);
     return _lcAsgSort.dir==='asc'?cmp:-cmp;
   });
-  if(_lcAsgSearch){const _q=_lcAsgSearch.toLowerCase();emps=emps.filter(emp=>{const info=empMap[emp];return emp.toLowerCase().includes(_q)||(info.dept||'').toLowerCase().includes(_q)||(info.employee_code||'').toLowerCase().includes(_q)||(info.pc_name||'').toLowerCase().includes(_q)||(info.kanri_no||'').toLowerCase().includes(_q);});}
   let h='<div class="sc">';
   h+='<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px 14px;gap:12px">'+
     '<div style="display:flex;align-items:center;gap:10px;flex:1"><div style="font-size:13px;font-weight:500;color:var(--tx);white-space:nowrap">付与一覧</div>'+
@@ -6607,11 +6606,13 @@ function lcAsgSec(){
       <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${xe2(sw.color)};margin-right:3px;vertical-align:middle"></span>${xe(sw.name)}</th>`;
   }
   h+=_thS('date','付与日','font-size:12px;');
-  h+='</tr></thead><tbody>';
+  h+='</tr></thead><tbody id="lc-asg-tbody">';
   for(const emp of emps){
     const info=empMap[emp];
     const latestDate=empDates[emp]||'—';
-    h+=`<tr onclick="lcOpenEmpModal('${xe2(emp)}')" style="border-bottom:0.5px solid var(--bd);cursor:pointer" onmouseover="this.style.background='var(--sc)'" onmouseout="this.style.background=''">
+    const _dsVal=xe2((emp+' '+(info.dept||'')+' '+(info.employee_code||'')+' '+(info.pc_name||'')+' '+(info.kanri_no||'')).toLowerCase());
+    const _dHide=(_lcAsgSearch&&!( emp.toLowerCase().includes(_lcAsgSearch.toLowerCase())||(info.dept||'').toLowerCase().includes(_lcAsgSearch.toLowerCase())||(info.employee_code||'').toLowerCase().includes(_lcAsgSearch.toLowerCase())||(info.pc_name||'').toLowerCase().includes(_lcAsgSearch.toLowerCase())||(info.kanri_no||'').toLowerCase().includes(_lcAsgSearch.toLowerCase())))?'display:none':'';
+    h+=`<tr data-search="${_dsVal}" onclick="lcOpenEmpModal('${xe2(emp)}')" style="border-bottom:0.5px solid var(--bd);cursor:pointer;${_dHide}" onmouseover="this.style.background='var(--sc)'" onmouseout="this.style.background=''">
       <td style="padding:8px 10px"><div style="font-weight:500">${xe(emp)}</div>${info.dept?`<div style="font-size:11px;color:var(--fm)">${xe(info.dept)}</div>`:''}</td>
       <td style="padding:8px 10px;font-size:12px;color:var(--fm)">${xe(info.employee_code)}</td>
       <td style="padding:8px 10px;font-size:12px;color:var(--fm)">${xe(info.pc_name)}</td>
@@ -6664,7 +6665,15 @@ function lcAsgnForm(){
   </div>`;
 }
 
-function lcAsgSearchChange(q){_lcAsgSearch=(q||'').trim();lcRender();setTimeout(()=>{const e=document.querySelector('input[oninput="lcAsgSearchChange(this.value)"]');if(e){e.focus();e.selectionStart=e.selectionEnd=e.value.length;}},10);}
+function lcAsgSearchChange(q){
+  _lcAsgSearch=(q||'');
+  const qL=_lcAsgSearch.trim().toLowerCase();
+  const tbody=document.getElementById('lc-asg-tbody');
+  if(!tbody)return;
+  for(const tr of tbody.querySelectorAll('tr[data-search]')){
+    tr.style.display=(!qL||tr.dataset.search.includes(qL))?'':'none';
+  }
+}
 function lcAsnAutoFill(val){
   if(!lcD)return;
   const info=lcD.assignments.find(a=>a.employee_name===val);
