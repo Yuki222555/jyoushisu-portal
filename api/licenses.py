@@ -115,10 +115,10 @@ def update_employee():
         ).fetchone():
             return jsonify(error="employee not found"), 404
         conn.execute(
-            "UPDATE license_assignments SET employee_name=?, email=?, department=?, employee_code=?, "
-            "updated_at=datetime('now','localtime') WHERE employee_name=?",
-            (new_name, data.get("email", ""), data.get("department", ""),
-             data.get("employeeCode", ""), old_name)
+            "UPDATE license_assignments SET employee_name=?, department=?, employee_code=?, "
+            "kanri_no=?, pc_name=?, updated_at=datetime('now','localtime') WHERE employee_name=?",
+            (new_name, data.get("department", ""),
+             data.get("employeeCode", ""), data.get("kanriNo", ""), data.get("pcName", ""), old_name)
         )
     return jsonify(ok=True)
 
