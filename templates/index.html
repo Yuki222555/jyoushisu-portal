@@ -6471,33 +6471,13 @@ async function lcLoad(){
 
 function lcRender(){
   const p=document.getElementById('lcp');if(!p)return;
-  let h='<div>';
-  h+='<div class="lc-sticky-title" style="position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:0.5px solid var(--bd);padding:7px 20px;display:flex;align-items:center;gap:8px">'+
-    '<div style="font-size:15px;font-weight:500;color:var(--tx)">アカウント管理</div>'+
+  let h='<div class="ph"><div><div class="ptw"><div class="pt">アカウント管理</div>'+
     '<button class="fbtn" id="fb-accounts" onclick="toggleFav(\'accounts\',\'アカウント管理\')">☆</button>'+
-    '</div>';
-  h+='<div class="lc-sticky-lic" style="position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:0.5px solid var(--bd)">'+lcSwSec()+'</div>';
-  if(_lcAddSw||_lcEditSwId){
-    const sw=_lcEditSwId?lcD.software.find(s=>s.id===_lcEditSwId):null;
-    h+='<div style="padding:12px 20px;border-bottom:0.5px solid var(--bd)">'+lcSwForm(sw)+'</div>';
-  }
-  h+=lcAsgSec();
-  h+='</div>';
+    '</div></div></div>';
+  h+=lcSwSec()+lcAsgSec();
   p.innerHTML=h;
-  setTimeout(lcFixSticky,0);
   const fb=document.getElementById('fb-accounts');
   if(fb&&typeof updateFavBtn==='function')updateFavBtn('accounts',fb);
-}
-function lcFixSticky(){
-  const els=['.lc-sticky-title','.lc-sticky-lic','.lc-sticky-bar'];
-  let top=0;
-  for(const sel of els){
-    const el=document.querySelector(sel);
-    if(!el)continue;
-    el.style.top=top+'px';
-    top+=el.offsetHeight;
-  }
-  document.querySelectorAll('.lc-sticky-th').forEach(th=>th.style.top=top+'px');
 }
 
 function lcGetStats(swId){
@@ -6512,23 +6492,40 @@ function lcInpSt(){return 'width:100%;padding:6px 8px;border:1px solid var(--bd)
 function lcBtn(label,onclick,style=''){return `<button onclick="${onclick}" style="padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;${style}">${label}</button>`;}
 
 function lcSwSec(){
-  let pills='';
+  let h='<div class="sc">';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px 14px">'+
+    '<div style="font-size:13px;font-weight:500;color:var(--tx)">ライセンス残数</div>'+
+    lcBtn('+ ソフト追加','lcShowAddSw()','background:transparent;border:1px solid var(--bd);color:var(--tx)')+
+    '</div>';
+  h+='<div style="padding:0 24px 20px">';
+  if(_lcAddSw||_lcEditSwId){
+    const sw=_lcEditSwId?lcD.software.find(s=>s.id===_lcEditSwId):null;
+    h+=lcSwForm(sw);
+  }
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px">';
   for(const sw of lcD.software){
     const st=lcGetStats(sw.id);
+    const pct=st.total>0?Math.min(100,Math.round(st.used/st.total*100)):0;
     const warn=st.remaining<=3&&st.total>0;
-    pills+=`<span onclick="lcEditSw(${sw.id})" style="display:inline-flex;align-items:center;gap:5px;background:var(--sc);border:0.5px solid var(--bd);border-radius:6px;padding:4px 11px;cursor:pointer;font-size:12px;white-space:nowrap">
-      <span style="width:8px;height:8px;border-radius:50%;background:${xe2(sw.color)};flex-shrink:0"></span>
-      <span style="font-weight:500">${xe(sw.name)}</span>
-      <span style="color:var(--fm);font-size:11px;margin-left:3px">合計${st.total} 使用中${st.used}</span>
-      <span style="font-size:11px;margin-left:2px;${warn?'color:#ef4444;font-weight:600':'color:var(--fm)'}">空き${st.remaining}</span>
-    </span>`;
+    h+=`<div style="background:var(--sc);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;cursor:pointer" onclick="lcEditSw(${sw.id})">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+        <span style="width:10px;height:10px;border-radius:50%;background:${xe2(sw.color)};flex-shrink:0"></span>
+        <span style="font-weight:500;font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${xe(sw.name)}</span>
+      </div>
+      <div style="height:6px;background:var(--bd);border-radius:3px;margin-bottom:8px">
+        <div style="height:6px;border-radius:3px;width:${pct}%;background:${xe2(sw.color)}"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px">
+        <span style="color:var(--fm)">合計 <strong>${st.total}</strong></span>
+        <span style="color:var(--fm)">使用中 ${st.used}</span>
+        <span style="${warn?'color:#ef4444;font-weight:500':'color:var(--fm)'}">空き ${st.remaining}</span>
+      </div>
+      ${sw.renewal_date?`<div style="font-size:11px;color:var(--fm);margin-top:5px">更新期限: ${xe(sw.renewal_date)}</div>`:''}
+    </div>`;
   }
-  if(!lcD.software.length)pills='<span style="color:var(--fm);font-size:12px">ソフトウェアを追加してください</span>';
-  return '<div style="display:flex;align-items:center;gap:8px;padding:7px 20px;flex-wrap:wrap">'+
-    '<span style="font-size:12px;font-weight:500;color:var(--fm);white-space:nowrap">ライセンス残数</span>'+
-    pills+
-    '<div style="margin-left:auto">'+lcBtn('+ ソフト追加','lcShowAddSw()','background:transparent;border:1px solid var(--bd);color:var(--tx);font-size:11px;padding:3px 10px')+'</div>'+
-    '</div>';
+  if(!lcD.software.length)h+='<div style="color:var(--fm);font-size:13px;padding:20px 0">ソフトウェアを追加してください</div>';
+  h+='</div></div></div>';
+  return h;
 }
 
 function lcSwForm(sw){
@@ -6574,35 +6571,45 @@ function lcAsgSec(){
     }
     empMap[a.employee_name].asgns.push(a);
   }
+  const empDates={};
+  for(const e of Object.keys(empMap)){
+    const ds=empMap[e].asgns.map(a=>a.assigned_date).filter(Boolean).sort();
+    empDates[e]=ds.length?ds[ds.length-1]:'';
+  }
   let emps=Object.keys(empMap).sort((a,b)=>{
-    const cmp=a.localeCompare(b,'ja');
+    let va,vb;
+    if(_lcAsgSort.col==='date'){va=empDates[a]||'';vb=empDates[b]||'';}
+    else{va=a;vb=b;}
+    const cmp=_lcAsgSort.col==='name'?va.localeCompare(vb,'ja'):va.localeCompare(vb);
     return _lcAsgSort.dir==='asc'?cmp:-cmp;
   });
-  let h='';
-  h+='<div class="lc-sticky-bar" style="position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:0.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:10px 20px;gap:12px">'+
+  let h='<div class="sc">';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px 14px;gap:12px">'+
     '<div style="display:flex;align-items:center;gap:10px;flex:1"><div style="font-size:13px;font-weight:500;color:var(--tx);white-space:nowrap">付与一覧</div>'+
     '<input type="text" placeholder="名前・部署・コードで検索…" oninput="lcAsgSearchChange(this.value)" value="'+xe2(_lcAsgSearch)+'" style="padding:5px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font-size:12px;width:220px;outline:none"></div>'+
     lcBtn('+ 新規付与','lcShowAddAsgn()','background:transparent;border:1px solid var(--bd);color:var(--tx)')+
     '</div>';
+  h+='<div style="height:0.5px;background:var(--bd)"></div>';
   if(_lcAddAsgn)h+='<div style="padding:16px 24px 0">'+lcAsgnForm()+'</div>';
-  if(!sws.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">先にソフトウェアを追加してください</div>';return h;}
-  if(!emps.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">まだ付与記録がありません。「+ 新規付与」から追加してください</div>';return h;}
-  h+='<div style="overflow-x:auto;padding:4px 20px 4px"><table style="width:100%;border-collapse:collapse;font-size:13px">';
-  const _thSt='position:sticky;top:0;z-index:10;background:var(--bg);';
+  if(!sws.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">先にソフトウェアを追加してください</div>';return h+'</div>';}
+  if(!emps.length){h+='<div style="padding:32px;text-align:center;color:var(--fm);font-size:13px">まだ付与記録がありません。「+ 新規付与」から追加してください</div>';return h+'</div>';}
+  h+='<div style="overflow-x:auto;padding:4px 24px 4px"><table style="width:100%;border-collapse:collapse;font-size:13px">';
   const _thS=(col,label,extraStyle='')=>{
     const act=_lcAsgSort.col===col;
     const arr=act?(_lcAsgSort.dir==='asc'?' ↑':' ↓'):'';
-    return `<th class="lc-sticky-th" onclick="lcAsgSortBy('${col}')" style="${_thSt}cursor:pointer;text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);font-weight:500;user-select:none;white-space:nowrap;${extraStyle}color:${act?'var(--tx)':'var(--fm)'}">${label}${arr}</th>`;
+    return `<th onclick="lcAsgSortBy('${col}')" style="cursor:pointer;text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);font-weight:500;user-select:none;white-space:nowrap;${extraStyle}color:${act?'var(--tx)':'var(--fm)'}">${label}${arr}</th>`;
   };
-  const _thFixed=(label,style='')=>`<th class="lc-sticky-th" style="${_thSt}text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);font-weight:500;color:var(--fm);white-space:nowrap;font-size:12px;${style}">${label}</th>`;
+  const _thFixed=(label,style='')=>`<th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);font-weight:500;color:var(--fm);white-space:nowrap;font-size:12px;${style}">${label}</th>`;
   h+='<thead><tr>'+_thS('name','氏名 / 部署','min-width:130px;')+_thFixed('社員コード','min-width:70px;')+_thFixed('PC管理番号','min-width:85px;')+_thFixed('管理No.','min-width:60px;');
   for(const sw of sws){
-    h+=`<th class="lc-sticky-th" style="${_thSt}text-align:center;padding:8px;border-bottom:1px solid var(--bd);min-width:90px;color:var(--fm);font-weight:500">
+    h+=`<th style="text-align:center;padding:8px;border-bottom:1px solid var(--bd);min-width:90px;color:var(--fm);font-weight:500">
       <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${xe2(sw.color)};margin-right:3px;vertical-align:middle"></span>${xe(sw.name)}</th>`;
   }
+  h+=_thS('date','付与日','font-size:12px;');
   h+='</tr></thead><tbody id="lc-asg-tbody">';
   for(const emp of emps){
     const info=empMap[emp];
+    const latestDate=empDates[emp]||'—';
     const _dsVal=xe2((emp+' '+(info.dept||'')+' '+(info.employee_code||'')+' '+(info.pc_name||'')+' '+(info.kanri_no||'')).toLowerCase());
     const _dHide=(_lcAsgSearch&&!( emp.toLowerCase().includes(_lcAsgSearch.toLowerCase())||(info.dept||'').toLowerCase().includes(_lcAsgSearch.toLowerCase())||(info.employee_code||'').toLowerCase().includes(_lcAsgSearch.toLowerCase())||(info.pc_name||'').toLowerCase().includes(_lcAsgSearch.toLowerCase())||(info.kanri_no||'').toLowerCase().includes(_lcAsgSearch.toLowerCase())))?'display:none':'';
     h+=`<tr data-search="${_dsVal}" onclick="lcOpenEmpModal('${xe2(emp)}')" style="border-bottom:0.5px solid var(--bd);cursor:pointer;${_dHide}" onmouseover="this.style.background='var(--sc)'" onmouseout="this.style.background=''">
@@ -6618,15 +6625,18 @@ function lcAsgSec(){
         h+=`<td style="text-align:center;padding:8px"><span onclick="event.stopPropagation();lcQuickAssign('${xe2(emp)}','${xe2(info.dept)}',${sw.id})" title="クリックで付与" style="cursor:pointer;display:inline-block;padding:2px 10px;border-radius:4px;font-size:11px;color:var(--fm);border:1px dashed var(--bd)">未付与</span></td>`;
       }
     }
+    h+=`<td style="padding:8px 10px;font-size:12px;color:var(--fm)">${xe(latestDate)}</td>`;
     h+='</tr>';
   }
   h+='</tbody></table></div>';
-  h+='<div style="font-size:10px;color:var(--fm);padding:5px 20px 12px;font-style:italic">行をクリックして情報を編集</div>';
+  h+='<div style="font-size:10px;color:var(--fm);padding:5px 24px 12px;font-style:italic">行をクリックして情報を編集</div>';
+  h+='</div>';
   return h;
 }
 
 function lcAsgnForm(){
   const opts=lcD.software.map(sw=>`<option value="${sw.id}">${xe(sw.name)}</option>`).join('');
+  const today=new Date().toISOString().slice(0,10);
   const empNames=[...new Set(lcD.assignments.map(a=>a.employee_name))].sort((a,b)=>a.localeCompare(b,'ja'));
   const dlOpts=empNames.map(n=>`<option value="${xe2(n)}">`).join('');
   return `<div style="background:var(--sc);border:1px solid var(--bd);border-radius:8px;padding:14px 16px;margin-bottom:16px">
@@ -6644,8 +6654,9 @@ function lcAsgnForm(){
       <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">PC管理番号</div><input id="lc-a-pcname" placeholder="nf001" style="${lcInpSt()}"></div>
       <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">管理No.</div><input id="lc-a-kanri" placeholder="001" style="${lcInpSt()}"></div>
     </div>
-    <div style="margin-top:10px">
+    <div style="display:grid;grid-template-columns:1fr 130px;gap:10px;margin-top:10px;align-items:end">
       <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">ソフトウェア *</div><select id="lc-a-sw" style="${lcInpSt()}">${opts}</select></div>
+      <div><div style="font-size:11px;color:var(--fm);margin-bottom:3px">付与日</div><input id="lc-a-date" type="date" value="${today}" style="${lcInpSt()}"></div>
     </div>
     <div style="display:flex;gap:8px;margin-top:12px">
       <button onclick="lcSaveAsgn()" style="padding:6px 14px;background:#1878c8;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px">付与する</button>
@@ -6708,7 +6719,7 @@ async function lcSaveAsgn(){
     employeeCode:(document.getElementById('lc-a-code')||{value:''}).value.trim(),
     pcName:(document.getElementById('lc-a-pcname')||{value:''}).value.trim(),
     kanriNo:(document.getElementById('lc-a-kanri')||{value:''}).value.trim(),
-    assignedDate:new Date().toISOString().slice(0,10)};
+    assignedDate:document.getElementById('lc-a-date').value};
   const r=await fetch('/api/licenses/assignments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   if(r.status===409){alert('すでに付与済みです');return;}
   if(!r.ok){alert('付与に失敗しました');return;}
